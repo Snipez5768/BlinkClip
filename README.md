@@ -4,7 +4,7 @@
 
 <img src="docs/media/auftakt.webp" width="100%" alt="Win + V öffnet den Verlauf am Cursor, ein Eintrag wird angeheftet, ein Link eingefügt">
 
-**[▶ Den ganzen Film ansehen](docs/media/film.mp4?raw=true)** (1:14 Minuten, ohne Ton)
+**[⬇ BlinkClip herunterladen](https://github.com/Snipez5768/BlinkClip/releases/latest/download/BlinkClip-Setup.exe)** · **[▶ Film ansehen](https://snipez5768.github.io/BlinkClip/)** (1:14 Minuten, ohne Ton)
 
 | Kürzel | Was passiert |
 |---|---|
@@ -62,6 +62,14 @@ Strg + B wechselt zwischen kompakt und breit. Hinter dem Zahnrad steckt der Rest
 - Angeheftete Texte bleiben nur erhalten, wenn du es einschaltest, verschlüsselt für dein Windows-Konto.
 - Erkannte Passwörter verschwinden nach einer Minute. Passwortmanager werden übersprungen.
 - Ins Internet geht nur etwas, wenn du selbst einen Link oder eine Adresse öffnest.
+
+## Installieren
+
+1. [`BlinkClip-Setup.exe`](https://github.com/Snipez5768/BlinkClip/releases/latest/download/BlinkClip-Setup.exe) laden und starten. Administrator-Rechte und .NET sind nicht nötig.
+2. Das Setup ist nicht signiert, deshalb kann Windows warnen. Dann auf *Weitere Informationen* und *Trotzdem ausführen* klicken.
+3. **Win + V** drücken.
+
+Entfernen: *Einstellungen › Apps › Installierte Apps › BlinkClip*.
 
 ## Selbst bauen
 
