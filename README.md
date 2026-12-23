@@ -1,98 +1,98 @@
 # BlinkClip
 
-**Zwischenablage und Screenshots für Windows 10 und 11, in einem kleinen Programm.** Win + V öffnet deinen Verlauf direkt am Text-Cursor. Dazu kommen Screenshots mit Editor, Text aus Bildern und ein Stapel, der Kopiertes der Reihe nach einfügt. Und zwei Augen, die mitschauen.
+**Clipboard and screenshots for Windows 10 and 11, in one small app.** Win + V opens your history right at the text cursor. Add screenshots with an editor, text from images, and a stack that pastes what you copied one by one. And two eyes that watch along.
 
-<img src="docs/media/auftakt.webp" width="100%" alt="Win + V öffnet den Verlauf am Cursor, ein Eintrag wird angeheftet, ein Link eingefügt">
+<img src="docs/media/auftakt.webp" width="100%" alt="Win + V opens the history at the cursor, an entry gets pinned, a link gets pasted">
 
-**[⬇ BlinkClip herunterladen](https://github.com/Snipez5768/BlinkClip/releases/latest/download/BlinkClip-Setup.exe)** · **[▶ Film ansehen](https://snipez5768.github.io/BlinkClip/)** (1:14 Minuten, ohne Ton)
+**[⬇ Download BlinkClip](https://github.com/Snipez5768/BlinkClip/releases/latest/download/BlinkClip-Setup.exe)** · **[▶ Watch the film](https://snipez5768.github.io/BlinkClip/)** (1:14 minutes, no sound)
 
-| Kürzel | Was passiert |
+| Shortcut | What it does |
 |---|---|
-| **Win + V** | Verlauf öffnen |
-| **Strg + Alt + S** | Screenshot: Bereich, Fenster oder ganzer Bildschirm |
-| **Strg + Alt + R** | denselben Bereich noch einmal aufnehmen |
-| **Strg + Alt + T** | Text vom Bildschirm kopieren |
-| **Strg + Alt + V** | Kopier-Stapel starten oder beenden |
+| **Win + V** | Open the history |
+| **Ctrl + Alt + S** | Screenshot: area, window or full screen |
+| **Ctrl + Alt + R** | Capture the same area again |
+| **Ctrl + Alt + T** | Copy text from the screen |
+| **Ctrl + Alt + V** | Start or end the copy stack |
 
-Alle Kürzel lassen sich ändern.
+You can change every shortcut. The app speaks English and German.
 
-## Alles auf einen Blick
+## Everything at a glance
 
-<img src="docs/media/ueberblick.png" width="100%" alt="Überblick: Verlauf, Kopier-Stapel, Screenshot, Editor, Suche, Text vom Bildschirm und breite Ansicht">
+<img src="docs/media/ueberblick.png" width="100%" alt="Overview: history, copy stack, screenshot, editor, search, text from screen and wide view">
 
-## Suchen
+## Search
 
-Fenster auf, lostippen. Die Suche findet auch Wörter, die auf Bildern stehen.
+Open the window and start typing. Search also finds words that appear in images.
 
-<img src="docs/media/suche.webp" width="100%" alt="Die Suche nach Rechnung findet eine Datei und ein Bild, auf dem das Wort steht">
+<img src="docs/media/suche.webp" width="100%" alt="Searching for invoice finds a file and an image that contains the word">
 
-## Kopier-Stapel
+## Copy stack
 
-Mehrere Einträge anhaken, **Als Stapel** klicken, und jedes Strg + V fügt den nächsten ein. Die Insel oben zählt mit.
+Check several entries, click **As stack**, and every Ctrl + V pastes the next one. The island at the top keeps count.
 
-<img src="docs/media/stapel.webp" width="100%" alt="Drei Einträge werden angehakt und füllen mit dreimal Strg + V ein Formular aus">
+<img src="docs/media/stapel.webp" width="100%" alt="Three entries get checked and fill in a form with three presses of Ctrl + V">
 
 ## Screenshot
 
-Bereich aufziehen, loslassen, fertig. Das Bild fliegt in die Ecke und liegt in der Zwischenablage. Eine Datei entsteht erst, wenn du auf Speichern klickst.
+Drag an area, let go, done. The image flies into the corner and is on your clipboard. A file is only created when you click Save.
 
-<img src="docs/media/screenshot.webp" width="100%" alt="Ein Bereich wird aufgezogen, der Ausschnitt fliegt unten rechts in die Ecke">
+<img src="docs/media/screenshot.webp" width="100%" alt="An area is dragged, the capture flies into the bottom right corner">
 
 ## Editor
 
-Rechtsklick auf das Bild in der Ecke: Stift, Marker, Pfeil, Formen, Text, Nummern, Verpixeln und Zuschneiden.
+Right-click the image in the corner: pen, marker, arrow, shapes, text, numbers, pixelate and crop.
 
-<img src="docs/media/editor.webp" width="100%" alt="Im Editor kommen ein Pfeil und Nummern dazu, das Passwort wird verpixelt">
+<img src="docs/media/editor.webp" width="100%" alt="An arrow and numbers are added in the editor, the password gets pixelated">
 
-## Text vom Bildschirm
+## Text from screen
 
-Strg + Alt + T, Bereich aufziehen, und der Text darin ist kopiert. Die Erkennung kommt von Windows und läuft auf deinem PC.
+Press Ctrl + Alt + T, drag an area, and the text inside is copied. The recognition is built into Windows and runs on your PC.
 
-<img src="docs/media/text.webp" width="100%" alt="Aus einem Bild wird Text kopiert und in eine Notiz eingefügt">
+<img src="docs/media/text.webp" width="100%" alt="Text is copied from an image and pasted into a note">
 
-## Ansichten und Einstellungen
+## Views and settings
 
-Strg + B wechselt zwischen kompakt und breit. Hinter dem Zahnrad steckt der Rest.
+Ctrl + B switches between compact and wide. The rest is behind the gear.
 
-<img src="docs/media/ansichten.webp" width="100%" alt="Das Fenster wird breit und zeigt eine große Vorschau, danach öffnen sich die Einstellungen">
+<img src="docs/media/ansichten.webp" width="100%" alt="The window grows wide and shows a large preview, then the settings open">
 
-## Datenschutz
+## Privacy
 
-- Verlauf und Screenshots liegen nur im Arbeitsspeicher. Nach dem Beenden sind sie weg.
-- Angeheftete Texte bleiben nur erhalten, wenn du es einschaltest, verschlüsselt für dein Windows-Konto.
-- Erkannte Passwörter verschwinden nach einer Minute. Passwortmanager werden übersprungen.
-- Ins Internet geht BlinkClip nur, wenn du selbst einen Link oder eine Adresse öffnest, und einmal am Tag, um bei GitHub nach einer neuen Version zu fragen. Das lässt sich abschalten, und installiert wird nur auf Klick.
+- History and screenshots live in memory only. They are gone after you quit.
+- Pinned texts are only kept if you turn that on, encrypted for your Windows account.
+- Recognized passwords disappear after one minute. Password managers are skipped.
+- BlinkClip only goes online when you open a link or an address yourself, and once a day to ask GitHub for a new version. You can switch that off, and nothing is installed without a click.
 
-## Installieren
+## Install
 
-1. [`BlinkClip-Setup.exe`](https://github.com/Snipez5768/BlinkClip/releases/latest/download/BlinkClip-Setup.exe) laden und starten. Administrator-Rechte und .NET sind nicht nötig.
-2. Das Setup ist nicht signiert, deshalb kann Windows warnen. Dann auf *Weitere Informationen* und *Trotzdem ausführen* klicken.
-3. **Win + V** drücken.
+1. Download and run [`BlinkClip-Setup.exe`](https://github.com/Snipez5768/BlinkClip/releases/latest/download/BlinkClip-Setup.exe). No admin rights and no .NET needed.
+2. The setup is not signed, so Windows may warn you. Click *More info*, then *Run anyway*.
+3. Pick your language and press **Win + V**.
 
-Neue Versionen meldet BlinkClip selbst. Von Hand geht es unter *Einstellungen › Updates*.
+BlinkClip tells you about new versions. To check by hand, go to *Settings › Updates*.
 
-Entfernen: *Einstellungen › Apps › Installierte Apps › BlinkClip*.
+To remove it: Windows *Settings › Apps › Installed apps › BlinkClip*.
 
-## Selbst bauen
+## Build it yourself
 
-Braucht das .NET 10 SDK. Nur das Programm:
+Needs the .NET 10 SDK. Just the app:
 
 ```powershell
 dotnet publish -c Release -o publish
 ```
 
-Mit Installer (braucht zusätzlich `vpk`):
+With the installer (also needs `vpk`):
 
 ```powershell
-.\scripts\release.ps1 -Version 1.0.0
+.\scripts\release.ps1 -Version 1.1.0
 ```
 
-## Mehr
+## More
 
-- [Anleitung](docs/anleitung.md): jede Funktion, jede Taste, jede Einstellung
-- [Alle Bilder und Videos](docs/media)
-- [Quelle der Mockups](docs/praesentation): HTML-Szenen, aufgenommen mit [.render](.render)
+- [Guide](docs/guide.md): what else BlinkClip can do. The [full manual](docs/anleitung.md) is in German.
+- [All images and videos](docs/media)
+- [Source of the mockups](docs/praesentation): HTML scenes, recorded with [.render](.render)
 
 ---
 
-<sub>Bilder und Videos sind nachgebaute Mockups mit erfundenen Beispielen. Maße, Farben und Symbole stammen aus der App.</sub>
+<sub>Images and videos are rebuilt mockups with made-up examples. Sizes, colors and icons come from the app.</sub>

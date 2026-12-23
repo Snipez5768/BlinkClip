@@ -1,27 +1,27 @@
 // Die Szenen. Jede baut ihre Bühne einmal auf und liefert eine Funktion, die das Bild zur Zeit t zeichnet.
 const LISTE = {
-  b1: { pic: 'berge', age: 'jetzt' }, b2: { pic: 'rechnung', age: '20 Min.', hit: [17, 12, 51, 17] }, b3: { pic: 'chart', age: '21 Std.' },
-  adr: { k: 'ort', t: 'Alexanderplatz 1, 10178 Berlin', app: 'Maps', age: '23 Std.' },
-  lnk: { k: 'link', t: 'https://example.com/fotos/wochenende', app: 'Browser', age: '2 Min.' },
-  wa: { k: 'text', t: 'Treffen wir uns um 18 Uhr am Hauptbahnhof?', app: 'Nachrichten', age: '5 Min.' },
-  cod: { k: 'code', t: 'const isl = new Island({ eyes: true });', app: 'Editor', age: '12 Min.' },
-  far: { k: 'farbe', t: '#0A84FF', app: 'Design', age: '1 Std.' },
-  ml: { k: 'text', t: 'Danke dir, das passt perfekt so! Ich schicke dir die Unterlagen morgen früh.', app: 'Mail', age: '1 T.' },
-  dat: { k: 'datei', t: 'Rechnung_Mai.pdf', app: 'Explorer', age: '2 T.' },
+  b1: { pic: 'berge', age: 'now' }, b2: { pic: 'rechnung', age: '20 min', hit: [17, 12, 41, 17] }, b3: { pic: 'chart', age: '21 h' },
+  adr: { k: 'ort', t: 'Alexanderplatz 1, 10178 Berlin', app: 'Maps', age: '23 h' },
+  lnk: { k: 'link', t: 'https://example.com/photos/weekend', app: 'Browser', age: '2 min' },
+  wa: { k: 'text', t: 'Shall we meet at 6 pm at the main station?', app: 'Messages', age: '5 min' },
+  cod: { k: 'code', t: 'const isl = new Island({ eyes: true });', app: 'Editor', age: '12 min' },
+  far: { k: 'farbe', t: '#0A84FF', app: 'Design', age: '1 h' },
+  ml: { k: 'text', t: 'Thanks, that works perfectly! I will send you the documents tomorrow morning.', app: 'Mail', age: '1 d' },
+  dat: { k: 'datei', t: 'Invoice_May.pdf', app: 'Explorer', age: '2 d' },
 };
 const PICS = ['b1', 'b2', 'b3'];
-const ALLES = [['Angeheftet', ['adr']], ['Heute', ['lnk', 'wa', 'cod', 'far']], ['Gestern', ['ml']], ['Früher', ['dat']]];
+const ALLES = [['Pinned', ['adr']], ['Today', ['lnk', 'wa', 'cod', 'far']], ['Yesterday', ['ml']], ['Earlier', ['dat']]];
 const SC = {};
 
 // 1 ─ Win + V: Fenster am Cursor, anheften, einfügen
 SC.verlauf = { dur: 9.2, build(p) {
   el(p, 'desk'); const cam = camera(p);
-  const d = win(cam.c, 70, 70, 700, 480, 'Neue Nachricht');
-  el(d.b, 'txt', { left: 34, top: 28 }, 'Hi Mia,\n\nhier sind die Fotos vom Wochenende: ');
+  const d = win(cam.c, 70, 70, 700, 480, 'New message');
+  el(d.b, 'txt', { left: 34, top: 28 }, 'Hi Mia,\n\nhere are the photos from the weekend: ');
   const w0 = 312, link = el(d.b, 'txt new', { left: 34, top: 112, color: '#0A64D6' }, LISTE.lnk.t);
   const car = el(d.b, 'caret', {});
-  const cw = clipWindow(cam.c, LISTE), cap = captions(p, [[.4, 2.6, ['Win', 'V'], 'Verlauf am Cursor'], [2.9, 5.3, [], 'Anheften, was bleiben soll'], [5.6, 8.9, ['↵'], 'Einfügen', [6.75]]]), cur = pointer(cam.c);
-  const L0 = layout(PICS, ALLES), L1 = layout(PICS, [['Angeheftet', ['wa', 'adr']], ['Heute', ['lnk', 'cod', 'far']], ['Gestern', ['ml']], ['Früher', ['dat']]]);
+  const cw = clipWindow(cam.c, LISTE), cap = captions(p, [[.4, 2.6, ['Win', 'V'], 'History at your cursor'], [2.9, 5.3, [], 'Pin what should stay'], [5.6, 8.9, ['↵'], 'Paste', [6.75]]]), cur = pointer(cam.c);
+  const L0 = layout(PICS, ALLES), L1 = layout(PICS, [['Pinned', ['wa', 'adr']], ['Today', ['lnk', 'cod', 'far']], ['Yesterday', ['ml']], ['Earlier', ['dat']]]);
   const X = 470, Y = 62;
   return t => {
     cam.to(kf(t, [[.6, [640, 360, 1]], [1.7, [625, 352, 1.14]], [7.5, [625, 352, 1.14]], [8.4, [560, 340, 1.12]]]));
@@ -42,14 +42,14 @@ SC.verlauf = { dur: 9.2, build(p) {
 // 2 ─ Suche, auch in Bildern
 SC.suche = { dur: 6.4, build(p) {
   el(p, 'desk'); const cam = camera(p);
-  const cw = clipWindow(cam.c, LISTE), cap = captions(p, [[.3, 2.5, [], 'Einfach lostippen'], [2.8, 6.1, [], 'Findet auch Wörter auf Bildern']]);
+  const cw = clipWindow(cam.c, LISTE), cap = captions(p, [[.3, 2.5, [], 'Just start typing'], [2.8, 6.1, [], 'Finds words in images, too']]);
   const zoom = el(cam.c, 'tile', { width: 330, height: 206, zIndex: 30, borderRadius: 18, boxShadow: '0 20px 50px rgba(0,0,0,.4)' }, PIC.rechnung);
-  el(zoom, 'abs', { left: '23%', top: '12%', width: '42%', height: '17%', background: 'rgba(10,132,255,.38)', borderRadius: 4 });
-  const L0 = layout(PICS, ALLES), L1 = layout(['b2'], [['Früher', ['dat']]]), X = 425, Y = 62;
+  el(zoom, 'abs', { left: '23%', top: '12%', width: '33%', height: '17%', background: 'rgba(10,132,255,.38)', borderRadius: 4 });
+  const L0 = layout(PICS, ALLES), L1 = layout(['b2'], [['Earlier', ['dat']]]), X = 425, Y = 62;
   return t => {
     cam.to(kf(t, [[2.5, [640, 360, 1]], [3.6, [850, 232, 1.46]]]));
-    const word = 'rechnung', n = Math.floor(cl((t - 1.1) / 1.25) * word.length + .001), q = word.slice(0, n), f = tw(t, 2.55, .55, E.spring), dm = tw(t, 1.35, .3);
-    const dim = {}; ['b1', 'b3', 'adr', 'lnk', 'wa', 'cod', 'far', 'ml', 's:Angeheftet', 's:Heute', 's:Gestern'].forEach(i => dim[i] = dm);
+    const word = 'invoice', n = Math.floor(cl((t - 1.1) / 1.25) * word.length + .001), q = word.slice(0, n), f = tw(t, 2.55, .55, E.spring), dm = tw(t, 1.35, .3);
+    const dim = {}; ['b1', 'b3', 'adr', 'lnk', 'wa', 'cod', 'far', 'ml', 's:Pinned', 's:Today', 's:Yesterday'].forEach(i => dim[i] = dm);
     cw.draw({ x: X, y: Y, open: tw(t, .1, .45, E.spring), from: L0, to: L1, k: f, sel: 'b2', selO: tw(t, 2.7, .2), q, dim, hit: tw(t, 1.7, .3), look: { px: .8, py: mix(-.1, .9, f), lid: blink(t, .9, 4.4) } });
     const z = tw(t, 3.2, .55, E.spring), a = [X + 20, Y + 89, 94], b = [900, 150, 330];
     css(zoom, { left: mix(a[0], b[0], z), top: mix(a[1], b[1], z), transform: `scale(${mix(94 / 330, 1, z)})`, transformOrigin: '0 0' }); vis(zoom, cl(z * 5));
@@ -57,22 +57,22 @@ SC.suche = { dur: 6.4, build(p) {
   };
 } };
 
-// 3 ─ Kopier-Stapel: anhaken, Als Stapel, dreimal Strg + V
+// 3 ─ Kopier-Stapel: anhaken, Als Stapel, dreimal Ctrl + V
 SC.stapel = { dur: 12.6, build(p) {
   el(p, 'desk'); const cam = camera(p);
-  const T = { nam: { k: 'text', t: 'Mia Sommer', app: 'Notizen', age: '1 Min.' }, str: { k: 'ort', t: 'Lindenweg 12, 50667 Köln', app: 'Notizen', age: '1 Min.' }, em: { k: 'text', t: 'mia@example.com', app: 'Notizen', age: '2 Min.' }, ...LISTE };
+  const T = { nam: { k: 'text', t: 'Mia Summers', app: 'Notes', age: '1 min' }, str: { k: 'ort', t: '12 Linden Street, Boston', app: 'Notes', age: '1 min' }, em: { k: 'text', t: 'mia@example.com', app: 'Notes', age: '2 min' }, ...LISTE };
   delete T.adr; delete T.wa; delete T.ml; delete T.dat;
-  const d = win(cam.c, 64, 84, 520, 430, 'Bestellung');
-  el(d.b, 'abs', { left: 34, top: 24, fontSize: 24, fontWeight: 700 }, 'Lieferadresse');
+  const d = win(cam.c, 64, 84, 520, 430, 'Checkout');
+  el(d.b, 'abs', { left: 34, top: 24, fontSize: 24, fontWeight: 700 }, 'Shipping address');
   const ids = ['nam', 'str', 'em'];
-  const F = [['Name', 'nam'], ['Anschrift', 'str'], ['E-Mail', 'em']].map(([n, id], i) => {
+  const F = [['Name', 'nam'], ['Address', 'str'], ['Email', 'em']].map(([n, id], i) => {
     el(d.b, 'abs', { left: 34, top: 76 + 84 * i, fontSize: 13, fontWeight: 600, color: '#666670' }, n);
     const b = el(d.b, 'abs', { left: 34, top: 98 + 84 * i, width: 440, height: 44, borderRadius: 10, border: '1.5px solid #D8D8E0', background: '#fff' });
     return { b, s: el(b, 'abs new', { left: 10, top: 8, fontSize: 16, lineHeight: '26px', padding: '0 5px' }, T[id].t), c: el(b, 'caret', { left: 14, top: 10 }) };
   });
   const cw = clipWindow(cam.c, T), card = stackCard(cam.c, ids.map(i => T[i].t)), isl = stackIsland(p, ids.map(i => T[i].t));
-  const V = [7.2, 8.15, 9.1], cap = captions(p, [[.4, 3.3, [], 'Haken setzen: einfach darüberziehen'], [3.6, 6, [], 'Als Stapel übernehmen'], [6.5, 10.6, ['Strg', 'V'], 'fügt immer den nächsten ein', V.map(v => v - .05)]]), cur = pointer(cam.c);
-  const L = layout(PICS, [['Heute', ['nam', 'str', 'em', 'lnk', 'cod', 'far']]]), X = 610, Y = 62, cx = X + 31;
+  const V = [7.2, 8.15, 9.1], cap = captions(p, [[.4, 3.3, [], 'Check entries: just drag across'], [3.6, 6, [], 'Take them as a stack'], [6.5, 10.6, ['Ctrl', 'V'], 'pastes the next one, every time', V.map(v => v - .05)]]), cur = pointer(cam.c);
+  const L = layout(PICS, [['Today', ['nam', 'str', 'em', 'lnk', 'cod', 'far']]]), X = 610, Y = 62, cx = X + 31;
   return t => {
     cam.to(kf(t, [[5.5, [640, 360, 1]], [6.6, [330, 306, 1.28]], [10.9, [330, 306, 1.28]], [11.9, [640, 360, 1]]]));
     const g = tw(t, 5.35, .28, E.in), open = tw(t, .1, .45, E.spring) * (1 - g);
@@ -97,7 +97,7 @@ SC.stapel = { dur: 12.6, build(p) {
 const SHOT = { x: 330, y: 150, w: 520, h: 320 }, ECKE = { w: 220, h: 220 * 320 / 520 };
 ECKE.x = 1280 - 16 - ECKE.w; ECKE.y = 720 - 16 - ECKE.h;
 function browser(p) {
-  const d = win(p, 210, 70, 760, 500, 'Konto anlegen');
+  const d = win(p, 210, 70, 760, 500, 'Create account');
   css(d.b, { background: '#E7E7EF' }); konto(d.b, { left: SHOT.x - 210, top: SHOT.y - 106, borderRadius: 0 });
   return d;
 }
@@ -114,11 +114,11 @@ SC.screenshot = { dur: 8.6, build(p) {
   const tag = el(p, 'abs num', { zIndex: 12, background: 'rgba(0,0,0,.8)', borderRadius: 9, padding: '3px 8px', fontSize: 12, fontWeight: 600, whiteSpace: 'nowrap' });
   const bar = el(p, 'abs glass', { zIndex: 13, height: 56, borderRadius: 19, width: 238, left: 521 });
   const x = el(bar, 'abs', { left: 11, top: 15, width: 24, height: 24, borderRadius: 12, background: 'rgba(255,255,255,.14)' }); icon(x, 'X', 13, mid('', 24, 13));
-  [['Area', 'Bereich'], ['Window', 'Fenster'], ['Screen', 'Ganz']].forEach(([ic, n], i) => { const b = el(bar, 'abs', { left: 46 + 62 * i, top: 6, width: 58, height: 42, borderRadius: 12, background: i ? 'none' : '#3A3A3C', color: i ? '#AEAEB2' : '#fff', fontSize: 10.5, textAlign: 'center', paddingTop: 24 }, n); const v = icon(b, ic, 17, { left: 20.5, top: 6 }); if (!i) v.style.strokeDasharray = '4 3.4'; });
+  [['Area', 'Area'], ['Window', 'Window'], ['Screen', 'Full']].forEach(([ic, n], i) => { const b = el(bar, 'abs', { left: 46 + 62 * i, top: 6, width: 58, height: 42, borderRadius: 12, background: i ? 'none' : '#3A3A3C', color: i ? '#AEAEB2' : '#fff', fontSize: 10.5, textAlign: 'center', paddingTop: 24 }, n); const v = icon(b, ic, 17, { left: 20.5, top: 6 }); if (!i) v.style.strokeDasharray = '4 3.4'; });
   const cross = crosshair(p);
   const pic = shotPic(p), shade = el(p, 'abs', { zIndex: 31, left: ECKE.x, top: ECKE.y, width: ECKE.w, height: ECKE.h, borderRadius: 12, background: 'rgba(0,0,0,.45)' });
   const rb = ['Eye', 'Download'].map((n, i) => { const b = el(shade, 'abs', { left: 63 + 50 * i, top: ECKE.h / 2 - 22, width: 44, height: 44, borderRadius: 22, background: 'rgba(30,30,32,.85)' }); icon(b, n, 20, mid('', 44, 20)); return b; });
-  const cap = captions(p, [[.3, 4.2, ['Strg', 'Alt', 'S'], 'Screenshot'], [4.6, 8.3, [], 'Liegt bereit, ohne Datei']]), cur = pointer(p);
+  const cap = captions(p, [[.3, 4.2, ['Ctrl', 'Alt', 'S'], 'Screenshot'], [4.6, 8.3, [], 'Ready to use, no file needed']]), cur = pointer(p);
   return t => {
     const fr = t >= .85 && t < 4.05, S = SHOT, k = tw(t, 2, 1.55);
     const [cx, cy] = kf(t, [[.9, [980, 560]], [1.8, [S.x, S.y]], [2, [S.x, S.y]], [3.55, [S.x + S.w, S.y + S.h]]]);
@@ -153,15 +153,15 @@ SC.editor = { dur: 12.4, build(p) {
   const top = el(p, 'fill', { zIndex: 41 });
   const cx = el(top, 'abs', { left: R.x, top: 60, width: 34, height: 34, borderRadius: 17, background: '#3A3A3C' }); icon(cx, 'X', 14, mid('', 34, 14));
   const pill = (r, w, ic, tx, bg) => { const b = el(top, 'abs', { left: R.x + R.w - r - w, top: 60, width: w, height: 34, borderRadius: 17, background: bg, fontSize: 13, fontWeight: 600, lineHeight: '33px', paddingLeft: 35, whiteSpace: 'nowrap' }, tx); icon(b, ic, 15, { left: 13, top: 9.5 }, 2.2); return b; };
-  pill(208, 112, 'Scan', 'Textmodus', '#2C2C2E'); pill(96, 104, 'Copy', 'Als Kopie', '#2C2C2E'); const ok = pill(0, 88, 'Check', 'Fertig', '#0A84FF');
-  const tools = ['Undo', 'Redo', 'Pointer', 'Pencil', 'Highlight', 'ArrowUpRight', 'Square', 'Circle', 'Letter', 'Number', 'Pixels', 'Crop'], TX = i => 24 + 42 * i + (i > 1 ? 14 : 0), names = { 5: 'Pfeil', 9: 'Nummern', 10: 'Verpixeln' };
+  pill(198, 110, 'Scan', 'Text mode', '#2C2C2E'); pill(92, 98, 'Copy', 'As copy', '#2C2C2E'); const ok = pill(0, 84, 'Check', 'Done', '#0A84FF');
+  const tools = ['Undo', 'Redo', 'Pointer', 'Pencil', 'Highlight', 'ArrowUpRight', 'Square', 'Circle', 'Letter', 'Number', 'Pixels', 'Crop'], TX = i => 24 + 42 * i + (i > 1 ? 14 : 0), names = { 5: 'Arrow', 9: 'Numbers', 10: 'Pixelate' };
   const cb = el(p, 'abs', { left: 640 - 270 + 0, top: 634, width: 540, height: 54, borderRadius: 27, background: '#000', zIndex: 42, boxShadow: '0 0 0 .5px rgba(255,255,255,.18),0 14px 34px rgba(0,0,0,.4)' });
   const mark = el(cb, 'abs', { top: 6, width: 42, height: 42, borderRadius: 21, background: '#3A3A3C' });
   el(cb, 'abs', { left: 99, top: 16, width: 1, height: 22, background: '#3a3a3c' });
   const ti = tools.map((n, i) => { const v = icon(cb, n, 18, { left: TX(i) - 9 + 3, top: 18, color: i < 2 ? '#5a5a5e' : '#c9c9ce' }); if (n === 'Pointer') v.style.strokeWidth = 2; return v; });
   const dot = el(cb, 'abs', { top: 41, width: 5, height: 5, borderRadius: 3 });
   const tip = el(p, 'abs', { zIndex: 43, top: 598, height: 26, borderRadius: 13, background: '#000', fontSize: 12, fontWeight: 600, lineHeight: '25px', padding: '0 11px', whiteSpace: 'nowrap', boxShadow: '0 0 0 .5px rgba(255,255,255,.2)' });
-  const cur = pointer(p), cap = captions(p, [[.3, 2.2, [], 'Rechtsklick: bearbeiten'], [2.7, 6.6, [], 'Pfeile und Nummern'], [6.9, 9.9, [], 'Passwort verpixeln'], [11, 12.2, [], 'Liegt sofort bereit']]);
+  const cur = pointer(p), cap = captions(p, [[.3, 2.2, [], 'Right click to edit'], [2.7, 6.6, [], 'Arrows and numbers'], [6.9, 9.9, [], 'Pixelate the password'], [11, 12.2, [], 'Ready right away']]);
   const P = (x, y) => [R.x + x * K, R.y + y * K], TB = i => [370 + TX(i) + 3, 662];
   const steps = [[1.7, 5], [4.35, 9], [6.75, 10]];
   return t => {
@@ -192,16 +192,16 @@ SC.editor = { dur: 12.4, build(p) {
 SC.text = { dur: 8.2, build(p) {
   el(p, 'desk'); const cam = camera(p);
   const v = el(cam.c, 'abs', { left: 60, top: 70, width: 640, height: 400, borderRadius: 14, overflow: 'hidden', boxShadow: '0 24px 60px rgba(8,10,30,.4)', background: 'linear-gradient(150deg,#24304F,#5C4A7C)' });
-  el(v, 'abs', { left: 60, top: 92, fontSize: 32, fontWeight: 700 }, 'Willkommen im Café');
-  el(v, 'abs', { left: 60, top: 156, fontSize: 21, lineHeight: '34px', whiteSpace: 'pre' }, 'WLAN: Gast-Netz\nCode: kaffee-2026');
+  el(v, 'abs', { left: 60, top: 92, fontSize: 32, fontWeight: 700 }, 'Welcome to the café');
+  el(v, 'abs', { left: 60, top: 156, fontSize: 21, lineHeight: '34px', whiteSpace: 'pre' }, 'WiFi: Guest-Net\nCode: coffee-2026');
   el(v, 'abs', { right: 48, top: 82, width: 116, height: 116, borderRadius: 58, background: '#FFB26B' }); el(v, 'abs', { right: 78, top: 112, width: 56, height: 56, borderRadius: 28, background: '#24304F' });
   el(v, 'abs', { left: 24, right: 24, bottom: 26, height: 5, borderRadius: 3, background: 'rgba(255,255,255,.25)' }); el(v, 'abs', { left: 24, width: 236, bottom: 26, height: 5, borderRadius: 3, background: '#fff' }); el(v, 'abs', { left: 254, bottom: 21.5, width: 14, height: 14, borderRadius: 7, background: '#fff' });
-  const n = win(cam.c, 760, 110, 440, 300, 'Notiz'); const tx = el(n.b, 'txt new', { left: 26, top: 26, padding: '0 4px' }, 'WLAN: Gast-Netz\nCode: kaffee-2026'), car = el(n.b, 'caret', {});
+  const n = win(cam.c, 760, 110, 440, 300, 'Note'); const tx = el(n.b, 'txt new', { left: 26, top: 26, padding: '0 4px' }, 'WiFi: Guest-Net\nCode: coffee-2026'), car = el(n.b, 'caret', {});
   const dim = el(cam.c, 'abs', { zIndex: 10, boxShadow: '0 0 0 3000px rgba(0,0,0,.42)' }), sel = el(cam.c, 'abs', { zIndex: 11, border: '1.5px solid #fff' });
   const toast = el(p, 'abs', { zIndex: 30, right: 16, bottom: 16, width: 292, height: 48, borderRadius: 24, background: '#000', boxShadow: '0 0 0 .5px rgba(255,255,255,.2),0 10px 26px rgba(0,0,0,.4)' });
   const bd = el(toast, 'abs', { left: 10, top: 10, width: 28, height: 28, borderRadius: 14, background: '#30D158' }); icon(bd, 'Check', 15, mid('', 28, 15), 2.8);
-  el(toast, 'abs', { left: 49, top: 6, fontSize: 13.5, fontWeight: 600 }, 'Text kopiert'); el(toast, 'abs', { left: 49, top: 25, width: 225, fontSize: 11.5, color: '#9a9aa0', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }, '2 Zeilen · WLAN: Gast-Netz Code: kaffee-2026');
-  const cap = captions(p, [[.3, 3.9, ['Strg', 'Alt', 'T'], 'Text vom Bildschirm'], [5, 7.9, ['Strg', 'V'], 'Aus dem Bild wird Text', [5.75]]]), cur = pointer(cam.c), cross = crosshair(cam.c);
+  el(toast, 'abs', { left: 49, top: 6, fontSize: 13.5, fontWeight: 600 }, 'Text copied'); el(toast, 'abs', { left: 49, top: 25, width: 225, fontSize: 11.5, color: '#9a9aa0', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }, '2 lines · WiFi: Guest-Net Code: coffee-2026');
+  const cap = captions(p, [[.3, 3.9, ['Ctrl', 'Alt', 'T'], 'Text from screen'], [5, 7.9, ['Ctrl', 'V'], 'The image becomes text', [5.75]]]), cur = pointer(cam.c), cross = crosshair(cam.c);
   const S = { x: 108, y: 222, w: 260, h: 78 };
   return t => {
     cam.to(kf(t, [[.7, [640, 360, 1]], [1.8, [400, 290, 1.3]], [3.5, [400, 290, 1.3]], [4.7, [930, 290, 1.42]]]));
@@ -210,7 +210,7 @@ SC.text = { dur: 8.2, build(p) {
     css(dim, drag ? { left: S.x, top: S.y, width: w, height: h } : { left: 0, top: 0, width: 0, height: 0 }); vis(dim, fr ? tw(t, .85, .2) : t >= 3.25 ? 1 - tw(t, 3.25, .25) : 0);
     css(sel, { left: S.x, top: S.y, width: w, height: h }); vis(sel, drag ? 1 : 0);
     const a = tw(t, 3.35, .38, E.pop), g = tw(t, 7, .3, E.in); vis(toast, cl((t - 3.35) * 7) * (1 - g)); css(toast, { transform: `translateX(${320 * g}px) scale(${mix(.9, 1, a)})`, transformOrigin: '100% 100%' });
-    const on = t >= 5.8; vis(tx, on ? 1 : 0); tx.style.background = `rgba(10,132,255,${.22 * (1 - tw(t, 6.3, .9))})`; css(car, { left: on ? 178 : 30, top: on ? 58 : 30 }); car.style.opacity = (t * 1.7 % 1) < .55 ? 1 : 0;
+    const on = t >= 5.8; vis(tx, on ? 1 : 0); tx.style.background = `rgba(10,132,255,${.22 * (1 - tw(t, 6.3, .9))})`; css(car, { left: on ? 28 + tx.offsetWidth : 30, top: on ? 58 : 30 }); car.style.opacity = (t * 1.7 % 1) < .55 ? 1 : 0;
     css(cross, { left: cx, top: cy }); vis(cross, fr ? 1 : 0); cur.draw(t, cx, cy, [4.75], fr ? 0 : 1); cap(t);
   };
 } };
@@ -218,22 +218,22 @@ SC.text = { dur: 8.2, build(p) {
 // 7 ─ Ansichten: kompakt → breit → Einstellungen
 SC.ansichten = { dur: 11.2, build(p) {
   el(p, 'desk');
-  const cw = clipWindow(p, LISTE), X = 440, Y = 30, cap = captions(p, [[.4, 4.2, ['Strg', 'B'], 'Breite Ansicht', [1.15]], [6, 10.9, [], 'Alles einstellbar']]), cur = pointer(p);
+  const cw = clipWindow(p, LISTE), X = 440, Y = 30, cap = captions(p, [[.4, 4.2, ['Ctrl', 'B'], 'Wide view', [1.15]], [6, 10.9, [], 'Set it up your way']]), cur = pointer(p);
   const L0 = layout(PICS, ALLES), L1 = layout(PICS, ALLES, true);
   L1.b1.x = 20;
   // rechte Seite
   const chips = el(cw.list, 'abs', { left: 14, top: 68, height: 28 }); let cx = 0;
-  const ch = [['Alles', 48], ['Text', 43], ['Links', 48], ['Bilder', 51], ['Code', 49]].map(([n, w], i) => { const b = el(chips, 'abs', { left: cx, top: 0, width: w, height: 28, borderRadius: 14, background: i ? '#1C1C1E' : '#fff', color: i ? '#b9b9be' : '#000', fontSize: 11.5, fontWeight: i ? 400 : 600, textAlign: 'center', lineHeight: '27px' }, n); cx += w + 5; return b; });
+  const ch = [['All', 38], ['Text', 43], ['Links', 48], ['Images', 57], ['Code', 49]].map(([n, w], i) => { const b = el(chips, 'abs', { left: cx, top: 0, width: w, height: 28, borderRadius: 14, background: i ? '#1C1C1E' : '#fff', color: i ? '#b9b9be' : '#000', fontSize: 11.5, fontWeight: i ? 400 : 600, textAlign: 'center', lineHeight: '27px' }, n); cx += w + 5; return b; });
   const R = el(cw.list, 'abs', { left: 346, top: 0, width: 418, height: 660 });
-  const metaP = el(R, 'abs', { left: 0, top: 70, fontSize: 12, color: '#98989f', paddingLeft: 31, lineHeight: '22px' }, 'Browser · Link · 2 Min.'); const mk = el(metaP, 'abs', { left: 0, top: 0, width: 22, height: 22, borderRadius: 7, background: '#02172C', color: '#0A84FF' }); icon(mk, 'Link', 12, mid('', 22, 12));
+  const metaP = el(R, 'abs', { left: 0, top: 70, fontSize: 12, color: '#98989f', paddingLeft: 31, lineHeight: '22px' }, 'Browser · Link · 2 min'); const mk = el(metaP, 'abs', { left: 0, top: 0, width: 22, height: 22, borderRadius: 7, background: '#02172C', color: '#0A84FF' }); icon(mk, 'Link', 12, mid('', 22, 12));
   const pre = el(R, 'abs', { left: 0, top: 102, width: 418, height: 450, borderRadius: 18, background: '#111113', overflow: 'hidden' });
   const pA = el(pre, 'abs', { left: 32, top: 92, width: 354, height: 221, borderRadius: 10, overflow: 'hidden' }, PIC.berge), pB = el(pre, 'abs', { left: 24, top: 22, right: 24, fontSize: 19, lineHeight: '28px', color: '#64ABFF', wordBreak: 'break-all' }, LISTE.lnk.t);
   const act = el(R, 'abs', { left: 0, top: 562, width: 418, height: 40, borderRadius: 20, background: '#1C1C1E', color: '#c9c9ce' });
   ['StackPlus', 'Scan', 'Eye', 'Pencil', 'Download', 'Copy', 'Trash'].forEach((n, i) => icon(act, n, 15, { left: 15 + 32 * i, top: 12.5 }));
-  const ins = el(act, 'blue', { right: 5, top: 5, width: 92, height: 30, paddingLeft: 30, lineHeight: '29px' }, 'Einfügen'); icon(ins, 'Enter', 13, { left: 11, top: 8.5 });
+  const ins = el(act, 'blue', { right: 5, top: 5, width: 92, height: 30, paddingLeft: 39, lineHeight: '29px' }, 'Paste'); icon(ins, 'Enter', 13, { left: 20, top: 8.5 });
   // Einstellungen
   const st = el(cw.o, 'abs', { left: 0, right: 0, top: 58, bottom: 0, background: '#000', overflow: 'hidden', zIndex: 3 });
-  const sh = el(cw.o, 'abs', { left: 54, top: 20, fontSize: 14.5, fontWeight: 600, zIndex: 4 }, 'Einstellungen');
+  const sh = el(cw.o, 'abs', { left: 54, top: 20, fontSize: 14.5, fontWeight: 600, zIndex: 4 }, 'Settings');
   const grp = (y, name, rows) => {
     const g = el(st, 'abs', { left: 0, right: 0, top: y }); el(g, 'lab', {}, name.toUpperCase());
     const b = el(g, 'set', { top: 20, height: rows.length * 47 + 6 }), sw = [];
@@ -244,9 +244,9 @@ SC.ansichten = { dur: 11.2, build(p) {
     });
     return { g, sw };
   };
-  const G = [grp(8, 'Allgemein', [['Mit Windows starten', '', 0], ['Win + V übernehmen', 'aus = Windows\' eigene Zwischenablage', 1]]),
-    grp(142, 'Verlauf', [['Einträge behalten', 'Angeheftetes zählt nicht mit', '80'], ['Text in Bildern finden', 'die Suche kennt auch Wörter auf Bildern', 1], ['Passwörter nach 1 Minute löschen', 'erkannte Passwörter und Schlüssel', 1]]),
-    grp(324, 'Tastenkürzel', [['Liste öffnen', '', 'Win + V'], ['Screenshot', '', 'Strg + Alt + S'], ['Kopier-Stapel an/aus', '', 'Strg + Alt + V']])];
+  const G = [grp(8, 'General', [['Start with Windows', '', 0], ['Take over Win + V', 'off = Windows\' own clipboard', 1]]),
+    grp(142, 'History', [['Entries to keep', 'Pinned entries don\'t count', '80'], ['Find text in images', 'search also knows the words in images', 1], ['Delete passwords after 1 minute', 'recognized passwords and keys', 1]]),
+    grp(324, 'Shortcuts', [['Open list', '', 'Win + V'], ['Screenshot', '', 'Ctrl + Alt + S'], ['Copy stack on/off', '', 'Ctrl + Alt + V']])];
   const paint = (s, k) => { s.style.background = `rgb(${mix(57, 48, k)},${mix(57, 209, k)},${mix(61, 88, k)})`; s.firstChild.style.left = mix(2, 18, k) + 'px'; };
   return t => {
     const w = tw(t, 1.3, .55, E.spring) * (1 - tw(t, 5.75, .4, E.io)), set = tw(t, 6, .6, E.spring), W = mix(430, 779, w), gearX = X + W - 29;
@@ -267,7 +267,7 @@ SC.intro = { dur: 3.6, build(p) {
   el(p, 'desk'); const sh = el(p, 'fill', { background: 'rgba(0,0,0,.12)' });
   const o = el(p, 'abs', { background: '#000', overflow: 'hidden', boxShadow: '0 30px 80px rgba(0,0,0,.45)' }), ey = eyes(o, 0, 0, 4.6);
   const n = el(o, 'abs', { left: 246, top: 38, fontSize: 82, fontWeight: 700, letterSpacing: '-2.5px', whiteSpace: 'nowrap', lineHeight: '100px' }, 'BlinkClip');
-  const s = el(p, 'abs', { left: 0, right: 0, top: 486, textAlign: 'center', fontSize: 27, fontWeight: 600 }, 'Zwischenablage und Screenshots für Windows');
+  const s = el(p, 'abs', { left: 0, right: 0, top: 486, textAlign: 'center', fontSize: 27, fontWeight: 600 }, 'Clipboard and screenshots for Windows');
   return t => {
     const a = tw(t, .1, .55, E.spring), b = tw(t, 1.05, .65, E.spring), w = mix(mix(120, 300, a), 664, b), h = mix(40, 190, a);
     css(o, { left: 640 - w / 2, top: 350 - h / 2, width: w, height: h, borderRadius: h / 2 }); vis(o, cl(t * 8));
@@ -281,8 +281,8 @@ SC.outro = { dur: 4.4, build(p) {
   el(p, 'desk');
   const o = el(p, 'abs', { left: 430, top: 120, width: 420, height: 116, borderRadius: 58, background: '#000', boxShadow: '0 24px 70px rgba(0,0,0,.4)' }), ey = eyes(o, 92, 58, 2.8);
   el(o, 'abs', { left: 154, top: 23, fontSize: 48, fontWeight: 700, letterSpacing: '-1.4px', whiteSpace: 'nowrap', lineHeight: '60px' }, 'BlinkClip');
-  const T = [['Win + V', 'Verlauf'], ['Strg + Alt + S', 'Screenshot'], ['Strg + Alt + T', 'Text vom Bildschirm'], ['Strg + Alt + V', 'Kopier-Stapel']].map(([k, n], i) => { const c = el(p, 'abs', { left: 110 + 270 * i, top: 318, width: 250, height: 112, borderRadius: 26, background: 'rgba(0,0,0,.86)', textAlign: 'center', paddingTop: 24 }, `<div style="font-size:21px;font-weight:700;color:#64ABFF">${k}</div><div style="font-size:17px;margin-top:6px">${n}</div>`); return c; });
-  const s = el(p, 'abs', { left: 0, right: 0, top: 500, textAlign: 'center', fontSize: 25, fontWeight: 600 }, 'Verlauf nur im Arbeitsspeicher. Texterkennung auf deinem PC.');
+  const T = [['Win + V', 'History'], ['Ctrl + Alt + S', 'Screenshot'], ['Ctrl + Alt + T', 'Text from screen'], ['Ctrl + Alt + V', 'Copy stack']].map(([k, n], i) => { const c = el(p, 'abs', { left: 110 + 270 * i, top: 318, width: 250, height: 112, borderRadius: 26, background: 'rgba(0,0,0,.86)', textAlign: 'center', paddingTop: 24 }, `<div style="font-size:21px;font-weight:700;color:#64ABFF">${k}</div><div style="font-size:17px;margin-top:6px">${n}</div>`); return c; });
+  const s = el(p, 'abs', { left: 0, right: 0, top: 500, textAlign: 'center', fontSize: 25, fontWeight: 600 }, 'History in memory only. Text recognition on your PC.');
   return t => {
     const a = tw(t, .05, .5, E.spring); vis(o, cl(t * 8)); o.style.transform = `scale(${mix(.8, 1, a)})`;
     ey.draw({ px: kf(t, [[.7, 0], [1, -1], [1.5, 1], [2, 0]]), py: kf(t, [[.7, 0], [1, 1], [1.5, 1], [2, 0]]), lid: Math.max(blink(t, .5, 2.6), .6 * hold(t, 3, 4, .2)) });

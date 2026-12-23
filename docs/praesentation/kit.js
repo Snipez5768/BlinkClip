@@ -47,19 +47,19 @@ function vis(e, o) { e.style.opacity = o; e.style.visibility = o <= .001 ? 'hidd
 // ------------------------------------------------------------------ Bilder (alles selbst gezeichnet)
 const PIC = {
   berge: `<svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" width="100%" height="100%"><defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2B3A78"/><stop offset=".55" stop-color="#E58E8A"/><stop offset="1" stop-color="#FFD39B"/></linearGradient></defs><rect width="320" height="200" fill="url(#ga)"/><circle cx="222" cy="104" r="22" fill="#FFF1D0"/><path d="M0 150L70 82l46 44 44-62 70 78 38-32 52 48v42H0z" fill="#4B3B6E"/><path d="M0 172l60-34 70 30 74-38 116 46v24H0z" fill="#271F45"/></svg>`,
-  rechnung: `<svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" width="100%" height="100%"><rect width="320" height="200" fill="#ECE9E2"/><rect x="62" y="14" width="196" height="200" rx="6" fill="#fff"/><text x="80" y="52" font-size="27" font-weight="700" fill="#1b1b1f" font-family="Segoe UI">Rechnung</text><g fill="#B9B9C2"><rect x="80" y="70" width="110" height="8" rx="4"/><rect x="80" y="88" width="150" height="8" rx="4"/><rect x="80" y="106" width="92" height="8" rx="4"/></g><rect x="80" y="132" width="160" height="2" fill="#ddd"/><rect x="80" y="148" width="58" height="12" rx="6" fill="#30D158"/><rect x="184" y="148" width="56" height="12" rx="6" fill="#1b1b1f"/></svg>`,
+  rechnung: `<svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" width="100%" height="100%"><rect width="320" height="200" fill="#ECE9E2"/><rect x="62" y="14" width="196" height="200" rx="6" fill="#fff"/><text x="80" y="52" font-size="27" font-weight="700" fill="#1b1b1f" font-family="Segoe UI">Invoice</text><g fill="#B9B9C2"><rect x="80" y="70" width="110" height="8" rx="4"/><rect x="80" y="88" width="150" height="8" rx="4"/><rect x="80" y="106" width="92" height="8" rx="4"/></g><rect x="80" y="132" width="160" height="2" fill="#ddd"/><rect x="80" y="148" width="58" height="12" rx="6" fill="#30D158"/><rect x="184" y="148" width="56" height="12" rx="6" fill="#1b1b1f"/></svg>`,
   chart: `<svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" width="100%" height="100%"><rect width="320" height="200" fill="#15172B"/><g fill="#5E6BFF"><rect x="40" y="112" width="28" height="60" rx="6"/><rect x="82" y="84" width="28" height="88" rx="6"/><rect x="124" y="98" width="28" height="74" rx="6"/><rect x="166" y="58" width="28" height="114" rx="6"/><rect x="208" y="72" width="28" height="100" rx="6"/></g><rect x="250" y="34" width="28" height="138" rx="6" fill="#FF9F0A"/></svg>`,
 };
 /** die Beispiel-Webseite, die fotografiert wird: 520 × 320 */
 function konto(p, s) {
   const c = el(p, 'abs', { width: 520, height: 320, background: '#F6F6FA', color: '#17171b', overflow: 'hidden', ...s });
-  el(c, 'abs', { left: 32, top: 26, fontSize: 25, fontWeight: 700 }, 'Neues Konto');
-  el(c, 'abs', { left: 32, top: 62, fontSize: 13.5, color: '#74747e' }, 'In einer Minute startklar.');
-  [['E-Mail', 'mia@example.com', 98], ['Passwort', 'Sonnenblume-42', 166]].forEach(([a, b, y]) => {
+  el(c, 'abs', { left: 32, top: 26, fontSize: 25, fontWeight: 700 }, 'New account');
+  el(c, 'abs', { left: 32, top: 62, fontSize: 13.5, color: '#74747e' }, 'Up and running in a minute.');
+  [['Email', 'mia@example.com', 98], ['Password', 'Sunflower-2026', 166]].forEach(([a, b, y]) => {
     el(c, 'abs', { left: 32, top: y, fontSize: 12, fontWeight: 600, color: '#5a5a64' }, a);
     el(c, 'abs', { left: 32, top: y + 20, width: 270, height: 38, borderRadius: 9, background: '#fff', border: '1px solid #D8D8E0', fontSize: 15, lineHeight: '36px', paddingLeft: 13 }, b);
   });
-  el(c, 'abs', { left: 32, top: 252, width: 150, height: 40, borderRadius: 10, background: '#5B5FEF', color: '#fff', fontSize: 14, fontWeight: 600, textAlign: 'center', lineHeight: '39px' }, 'Konto anlegen');
+  el(c, 'abs', { left: 32, top: 252, width: 150, height: 40, borderRadius: 10, background: '#5B5FEF', color: '#fff', fontSize: 14, fontWeight: 600, textAlign: 'center', lineHeight: '39px' }, 'Create account');
   const a = el(c, 'abs', { left: 336, top: 0, width: 184, height: 320, background: 'linear-gradient(160deg,#6C70FF,#B07CF0 60%,#FFB59E)' });
   el(a, 'abs', { left: 36, top: 92, width: 112, height: 112, borderRadius: 56, background: 'rgba(255,255,255,.26)' });
   el(a, 'abs', { left: 64, top: 120, width: 56, height: 56, borderRadius: 28, background: 'rgba(255,255,255,.75)' });
@@ -126,7 +126,7 @@ function layout(pics, groups, wide = false) {
   const m = {}, W = wide ? 315 : 430, pitch = wide ? 46 : 52, first = wide ? 33 : 35, gap = wide ? 40.6 : 44.6;
   let lab = wide ? 183 : 71, last = 0;
   if (pics.length) {
-    if (!wide) m['s:Bilder'] = { y: 69.6 };
+    if (!wide) m['s:Images'] = { y: 69.6 };
     pics.forEach((id, i) => m[id] = wide ? { x: 20 + 80 * i, y: 109, w: 64, h: 44 } : { x: 20 + 110 * i, y: 89, w: 94, h: 72 });
     lab = wide ? 183 : 191;
   } else if (wide) lab = 126;
@@ -154,14 +154,14 @@ function clipWindow(p, items) {
   const qc = el(box, 'abs', { top: 8, width: 1.5, height: 16, background: '#0A84FF' });
   const hb = ['Stack', 'Gear'].map((n, i) => { const b = el(head, 'abs', { right: 36 * (1 - i), top: 15, width: 30, height: 30, borderRadius: 15, background: '#1C1C1E', color: '#d0d0d5' }); icon(b, n, 14, mid(n, 30, 14)); return b; });
   const foot = el(list, 'abs', { left: 0, right: 0, height: 24, display: 'flex', justifyContent: 'center', gap: '6px' },
-    [['↵', 'einfügen'], ['tab', 'auswählen'], ['strg A', 'alle'], ['esc', 'zu']].map(([a, b]) => `<div class="hint" style="position:static"><b>${a}</b>${b}</div>`).join(''));
+    [['↵', 'paste'], ['tab', 'select'], ['ctrl A', 'all'], ['esc', 'close']].map(([a, b]) => `<div class="hint" style="position:static"><b>${a}</b>${b}</div>`).join(''));
   for (const id in items) {
     const it = items[id];
     if (it.pic) {
       const c = el(inner, 'abs', {});
       const ring = el(c, 'abs', { inset: '-4px', borderRadius: 16, border: '2px solid #0A84FF' });
       const im = el(c, 'tile', { inset: 0 }, PIC[it.pic]);
-      const age = el(im, 'age', {}, it.age || 'jetzt');
+      const age = el(im, 'age', {}, it.age || 'now');
       const hit = it.hit ? el(im, 'abs', { left: `${it.hit[0]}%`, top: `${it.hit[1]}%`, width: `${it.hit[2]}%`, height: `${it.hit[3]}%`, background: 'rgba(10,132,255,.42)', borderRadius: 3 }) : null;
       V[id] = { c, ring, im, age, hit, pic: true };
     } else {
@@ -175,9 +175,9 @@ function clipWindow(p, items) {
       const act = el(c, 'abs', { right: 0, top: 0, width: 262, height: 50 });
       const acts = ['StackPlus', 'Pin', 'Copy', 'Trash', 'Dots'].map((n, i) => { const b = el(act, 'rb', { left: 5 + 32 * i, top: 10 }); icon(b, n, 15, mid(n, 30, 15)); return b; });
       const ins = el(act, 'blue', { right: 8, top: 10, width: 89, height: 30 });
-      icon(ins, 'Enter', 13, { left: 10, top: 8.5 }); el(ins, 'abs', { left: 28, top: 7 }, 'Einfügen');
+      icon(ins, 'Enter', 13, { left: 19, top: 8.5 }); el(ins, 'abs', { left: 37, top: 7 }, 'Paste');
       const ok = el(act, 'blue', { right: 8, top: 10, width: 89, height: 30, background: '#30D158', color: '#04200c' });
-      icon(ok, 'Check', 13, { left: 8, top: 8.5 }, 3); el(ok, 'abs', { left: 25, top: 7 }, 'Eingefügt');
+      icon(ok, 'Check', 13, { left: 15, top: 8.5 }, 3); el(ok, 'abs', { left: 33, top: 7 }, 'Pasted');
       V[id] = { c, bg, kd, ttl, sub, act, acts, ok, txt: it.t };
     }
   }
@@ -185,7 +185,7 @@ function clipWindow(p, items) {
   const line = {};
   /**
    * s.from/s.to/s.k = Übergang zwischen zwei Lagen, s.sel = gewählter Eintrag, s.selFrom/s.selK = von wo das Grau gleitet,
-   * s.marks = {id: Nummer}, s.rail = 0…1, s.q = Suchtext, s.hot = [Eintrag, Knopf], s.ok = 0…1 „Eingefügt“
+   * s.marks = {id: Nummer}, s.rail = 0…1, s.q = Suchtext, s.hot = [Eintrag, Knopf], s.ok = 0…1 „Pasted“
    */
   return { o, V, list, eye, head, inner, hb, box, clip, foot, W: 430, draw(s) {
     const k = s.k ?? 1, A = s.from || s.to, B = s.to, W = s.W ?? 430, H = s.H ?? mix(A.H, B.H, k), wide = s.wide || 0;
@@ -238,7 +238,7 @@ function clipWindow(p, items) {
       const l = line[id] ??= el(rail, 'abs', { width: 4, borderRadius: 2, left: 29 });
       if (nx && at(nx).y - y < 60) { const g = m && s.marks?.[nx] && Math.abs(s.marks[nx] - m) === 1; css(l, { top: y + 8, height: at(nx).y - y - 16, background: g ? '#30D158' : '#0A4A8C' }); vis(l, 1); } else vis(l, 0);
     });
-    if (q._t !== (s.q || '')) { q._t = s.q || ''; q.textContent = q._t || 'Tippen zum Suchen'; q.style.color = q._t ? '#fff' : '#8E8E93'; }
+    if (q._t !== (s.q || '')) { q._t = s.q || ''; q.textContent = q._t || 'Type to search'; q.style.color = q._t ? '#fff' : '#8E8E93'; }
     css(qc, { left: 35 + (q._t ? q.offsetWidth : 0), opacity: s.q ? 1 : 0 });
     if (s.look) eye.draw(s.look);
     hb.forEach((b, i) => { const h = s.hb?.[i] || 0; b.style.background = `rgb(${mix(28, 72, h)},${mix(28, 72, h)},${mix(30, 76, h)})`; b.firstChild.style.transform = `scale(${1 + .25 * h}) rotate(${i ? 60 * h : 0}deg)`; });
@@ -250,7 +250,7 @@ function stackCard(p, names) {
   const o = el(p, 'pop', { width: 212, zIndex: 19, borderRadius: 22 });
   icon(o, 'Stack', 13, { left: 14, top: 13 });
   const h = el(o, 'abs num', { left: 32, top: 11, fontSize: 12.5, fontWeight: 600 });
-  el(o, 'abs', { left: 14, top: 31, fontSize: 9.5, color: '#8E8E93', lineHeight: '12px' }, 'Von oben nach unten · ziehen zum<br>Sortieren');
+  el(o, 'abs', { left: 14, top: 31, fontSize: 9.5, color: '#8E8E93', lineHeight: '12px' }, 'Order from top to bottom · drag<br>to sort');
   const it = names.map((n, i) => {
     const y = 64 + 38 * i, g = el(o, 'abs', { left: 0, top: y, width: 212, height: 31 });
     if (i) el(g, 'abs', { left: 19, top: -14, width: 3, height: 21, background: '#30D158' });
@@ -260,16 +260,16 @@ function stackCard(p, names) {
     return g;
   });
   const f = el(o, 'abs', { left: 0, width: 212, height: 74 });
-  el(f, 'abs', { left: 10, top: 0, width: 93, height: 28, borderRadius: 14, background: '#2C2C2E', fontSize: 11, textAlign: 'center', lineHeight: '27px' }, 'Aufheben');
-  const as = el(f, 'abs', { left: 109, top: 0, width: 93, height: 28, borderRadius: 14, background: '#2C2C2E', fontSize: 11, lineHeight: '27px', paddingLeft: 32 }, 'Als Stapel');
-  icon(as, 'Stack', 11, { left: 15, top: 8 });
-  const all = el(f, 'abs', { left: 10, top: 34, width: 192, height: 30, borderRadius: 15, background: '#30D158', color: '#04200c', fontSize: 11.5, fontWeight: 600, lineHeight: '29px', paddingLeft: 70 }, 'Alle einfügen');
-  icon(all, 'Enter', 12, { left: 52, top: 9 }, 2.6);
-  /** n = Anzahl (darf zwischen zwei Zahlen liegen), hot = 0…1 auf „Als Stapel“ */
+  el(f, 'abs', { left: 10, top: 0, width: 93, height: 28, borderRadius: 14, background: '#2C2C2E', fontSize: 11, textAlign: 'center', lineHeight: '27px' }, 'Clear');
+  const as = el(f, 'abs', { left: 109, top: 0, width: 93, height: 28, borderRadius: 14, background: '#2C2C2E', fontSize: 11, lineHeight: '27px', paddingLeft: 36 }, 'As stack');
+  icon(as, 'Stack', 11, { left: 19, top: 8 });
+  const all = el(f, 'abs', { left: 10, top: 34, width: 192, height: 30, borderRadius: 15, background: '#30D158', color: '#04200c', fontSize: 11.5, fontWeight: 600, lineHeight: '29px', paddingLeft: 80 }, 'Paste all');
+  icon(all, 'Enter', 12, { left: 62, top: 9 }, 2.6);
+  /** n = Anzahl (darf zwischen zwei Zahlen liegen), hot = 0…1 auf „As stack“ */
   return { o, draw(x, y, n, open, hot = 0) {
     css(o, { left: x, top: y, height: 64 + 38 * n + 76 }); vis(o, cl(open * 2));
     o.style.transform = `translateX(${mix(-26, 0, open)}px) scale(${mix(.94, 1, open)})`; o.style.transformOrigin = '0 30%';
-    h.textContent = 'Stapel · ' + Math.max(1, Math.round(n));
+    h.textContent = 'Stack · ' + Math.max(1, Math.round(n));
     it.forEach((g, i) => { const q = cl(n - i); vis(g, q); g.style.transform = `translateY(${mix(-12, 0, q)}px)`; });
     css(f, { top: 64 + 38 * n + 2 });
     css(as, { background: `rgb(${mix(44, 10, hot)},${mix(44, 132, hot)},${mix(46, 255, hot)})` });
@@ -281,14 +281,14 @@ function stackIsland(p, next) {
   const ey = eyes(c, 27, 21, .85);
   el(c, 'abs', { left: 54, top: 10, width: 25, height: 17, borderRadius: 5, background: '#1C1C1E', border: '.5px solid #3a3a3c' });
   const card = el(c, 'abs', { left: 50, top: 14, width: 25, height: 17, borderRadius: 5, background: '#2C2C2E' }); icon(card, 'Text', 10, { left: 7.5, top: 3.5, color: '#98989f' });
-  el(c, 'abs', { left: 92, top: 11, fontSize: 14, fontWeight: 600 }, 'Stapel');
-  const wheel = el(c, 'abs', { left: 138, top: 8, width: 18, height: 26, overflow: 'hidden' });
+  el(c, 'abs', { left: 92, top: 11, fontSize: 14, fontWeight: 600 }, 'Stack');
+  const wheel = el(c, 'abs', { left: 132, top: 8, width: 18, height: 26, overflow: 'hidden' });
   const roll = el(wheel, 'abs num', { left: 0, top: 0, width: 18, textAlign: 'center', fontSize: 17, fontWeight: 700, lineHeight: '26px', textShadow: '0 0 9px rgba(255,255,255,.7)' }, [0, 1, 2, 3, 4, 5].map(n => `<div>${n}</div>`).join(''));
-  el(c, 'abs', { left: 161, top: 12, fontSize: 13, color: '#aeaeb2' }, 'übrig');
-  const nx = next.map(n => el(c, 'abs', { left: 200, top: 12, width: 226, fontSize: 13, color: '#8E8E93', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }, '· als Nächstes: ' + n));
+  el(c, 'abs', { left: 154, top: 12, fontSize: 13, color: '#aeaeb2' }, 'left');
+  const nx = next.map(n => el(c, 'abs', { left: 182, top: 12, width: 244, fontSize: 13, color: '#8E8E93', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }, '· next: ' + n));
   const x = el(c, 'abs', { right: 9, top: 9, width: 24, height: 24, borderRadius: 12, background: '#2C2C2E' }); icon(x, 'X', 12, mid('', 24, 12));
   const done = el(o, 'fill', { background: '#30D158', color: '#04200c', fontSize: 14, fontWeight: 700 });
-  const dt = el(done, 'abs', { left: 0, right: 0, top: 11, textAlign: 'center', paddingLeft: 20 }, 'Stapel fertig'); icon(dt, 'Check', 15, { left: 'calc(50% - 56px)', top: 2.5 }, 3);
+  const dt = el(done, 'abs', { left: 0, right: 0, top: 11, textAlign: 'center', paddingLeft: 20 }, 'Stack done'); icon(dt, 'Check', 15, { left: 'calc(50% - 50px)', top: 2.5 }, 3);
   /** n = übrig (rollt), i = welcher Eintrag als Nächstes steht, show/fin/gone = 0…1 */
   return { draw({ n, i, show, fin = 0, gone = 0, eye = {} }) {
     const w = mix(mix(120, 470, show), 60, gone), h = mix(mix(34, 42, show), 5, gone);

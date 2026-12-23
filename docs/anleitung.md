@@ -1,5 +1,7 @@
 # BlinkClip: Anleitung
 
+[English guide](guide.md)
+
 Blinks Zwischenablage und Screenshot als eigenes, kleines Programm, im Blink-Design (`docs/design-blink.md`). BlinkClip braucht Blink nicht: Programm, Einstellungen und
 Installer sind eigenständig.
 Das Win+V-Fenster folgt dem Mockup `docs/mockups/win-v-neu.html` (1A · 2A · 3A · 4A).

@@ -1,4 +1,4 @@
-<!doctype html><html lang="de"><head><meta charset="utf-8"><title>BlinkClip · Überblick</title><link rel="stylesheet" href="stage.css">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>BlinkClip · Overview</title><link rel="stylesheet" href="stage.css">
 <style>
 body{background:#0A0A0F}
 #t{position:relative;width:1600px;height:2020px}
@@ -23,17 +23,17 @@ function karte(x, y, w, h, titel, text, szene, t, vx, vy, z, cls = '') {
   if (szene) { const v = el(k, 'v ' + cls); SC[szene].build(v)(t); v.style.transform = `translate(${vx}px,${vy}px) scale(${z})`; }
   return k;
 }
-karte(40, 40, 620, 860, 'Verlauf', 'Win + V, direkt am Text-Cursor', 'verlauf', 3.95, -412, 102, 1.02, 'nowin');
+karte(40, 40, 620, 860, 'History', 'Win + V, right at your text cursor', 'verlauf', 3.95, -412, 102, 1.02, 'nowin');
 const b = el(T, 'k', { left: 680, top: 40, width: 880, height: 240, background: '#000', boxShadow: 'inset 0 0 0 1px rgba(255,255,255,.12)' });
 eyes(b, 82, 84, 2.7).draw({ px: -.6, py: .8 });
 el(b, 'abs', { left: 142, top: 48, fontSize: 52, fontWeight: 700, letterSpacing: '-1.5px', lineHeight: '66px' }, 'BlinkClip');
-el(b, 'abs', { left: 430, top: 58, fontSize: 19, lineHeight: '26px', color: '#C4C4CC' }, 'Zwischenablage und Screenshots für Windows,<br>mit zwei Augen, die mitschauen.');
-el(b, 'abs', { left: 40, top: 165, whiteSpace: 'nowrap' }, [['Win + V', 'Verlauf'], ['Strg + Alt + S', 'Screenshot'], ['+ T', 'Text'], ['+ R', 'nochmal'], ['+ V', 'Stapel']].map(([k, n]) => `<span class="s"><kbd style="background:#26262B">${k}</kbd>${n}</span>`).join(''));
-karte(680, 300, 880, 600, 'Kopier-Stapel', 'Mehreres anhaken, dann fügt jedes Strg + V das Nächste ein', 'stapel', 2.95, -741, 62, 1.26, 'nowin');
-karte(40, 920, 760, 480, 'Screenshot', 'Bereich, Fenster oder ganzer Bildschirm', 'screenshot', 3.45,  14, 44, .62);
-karte(820, 920, 740, 480, 'Editor', 'Pfeile, Formen, Nummern, Text, Verpixeln', 'editor', 9.1, -1, 70, .58, 'nowin').style.background = 'linear-gradient(140deg,#191D2E,#2A2130)';
-karte(40, 1420, 500, 400, 'Suche', 'findet auch Wörter auf Bildern', 'suche', 5.6,  7, 78, .4);
-karte(560, 1420, 500, 400, 'Text vom Bildschirm', 'aus Bild wird Text', 'text', 2.98, -74, 92, .53);
-karte(1080, 1420, 480, 400, 'Breite Ansicht', 'mit großer Vorschau', 'ansichten', 3, -225, 94, .56);
-[['Anheften', 'Wichtiges bleibt oben stehen.'], ['Strg + 1 bis 9', 'Fügt sofort ein, ohne Maus.'], ['Nur der Text', 'Umschalt + Enter lässt die Formatierung weg.'], ['Rückgängig', 'Gelöscht? Strg + Z holt es zurück.'], ['Herausziehen', 'Einträge in andere Programme ziehen.'], ['Bleibt bei dir', 'Verlauf nur im Arbeits&shy;speicher.']].forEach(([a, c], i) => el(T, 'f', { left: 40 + 256 * i }, `<b>${a}</b><span>${c}</span>`));
+el(b, 'abs', { left: 430, top: 58, fontSize: 19, lineHeight: '26px', color: '#C4C4CC' }, 'Clipboard and screenshots for Windows,<br>with two eyes that watch along.');
+el(b, 'abs', { left: 40, top: 165, whiteSpace: 'nowrap' }, [['Win + V', 'History'], ['Ctrl + Alt + S', 'Screenshot'], ['+ T', 'Text'], ['+ R', 'Repeat'], ['+ V', 'Stack']].map(([k, n]) => `<span class="s"><kbd style="background:#26262B">${k}</kbd>${n}</span>`).join(''));
+karte(680, 300, 880, 600, 'Copy stack', 'Check several entries, then every Ctrl + V pastes the next one', 'stapel', 2.95, -741, 62, 1.26, 'nowin');
+karte(40, 920, 760, 480, 'Screenshot', 'Area, window or full screen', 'screenshot', 3.45,  14, 44, .62);
+karte(820, 920, 740, 480, 'Editor', 'Arrows, shapes, numbers, text, pixelate', 'editor', 9.1, -1, 70, .58, 'nowin').style.background = 'linear-gradient(140deg,#191D2E,#2A2130)';
+karte(40, 1420, 500, 400, 'Search', 'finds words in images, too', 'suche', 5.6,  7, 78, .4);
+karte(560, 1420, 500, 400, 'Text from screen', 'turns images into text', 'text', 2.98, -74, 92, .53);
+karte(1080, 1420, 480, 400, 'Wide view', 'with a large preview', 'ansichten', 3, -225, 94, .56);
+[['Pin', 'Important things stay on top.'], ['Ctrl + 1 to 9', 'Pastes right away, no mouse.'], ['Just the text', 'Shift + Enter leaves the formatting out.'], ['Undo', 'Deleted? Ctrl + Z brings it back.'], ['Drag it out', 'Drop entries into other apps.'], ['Stays with you', 'History lives in memory only.']].forEach(([a, c], i) => el(T, 'f', { left: 40 + 256 * i }, `<b>${a}</b><span>${c}</span>`));
 </script></body></html>
