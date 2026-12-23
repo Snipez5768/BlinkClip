@@ -89,7 +89,7 @@ internal sealed class ShotService(ClipStore store, Settings set)
         var mon = Native.MonitorAt(r.Left + r.W / 2, r.Top + r.H / 2);
         if (Busy) Cancel();
         var res = await ShotText.Read(crop);
-        if (res.Text.Length > 0) store.AddText(res.Text, "Text vom Bildschirm");
+        if (res.Text.Length > 0) store.AddText(res.Text, Loc("Text from screen", "Text vom Bildschirm"));
         TextToast.Show(mon, res.Text);
     }
 

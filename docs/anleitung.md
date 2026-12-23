@@ -72,7 +72,8 @@ Der Stapel geht auch mit dem, was **schon im Verlauf** ist: Einträge anhaken (T
 
 ## Einstellungen (Zahnrad im Fenster, oder Infobereich → Einstellungen)
 
-- **Allgemein:** Mit Windows starten, Win + V übernehmen, Verlauf leeren (Angeheftetes bleibt), BlinkClip beenden.
+- **Allgemein:** Sprache (English oder Deutsch, wirkt sofort), Mit Windows starten, Win + V übernehmen, Verlauf leeren (Angeheftetes bleibt), BlinkClip beenden.
+- **Updates:** nach Updates suchen, aktualisieren, von selbst suchen (an). Wartet eine neue Version, steht die Gruppe ganz oben.
 - **Verlauf:** Angeheftetes behalten (aus), wie viele Einträge und Bilder behalten werden, Text in Bildern finden,
   Formatierung mit einfügen, Passwörter nach 1 Minute löschen, Ansicht.
 - **Screenshot:** startet mit Bereich, Fenster oder Ganz; Vorschau in der Ecke an/aus.
@@ -208,13 +209,25 @@ einschaltest (von Haus aus aus), kommen die angehefteten Texte dazu: `angeheftet
 für dein Windows-Konto, ohne Bilder und ohne erkannte Passwörter. Ausschalten löscht die Datei. Ein Screenshot landet nur dann als
 Datei auf dem PC, wenn du selbst auf **Speichern** klickst und den Ort wählst.
 
+## Updates
+
+Kurz nach dem Start und dann einmal am Tag fragt BlinkClip bei GitHub nach einer neuen Version (abschaltbar). Gibt es eine,
+fällt oben eine Insel mit den Augen herein und klappt auf: **Update** lädt und startet neu, ✕ lässt es für später. Sie kommt je
+Version nur einmal, nicht über Vollbild-Programmen, Screenshots oder dem Kopier-Stapel. Der blaue Punkt am Zahnrad bleibt.
+Beim Laden füllt sich die Insel blau, dann läuft ein grüner Wisch darüber, und die neue Version meldet sich mit einem Haken.
+Ein Update leert den Verlauf, weil er nur im Arbeitsspeicher liegt. Geladen und installiert wird nie ohne Klick.
+Das geht erst ab 1.1.0, und nur in der installierten Fassung.
+
 ## Infobereich
 
-Klick aufs Symbol öffnet die Liste. Das Menü hat: Zwischenablage öffnen, Screenshot, Screenshot wiederholen, Text vom Bildschirm, Kopier-Stapel, Einstellungen, Beenden.
+Klick aufs Symbol öffnet die Liste. Das Menü hat: Zwischenablage öffnen, Screenshot, Screenshot wiederholen, Text vom Bildschirm, Kopier-Stapel, Nach Updates suchen, Einstellungen, Beenden.
 
 Blink selbst belegt Win + V und Strg + Alt + S auch. Beide sollten nicht gleichzeitig laufen.
 
 ## Installieren
+
+Beim ersten Start fragt BlinkClip nach der Sprache. Vorausgewählt ist Englisch, auch wenn man das Fenster einfach schließt.
+Wer von 1.0 kommt, wird ebenfalls einmal gefragt.
 
 `Installer\BlinkClip-Setup.exe` doppelklicken. Es braucht keine Admin-Rechte und kein .NET, richtet BlinkClip in
 `%LOCALAPPDATA%\BlinkClip` ein (mit Eintrag im Startmenü) und startet es. Läuft schon ein BlinkClip aus einem anderen
@@ -230,9 +243,13 @@ Entfernen: Windows-Einstellungen → Apps → BlinkClip. Einstellungen und behal
 .\scripts\release.ps1 -Version 1.0.0
 ```
 
-Braucht .NET 10 und `vpk` (`dotnet tool install -g vpk --version 1.2.161`) und legt das Setup nach `Installer`. Für jede neue
+Braucht .NET 10 und `vpk` (`dotnet tool install -g vpk --version 1.2.161`) und legt das Setup nach `Installer`, dazu `BlinkClip-<Version>-full.nupkg` und
+`releases.win.json`. **Alle drei Dateien gehören ins GitHub-Release**, sonst findet BlinkClip das Update nicht. Für jede neue
 Fassung die Nummer erhöhen. Nur das Programm, ohne Setup: `dotnet publish -c Release -o publish`.
 
+Neue Texte in der Oberfläche immer in beiden Sprachen schreiben: `Loc("Paste", "Einfügen")` (`src/Lang.cs`).
+
 Nur im Debug-Build: `BlinkClip.exe --render <Ordner>` zeichnet das Fenster mit Beispiel-Einträgen als PNG (ohne es zu zeigen),
-`--knob-test <Ordner> mehr` (auch `mehr-breit`, `bewegung`, `bewegung-breit`, `menue`, `editor`, `editor-bewegung`) und
-`--editor-test <Ordner>` prüfen unsichtbar und ohne die Zwischenablage anzufassen.
+`--knob-test <Ordner> mehr` (auch `mehr-breit`, `bewegung`, `bewegung-breit`, `menue`, `sprache`, `update`, `update-insel`, `editor`, `editor-bewegung`) und
+`--editor-test <Ordner>` prüfen unsichtbar und ohne die Zwischenablage anzufassen. `--language-png <Datei>` zeichnet die Sprachwahl;
+mit `BLINKCLIP_LANG=en` werden die Bilder englisch.

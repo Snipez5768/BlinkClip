@@ -149,12 +149,12 @@ internal sealed class ShotOverlay : Window
         var tint = new Border { Background = B("#BD1E1E20") };
 
         var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(8, 6, 8, 6), VerticalAlignment = VerticalAlignment.Center };
-        var close = new Border { Width = 24, Height = 24, CornerRadius = new CornerRadius(12), Background = Hairline, Child = Icons.Make(Icons.X, 13, B("#EBEBF5")), Margin = new Thickness(2, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center, Cursor = Cursors.Hand, ToolTip = "Abbrechen (Esc)" };
+        var close = new Border { Width = 24, Height = 24, CornerRadius = new CornerRadius(12), Background = Hairline, Child = Icons.Make(Icons.X, 13, B("#EBEBF5")), Margin = new Thickness(2, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center, Cursor = Cursors.Hand, ToolTip = Loc("Cancel (Esc)", "Abbrechen (Esc)") };
         close.MouseLeftButtonUp += (_, e) => { e.Handled = true; _svc.Cancel(); };
         row.Children.Add(close);
-        row.Children.Add(ModeButton(ShotMode.Area, Icons.Area, "Bereich", true));
-        row.Children.Add(ModeButton(ShotMode.Window, Icons.Window, "Fenster", false));
-        row.Children.Add(ModeButton(ShotMode.Screen, Icons.Screen, "Ganz", false));
+        row.Children.Add(ModeButton(ShotMode.Area, Icons.Area, Loc("Area", "Bereich"), true));
+        row.Children.Add(ModeButton(ShotMode.Window, Icons.Window, Loc("Window", "Fenster"), false));
+        row.Children.Add(ModeButton(ShotMode.Screen, Icons.Screen, Loc("Full", "Ganz"), false));
 
         var inner = new Grid();
         inner.Children.Add(backHost);

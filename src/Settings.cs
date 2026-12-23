@@ -11,9 +11,9 @@ internal readonly record struct Combo(bool Win, bool Ctrl, bool Alt, bool Shift,
     public IEnumerable<string> Parts()
     {
         if (Win) yield return "Win";
-        if (Ctrl) yield return "Strg";
+        if (Ctrl) yield return Loc("Ctrl", "Strg");
         if (Alt) yield return "Alt";
-        if (Shift) yield return "Umschalt";
+        if (Shift) yield return Loc("Shift", "Umschalt");
         yield return KeyName(Vk);
     }
 
@@ -25,11 +25,11 @@ internal readonly record struct Combo(bool Win, bool Ctrl, bool Alt, bool Shift,
     public static string KeyName(int vk) => vk switch
     {
         >= 0x70 and <= 0x87 => "F" + (vk - 0x6F),
-        0x20 => "Leertaste", 0x0D => "Enter", 0x09 => "Tab", 0x08 => "Rück", 0x2C => "Druck", 0x13 => "Pause",
-        0x2D => "Einfg", 0x2E => "Entf", 0x24 => "Pos1", 0x23 => "Ende", 0x21 => "Bild ↑", 0x22 => "Bild ↓",
+        0x20 => Loc("Space", "Leertaste"), 0x0D => "Enter", 0x09 => "Tab", 0x08 => Loc("Backspace", "Rück"), 0x2C => Loc("PrtSc", "Druck"), 0x13 => "Pause",
+        0x2D => Loc("Ins", "Einfg"), 0x2E => Loc("Del", "Entf"), 0x24 => Loc("Home", "Pos1"), 0x23 => Loc("End", "Ende"), 0x21 => Loc("PgUp", "Bild ↑"), 0x22 => Loc("PgDn", "Bild ↓"),
         0x25 => "←", 0x26 => "↑", 0x27 => "→", 0x28 => "↓", 0x1B => "Esc",
         >= 0x60 and <= 0x69 => "Num " + (vk - 0x60),
-        _ => MapVirtualKeyW((uint)vk, 2) is var c and > 32 ? char.ToUpperInvariant((char)(c & 0xFFFF)).ToString() : $"Taste {vk}",
+        _ => MapVirtualKeyW((uint)vk, 2) is var c and > 32 ? char.ToUpperInvariant((char)(c & 0xFFFF)).ToString() : Loc($"Key {vk}", $"Taste {vk}"),
     };
 
     [DllImport("user32.dll")] private static extern uint MapVirtualKeyW(uint code, uint type);
@@ -42,6 +42,12 @@ internal readonly record struct Combo(bool Win, bool Ctrl, bool Alt, bool Shift,
 /// </summary>
 internal sealed class Settings
 {
+    /// <summary>"en" or "de"; null: not asked yet (LanguagePick), English until then</summary>
+    public string? Language { get; set; }
+    /// <summary>asks GitHub for a new version once a day; loading and installing always takes a click</summary>
+    public bool AutoUpdate { get; set; } = true;
+    /// <summary>the island has already told about this version</summary>
+    public string? UpdateSeen { get; set; }
     public bool TakeListKey { get; set; } = true;
     public int KeepEntries { get; set; } = 80;
     public int KeepImages { get; set; } = 30;
@@ -97,6 +103,7 @@ internal sealed class Settings
                 if (!s.StackKey.Usable) s.StackKey = new Settings().StackKey;
                 if (!s.TextKey.Usable) s.TextKey = new Settings().TextKey;
                 if (!s.AgainKey.Usable) s.AgainKey = new Settings().AgainKey;
+                Lang.From(s);
                 return s;
             }
         }
@@ -107,12 +114,16 @@ internal sealed class Settings
     /// <summary>saves and tells everyone who cares</summary>
     public void Save()
     {
+#if DEBUG
+        if (ClipStore.Quiet) { Lang.From(this); Changed?.Invoke(); return; }     // tests never write the settings of this PC
+#endif
         try
         {
             Directory.CreateDirectory(Folder);
             File.WriteAllText(FilePath, JsonSerializer.Serialize(this, Json));
         }
         catch (Exception e) { Log.Line("settings: " + e.Message); }
+        Lang.From(this);
         Changed?.Invoke();
     }
 }

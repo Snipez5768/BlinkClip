@@ -61,13 +61,15 @@ Strg + B wechselt zwischen kompakt und breit. Hinter dem Zahnrad steckt der Rest
 - Verlauf und Screenshots liegen nur im Arbeitsspeicher. Nach dem Beenden sind sie weg.
 - Angeheftete Texte bleiben nur erhalten, wenn du es einschaltest, verschlüsselt für dein Windows-Konto.
 - Erkannte Passwörter verschwinden nach einer Minute. Passwortmanager werden übersprungen.
-- Ins Internet geht nur etwas, wenn du selbst einen Link oder eine Adresse öffnest.
+- Ins Internet geht BlinkClip nur, wenn du selbst einen Link oder eine Adresse öffnest, und einmal am Tag, um bei GitHub nach einer neuen Version zu fragen. Das lässt sich abschalten, und installiert wird nur auf Klick.
 
 ## Installieren
 
 1. [`BlinkClip-Setup.exe`](https://github.com/Snipez5768/BlinkClip/releases/latest/download/BlinkClip-Setup.exe) laden und starten. Administrator-Rechte und .NET sind nicht nötig.
 2. Das Setup ist nicht signiert, deshalb kann Windows warnen. Dann auf *Weitere Informationen* und *Trotzdem ausführen* klicken.
 3. **Win + V** drücken.
+
+Neue Versionen meldet BlinkClip selbst. Von Hand geht es unter *Einstellungen › Updates*.
 
 Entfernen: *Einstellungen › Apps › Installierte Apps › BlinkClip*.
 

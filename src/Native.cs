@@ -39,6 +39,9 @@ internal static class Native
     public static readonly nint HWND_TOPMOST = -1;
     public const uint SWP_NOSIZE = 1, SWP_NOMOVE = 2, SWP_NOZORDER = 4, SWP_NOACTIVATE = 0x10;
 
+    [DllImport("shell32.dll")] private static extern int SHQueryUserNotificationState(out int state);
+    /// <summary>a game, a film or a presentation fills the screen: nothing may pop up over it</summary>
+    public static bool FullScreen => SHQueryUserNotificationState(out int s) == 0 && s is 2 or 3 or 4;
     [DllImport("user32.dll")] public static extern nint GetForegroundWindow();
     [DllImport("user32.dll")] public static extern bool SetForegroundWindow(nint h);
     [DllImport("user32.dll")] public static extern bool BringWindowToTop(nint h);

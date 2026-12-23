@@ -74,7 +74,7 @@ internal sealed partial class ShotEditor
         public double X0, A0;
     }
 
-    private const string PartHint = "Klicken: Farben · offen nach links/rechts ziehen: Deckkraft";
+    private static string PartHint => Loc("Click: colors · when open, drag left/right: opacity", "Klicken: Farben · offen nach links/rechts ziehen: Deckkraft");
     private static readonly Bezier Grow = new(.34, 1.2, .5, 1), Calm = new(.2, 0, 0, 1), Soft = new(.3, 1.15, .45, 1), PopUp = new(.34, 1.45, .5, 1),
         Out = new(.4, 0, 1, 1), InOut = new(.4, 0, .6, 1), Roll = new(.35, .2, .5, 1), Glider = new(.45, 0, .15, 1);
     private static readonly SolidColorBrush NoFill = B("#1C1C1E"), NoFillRing = B("#48484A"), Slash = B("#FF453A"), PartHover = B("#2C2C2E"),
@@ -122,7 +122,7 @@ internal sealed partial class ShotEditor
         swap.MouseEnter += (_, _) => { swapFg.Color = System.Windows.Media.Colors.White; };
         swap.MouseLeave += (_, _) => { swapFg.Color = Gray.Color; };
         Click(swap, Swap);
-        Tip(swap, "Rand und Füllung tauschen", "X");
+        Tip(swap, Loc("Swap border and fill", "Rand und Füllung tauschen"), "X");
         pill.Children.Add(swap);
         pill.Children.Add(MakePart(2));
         _pillBox = new Border { Background = Surface, CornerRadius = new CornerRadius(17), Padding = new Thickness(3), Child = pill, Margin = new Thickness(4, 0, 2, 0), VerticalAlignment = VerticalAlignment.Center };
@@ -142,7 +142,7 @@ internal sealed partial class ShotEditor
         for (int i = 0; i < Widths.Length; i++) _sizes[i] = MakeItem(SizeDot(i), 1);
         _sepC = MakeItem(Sep(), 1);
         var bin = IconBtn(Icons.Trash, DeletePicked, Slash.Color);
-        Tip(bin, "Löschen", "Entf");
+        Tip(bin, Loc("Delete", "Löschen"), Loc("Del", "Entf"));
         _trash = MakeItem(bin, 1);
         _items.Clip = _shape;
         Panel.SetZIndex(_spot, -1);
@@ -185,7 +185,7 @@ internal sealed partial class ShotEditor
         p.Pct = new TextBlock { FontSize = 11, Foreground = B("#AEAEB2"), Margin = new Thickness(4, 0, 0, 0), MinWidth = 34, TextAlignment = TextAlignment.Right, VerticalAlignment = VerticalAlignment.Center, Visibility = Visibility.Collapsed };
         var sp = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(7, 0, 11, 0), VerticalAlignment = VerticalAlignment.Center };
         sp.Children.Add(p.Ico);
-        p.Label = new TextBlock { Text = k == 1 ? "Rand" : "Füllung", FontSize = 12, Foreground = White, Margin = new Thickness(6, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+        p.Label = new TextBlock { Text = k == 1 ? Loc("Border", "Rand") : Loc("Fill", "Füllung"), FontSize = 12, Foreground = White, Margin = new Thickness(6, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
         sp.Children.Add(p.Label);
         sp.Children.Add(p.Pct);
         p.Bar = new Border { Background = ActBar, HorizontalAlignment = HorizontalAlignment.Left, Width = 0, IsHitTestVisible = false };
@@ -213,7 +213,7 @@ internal sealed partial class ShotEditor
             if (p.B.IsMouseCaptured) p.B.ReleaseMouseCapture();
             if (!dragged) SetAct(_act == k ? 0 : k);
         };
-        Tip(p.B, k == 1 ? "Rand" : "Füllung", null, PartHint);
+        Tip(p.B, k == 1 ? Loc("Border", "Rand") : Loc("Fill", "Füllung"), null, PartHint);
         _parts[k] = p;
         return p.B;
     }
@@ -290,8 +290,8 @@ internal sealed partial class ShotEditor
     {
         // only shapes have a fill; the others show their colours at once
         bool shape = IsShape(Face);
-        _parts[1]!.Label.Text = shape ? "Rand" : "Farbe";
-        Tip(_parts[1]!.B, shape ? "Rand" : "Farbe", null, shape ? PartHint : "Nach links/rechts ziehen: Deckkraft");
+        _parts[1]!.Label.Text = shape ? Loc("Border", "Rand") : Loc("Color", "Farbe");
+        Tip(_parts[1]!.B, shape ? Loc("Border", "Rand") : Loc("Color", "Farbe"), null, shape ? PartHint : Loc("Drag left/right: opacity", "Nach links/rechts ziehen: Deckkraft"));
         _swap.Visibility = _parts[2]!.B.Visibility = shape ? Visibility.Visible : Visibility.Collapsed;
     }
 
@@ -544,7 +544,7 @@ internal sealed partial class ShotEditor
         if (i >= 0) b.Background = new SolidColorBrush(Colors[i]);
         else
         {
-            b.ToolTip = "keine Füllung";
+            b.ToolTip = Loc("no fill", "keine Füllung");
             var g = new Grid { Width = 20, Height = 20, Clip = new EllipseGeometry(new Point(10, 10), 10, 10) };
             NoFillMark(g, 20, new CornerRadius(10));
             g.Children.Add(new Ellipse { Stroke = White, StrokeThickness = 2.5 });   // shown when chosen
@@ -563,7 +563,7 @@ internal sealed partial class ShotEditor
     private Border SizeDot(int i)
     {
         var dot = new Ellipse { Width = 4 + i * 3.5, Height = 4 + i * 3.5, Fill = White, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-        var b = new Border { Width = 28, Height = 28, CornerRadius = new CornerRadius(14), Background = Brushes.Transparent, Cursor = Cursors.Hand, Child = dot, ToolTip = new[] { "Dünn", "Mittel", "Dick" }[i], Margin = new Thickness(1, 0, 1, 0), VerticalAlignment = VerticalAlignment.Center };
+        var b = new Border { Width = 28, Height = 28, CornerRadius = new CornerRadius(14), Background = Brushes.Transparent, Cursor = Cursors.Hand, Child = dot, ToolTip = new[] { Loc("Thin", "Dünn"), Loc("Medium", "Mittel"), Loc("Thick", "Dick") }[i], Margin = new Thickness(1, 0, 1, 0), VerticalAlignment = VerticalAlignment.Center };
         b.MouseLeftButtonDown += (_, e) => e.Handled = true;
         b.MouseLeftButtonUp += (_, e) => { e.Handled = true; _size = _lastSize = i; Inked(Ink.Size); };
         return b;
@@ -644,7 +644,7 @@ internal sealed partial class ShotEditor
             PaintIco(p.Ico, k, 16);
             p.Pct.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
             // „keine“ holds the place of the number, so the colours do not jump when a fill is chosen
-            p.Pct.Text = k == 2 && _fill < 0 ? "keine" : Math.Round((k == 1 ? LineA : _fillA) * 100) + " %";
+            p.Pct.Text = k == 2 && _fill < 0 ? Loc("none", "keine") : Math.Round((k == 1 ? LineA : _fillA) * 100) + " %";
             PaintBar(k);
         }
         if (_act != 0) PaintChoice();

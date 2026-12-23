@@ -15,7 +15,7 @@
     <StartupObject>BlinkClip.App</StartupObject>
     <EnableDefaultApplicationDefinition>false</EnableDefaultApplicationDefinition>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
     <Product>BlinkClip</Product>
     <Company>BlinkClip</Company>
     <ApplicationIcon Condition="Exists('blinkclip.ico')">blinkclip.ico</ApplicationIcon>
@@ -29,5 +29,7 @@
     <!-- WPF and WinForms share type names (Application, Point, Color …): WinForms only where it is named in full -->
     <Using Remove="System.Windows.Forms" />
     <Using Remove="System.Drawing" />
+    <!-- Loc("English", "Deutsch") everywhere -->
+    <Using Include="BlinkClip.Lang" Static="true" />
   </ItemGroup>
 </Project>

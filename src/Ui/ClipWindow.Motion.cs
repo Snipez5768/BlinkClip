@@ -692,7 +692,7 @@ internal sealed partial class ClipWindow
         bool SetStands() => _setStrip!.Run.Y == 0 && _setStrip.HeadAt.Y == 0 && _setStrip.Head.Opacity == 1 && _setPage!.IsHitTestVisible && _setGroups.All(g => g.At.Y == 0);
         p.Is("nach dem Zurück steht die Liste", ListStands());
         ShowSettings(true); p.Wait(20);
-        p.Is($"{_setGroups.Count} Gruppen kommen von unten", _setGroups.Count == 5 && _setGroups.All(g => g.At.Y > 20) && _setStrip!.Run.Y > 50);
+        p.Is($"{_setGroups.Count} Gruppen kommen von unten", _setGroups.Count == 6 && _setGroups.All(g => g.At.Y > 20) && _setStrip!.Run.Y > 50);
         p.Is("danach stehen alle Gruppen", p.Until(() => !_faceRests && SetStands(), 2000));
         // scrolled down, the way back begins with what is in sight
         DependencyObject box = _setGroups[0].Parts[0];

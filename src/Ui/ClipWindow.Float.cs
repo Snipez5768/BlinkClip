@@ -89,10 +89,10 @@ internal sealed partial class ClipWindow
         };
         sp.Children.Add(_floatNum);
         var lens = new Lens();
-        _floatAll = Parts.Icon(Icons.All, MarkAll, "Alle auswählen", "Strg A", lens: lens);
+        _floatAll = Parts.Icon(Icons.All, MarkAll, Loc("Select all", "Alle auswählen"), Loc("Ctrl A", "Strg A"), lens: lens);
         sp.Children.Add(_floatAll);
-        sp.Children.Add(Parts.Icon(Icons.X, UnmarkAll, "Alle abwählen", "Esc", lens: lens));
-        sp.Children.Add(Parts.Icon(Icons.Trash, () => Delete(_marked.ToList()), "Ausgewählte löschen", "Entf", danger: true, lens: lens));
+        sp.Children.Add(Parts.Icon(Icons.X, UnmarkAll, Loc("Deselect all", "Alle abwählen"), "Esc", lens: lens));
+        sp.Children.Add(Parts.Icon(Icons.Trash, () => Delete(_marked.ToList()), Loc("Delete selected", "Ausgewählte löschen"), Loc("Del", "Entf"), danger: true, lens: lens));
         return FloatBar(sp, new Thickness(9, 0, 6, 0));
     }
 
@@ -103,9 +103,9 @@ internal sealed partial class ClipWindow
         sp.Children.Add(new Grid { VerticalAlignment = VerticalAlignment.Center, Children = { new Ellipse { Width = 18, Height = 18, Stroke = Chosen, StrokeThickness = 2 }, _clock } });
         _floatText = new TextBlock { FontSize = 12, Foreground = Gray2, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(9, 0, 8, 0) };
         sp.Children.Add(_floatText);
-        var b = Parts.Mini(Icons.Undo, "Rückgängig", BringBack);
+        var b = Parts.Mini(Icons.Undo, Loc("Undo", "Rückgängig"), BringBack);
         b.Margin = new Thickness(0);
-        Parts.Tip(b, "Holt es zurück", "Strg Z");
+        Parts.Tip(b, Loc("Brings it back", "Holt es zurück"), Loc("Ctrl Z", "Strg Z"));
         sp.Children.Add(b);
         return FloatBar(sp, new Thickness(10, 0, 5, 0));
     }

@@ -102,8 +102,8 @@ internal sealed class CornerCard : Window
         };
         _shade = new Border { CornerRadius = new CornerRadius(12), Background = B("#73000000"), Opacity = 0, IsHitTestVisible = false };
         _buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Opacity = 0 };
-        _buttons.Children.Add(Round(Icons.Eye, "Groß anschauen", View, false));
-        _buttons.Children.Add(Round(Icons.Download, "Speichern …", Save, true));
+        _buttons.Children.Add(Round(Icons.Eye, Loc("View large", "Groß anschauen"), View, false));
+        _buttons.Children.Add(Round(Icons.Download, Loc("Save …", "Speichern …"), Save, true));
         // text recognition starts already, so the big view has it at once
         _ = ShotText.Read(img);
         _done = new TextBlock { Text = "", FontSize = 12, FontWeight = FontWeights.SemiBold, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Visibility = Visibility.Collapsed };
@@ -121,12 +121,12 @@ internal sealed class CornerCard : Window
             Width = _cw, Height = _ch, CornerRadius = new CornerRadius(12), Background = Brushes.Transparent,
             Child = inner, RenderTransform = tg, RenderTransformOrigin = new Point(.5, .5), Cursor = Cursors.Hand, Opacity = reduced ? 1 : 0,
             Effect = new DropShadowEffect { BlurRadius = 24, ShadowDepth = 5, Direction = 270, Opacity = .4 },
-            ToolTip = "Klick: groß anschauen · Rechtsklick: bearbeiten · ziehen: in eine App legen",
+            ToolTip = Loc("Click: view large · right click: edit · drag: drop into an app", "Klick: groß anschauen · Rechtsklick: bearbeiten · ziehen: in eine App legen"),
         };
         _close = new Border
         {
             Width = 22, Height = 22, CornerRadius = new CornerRadius(11), Background = Surface2, BorderBrush = Hairline, BorderThickness = new Thickness(.5),
-            Child = Icons.Make(Icons.X, 11, B("#EBEBF5")), Cursor = Cursors.Hand, Opacity = 0, ToolTip = "Schließen",
+            Child = Icons.Make(Icons.X, 11, B("#EBEBF5")), Cursor = Cursors.Hand, Opacity = 0, ToolTip = Loc("Close", "Schließen"),
         };
         _close.MouseLeftButtonDown += (_, e) => e.Handled = true;
         _close.MouseLeftButtonUp += (_, e) => { e.Handled = true; Leave(); };
@@ -322,7 +322,7 @@ internal sealed class CornerCard : Window
         _busy = false;
         if (path == null) { _deadline = T + 2.5; return; }
         // saved: a green check for a moment, then it goes
-        Confirm("Gespeichert", leave: true);
+        Confirm(Loc("Saved", "Gespeichert"), leave: true);
     }
 
     private void Tick(object? sender, EventArgs e)

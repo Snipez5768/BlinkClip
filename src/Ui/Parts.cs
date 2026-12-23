@@ -197,7 +197,7 @@ internal static class Parts
             into.Children.Add(new Border
             {
                 Height = 24, Padding = new Thickness(9, 0, 9, 0), CornerRadius = new CornerRadius(6), Background = B("#330A84FF"), BorderBrush = Blue, BorderThickness = new Thickness(1),
-                Child = new TextBlock { Text = "Tasten drücken …", FontSize = 11, Foreground = B("#64B5FF"), VerticalAlignment = VerticalAlignment.Center },
+                Child = new TextBlock { Text = Loc("Press keys …", "Tasten drücken …"), FontSize = 11, Foreground = B("#64B5FF"), VerticalAlignment = VerticalAlignment.Center },
             });
             return;
         }

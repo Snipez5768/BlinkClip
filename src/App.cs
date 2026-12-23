@@ -18,8 +18,11 @@ public static class App
     public static void Main(string[] args)
     {
 #if DEBUG
-        if (args.Length > 0) ClipStore.Quiet = true;
+        if (args.Length > 0) { ClipStore.Quiet = true; Lang.ForTests(); }
+        if (args.Length == 2 && args[0] == "--language-png") { var app1 = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown }; app1.Startup += (_, _) => { try { new LanguagePick(new Settings()).Snapshot(args[1]); } finally { app1.Shutdown(); } }; app1.Run(); return; }
         if (args.Length == 2 && args[0] == "--ico") { WriteIcon(args[1]); return; }
+        if (args.Length == 3 && args[0] == "--update-test") { UpdateTest(args[1], args[2]); return; }
+        if (args.Length == 2 && args[0] == "--update-done") { Installed.Hooks(); System.IO.File.AppendAllText(args[1], $"started anew: {Updates.Mine}, told: {Installed.Updated}\n"); return; }
         if (args.Length == 2 && args[0] == "--others") { System.IO.File.WriteAllLines(args[1], Installed.Others().Select(p => $"{p.Id} {p.MainModule!.FileName}").Append("autostart on " + Autostart.On + ", mine " + Autostart.Mine)); return; }
         if (args.Length == 2 && args[0] == "--render") { Preview(args[1]); return; }
         if (args.Length == 3 && args[0] == "--knob-test") { if (args[2].StartsWith("editor")) EditorPng(args[1], args[2]); else Preview(args[1], knobs: args[2]); return; }
@@ -48,7 +51,8 @@ public static class App
         var store = new ClipStore(set);
         var keys = new KeyHook(KeysOf(set));
         var stack = new CopyStack(store, keys);
-        var list = new ClipWindow(store, set, keys, stack);
+        var updates = new Updates(set, new ReleaseFeed());
+        var list = new ClipWindow(store, set, keys, stack, updates);
         list.Warm();
         var shots = new ShotService(store, set);
 
@@ -69,19 +73,23 @@ public static class App
         var textShot = menu.Items.Add("", null, (_, _) => After(250, () => shots.Start(textOnly: true)));
         var copyStack = menu.Items.Add("", null, (_, _) => stack.Toggle());
         menu.Items.Add(new WF.ToolStripSeparator());
-        menu.Items.Add("Einstellungen …", null, (_, _) => After(150, list.OpenSettings));
+        var update = menu.Items.Add("", null, (_, _) => After(150, () => { list.OpenSettings(); if (!updates.Waiting) _ = updates.Check(asked: true); }));
+        var settings = menu.Items.Add("", null, (_, _) => After(150, list.OpenSettings));
         menu.Items.Add(new WF.ToolStripSeparator());
-        menu.Items.Add("Beenden", null, (_, _) => app.Shutdown());
+        var quit = menu.Items.Add("", null, (_, _) => app.Shutdown());
         tray.ContextMenuStrip = menu;
         tray.MouseClick += (_, e) => { if (e.Button == WF.MouseButtons.Left) list.Toggle(fromTray: true); };
 
         void Texts()
         {
-            open.Text = $"Zwischenablage öffnen\t{set.ListKey}";
+            open.Text = Loc($"Open clipboard\t{set.ListKey}", $"Zwischenablage öffnen\t{set.ListKey}");
             shot.Text = $"Screenshot\t{set.ShotKey}";
-            again.Text = $"Screenshot wiederholen\t{set.AgainKey}";
-            textShot.Text = $"Text vom Bildschirm\t{set.TextKey}";
-            copyStack.Text = (stack.On ? "Kopier-Stapel beenden" : "Kopier-Stapel starten") + $"\t{set.StackKey}";
+            again.Text = Loc($"Repeat screenshot\t{set.AgainKey}", $"Screenshot wiederholen\t{set.AgainKey}");
+            textShot.Text = Loc($"Text from screen\t{set.TextKey}", $"Text vom Bildschirm\t{set.TextKey}");
+            copyStack.Text = (stack.On ? Loc("End copy stack", "Kopier-Stapel beenden") : Loc("Start copy stack", "Kopier-Stapel starten")) + $"\t{set.StackKey}";
+            update.Text = updates.Waiting ? Loc($"Update to {updates.Version} …", $"Auf {updates.Version} aktualisieren …") : Loc("Check for updates", "Nach Updates suchen");
+            settings.Text = Loc("Settings …", "Einstellungen …");
+            quit.Text = Loc("Quit", "Beenden");
             string t = $"BlinkClip · {set.ListKey}, {set.ShotKey}";
             tray.Text = t.Length < 64 ? t : "BlinkClip";
         }
@@ -89,9 +97,29 @@ public static class App
         set.Changed += () => { keys.Combos = KeysOf(set); Lens.From(set); Texts(); };
         stack.StateChanged += Texts;
 
+        // a new version: the island, but never over the copy stack's own, a screenshot or something that fills the screen
+        updates.Changed += Texts;
+        updates.Quit += app.Shutdown;
+        void Tell()
+        {
+            if (!updates.Waiting || list.IsOpen && list.OnSettings) return;
+            if (stack.On || shots.Busy || list.IsOpen || Native.FullScreen) { After(5000, Tell); return; }
+            new UpdateIsland(updates).Show();
+        }
+        updates.News += Tell;
+        updates.Watch();
+        if (Installed.Updated is { } fresh) After(700, () => new UpdateIsland(null, fresh).Show());
+
         var called = ThreadPool.RegisterWaitForSingleObject(call, (_, _) => app.Dispatcher.BeginInvoke(() => { if (!list.IsOpen && !shots.Busy) list.Toggle(fromTray: true); }), null, Timeout.Infinite, executeOnlyOnce: false);
         // just installed: show that it is there
-        if (Installed.First) After(600, () => { if (!list.IsOpen) list.Toggle(fromTray: true); });
+        void Welcome() { if (Installed.First) After(600, () => { if (!list.IsOpen) list.Toggle(fromTray: true); }); }
+        if (set.Language != null) Welcome();
+        else
+        {
+            var pick = new LanguagePick(set);
+            pick.Closed += (_, _) => Welcome();
+            pick.Show();
+        }
 
         app.Exit += (_, _) =>
         {
@@ -118,6 +146,29 @@ public static class App
             var r = await ShotText.Read(img);
             System.IO.File.WriteAllText(outFile, $"{img.PixelWidth} x {img.PixelHeight}, {r.Lines.Count} lines, {sw.ElapsedMilliseconds} ms\n{r.Text}");
             app.Shutdown();
+        };
+        app.Run();
+    }
+
+    /// <summary>
+    /// only for testing, in a packed copy with a name of its own: looks for a new version in a folder (or "github"), loads it,
+    /// swaps and starts anew with --update-done. Never touches the installed BlinkClip
+    /// </summary>
+    private static void UpdateTest(string log, string source)
+    {
+        void Say(string s) => System.IO.File.AppendAllText(log, s + "\n");
+        Velopack.VelopackApp.Build().SetAutoApplyOnStartup(false).Run();
+        var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+        app.Startup += async (_, _) =>
+        {
+            var up = new Updates(new Settings(), new ReleaseFeed(source == "github" ? null : new Velopack.Sources.SimpleFileSource(new System.IO.DirectoryInfo(source)), "--update-done", log));
+            up.Quit += app.Shutdown;
+            Say($"running: {Updates.Mine}, installed: {up.Possible}");
+            await up.Check(asked: true);
+            Say($"looked: {up.State} {up.Version}");
+            await up.Install();
+            Say($"loaded: {up.State} {up.Percent} %");
+            if (up.State != UpdateState.Restarting) app.Shutdown();
         };
         app.Run();
     }
@@ -202,22 +253,24 @@ public static class App
                 }
                 ClipEntry T(ClipKind k, string text, string appName, double minAgo, bool pin = false) =>
                     new() { Kind = k, Text = text, App = appName, Time = DateTime.Now.AddMinutes(-minAgo), Pinned = pin };
-                store.AddForPreview(T(ClipKind.File, "Bericht_Q4.pdf", "Explorer", 4000));
-                store.AddForPreview(T(ClipKind.Text, "Danke dir, das passt perfekt so! Ich schicke dir die Unterlagen morgen früh.", "Mail", 1500));
+                store.AddForPreview(T(ClipKind.File, Loc("Report_Q4.pdf", "Bericht_Q4.pdf"), "Explorer", 4000));
+                store.AddForPreview(T(ClipKind.Text, Loc("Thanks, that works perfectly! I will send you the documents tomorrow morning.", "Danke dir, das passt perfekt so! Ich schicke dir die Unterlagen morgen früh."), "Mail", 1500));
                 store.AddForPreview(T(ClipKind.Address, "Alexanderplatz 1, 10178 Berlin", "Maps", 1400, pin: true));
                 var p3 = ClipStore.PicForPreview(Pic("#355C7D", "#C06C84"), true, "Screenshot"); p3.Time = DateTime.Now.AddMinutes(-1300); store.AddForPreview(p3);
                 store.AddForPreview(T(ClipKind.Color, "#0A84FF", "Figma", 60));
                 var p2 = ClipStore.PicForPreview(Pic("#0F2027", "#FF9F0A"), false, "Google Chrome"); p2.Time = DateTime.Now.AddMinutes(-20); store.AddForPreview(p2);
                 store.AddForPreview(T(ClipKind.Code, "const isl = new Island({ eyes: true });", "VSCodium", 12));
-                store.AddForPreview(T(ClipKind.Text, "Treffen wir uns um 18 Uhr am Hauptbahnhof?", "WhatsApp", 5));
+                store.AddForPreview(T(ClipKind.Text, Loc("Shall we meet at 6 pm at the main station?", "Treffen wir uns um 18 Uhr am Hauptbahnhof?"), "WhatsApp", 5));
                 store.AddForPreview(T(ClipKind.Link, "https://example.com/blink-island/releases", "Google Chrome", 2));
                 store.AddForPreview(ClipStore.PicForPreview(Pic("#1d2b64", "#f8cdda"), true, "Screenshot"));
                 if (knobs is "bewegung-breit" or "mehr-breit") set.ListWide = true;
-                var w = new ClipWindow(store, set, keys, stack);
-                if (knobs != null) { var p = new KnobProbe(folder, knobs); try { if (knobs == "menue") w.KnobTest(p); else if (knobs.StartsWith("mehr")) w.MoreTest(p, folder); else w.MoveTest(p); } finally { p.Save(); app.Shutdown(); } return; }
+                var feed = new MadeUpFeed();
+                var updates = new Updates(set, feed);
+                var w = new ClipWindow(store, set, keys, stack, updates);
+                if (knobs != null) { var p = new KnobProbe(folder, knobs); try { if (knobs == "menue") w.KnobTest(p); else if (knobs == "sprache") w.LangTest(p); else if (knobs == "update") { w.UpdateTest(p, feed); ClipWindow.QuietTest(p); } else if (knobs == "update-insel") UpdateIsland.Test(p); else if (knobs.StartsWith("mehr")) w.MoreTest(p, folder); else w.MoveTest(p); } finally { p.Save(); app.Shutdown(); } return; }
                 foreach (var scene in new[] { "list", "row", "search", "settings", "settings-knobs", "wide", "wide-text", "info" })
                 {
-                    var w2 = scene == "list" ? w : new ClipWindow(store, set, keys, stack);
+                    var w2 = scene == "list" ? w : new ClipWindow(store, set, keys, stack, updates);
                     w2.Render(System.IO.Path.Combine(folder, $"win-v-{scene}.png"), scene);
                 }
             }

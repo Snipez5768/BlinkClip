@@ -96,10 +96,10 @@ internal sealed partial class ClipWindow
             g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             if (e.Kind == ClipKind.Image && e.Thumb != null)
                 g.Children.Add(new Border { Width = 34, Height = 24, CornerRadius = new CornerRadius(5), Background = new ImageBrush(e.Thumb) { Stretch = Stretch.UniformToFill }, Margin = new Thickness(0, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center });
-            var t = new TextBlock { Text = e.Kind == ClipKind.Image ? (e.Shot ? "Screenshot " : "Bild ") + Ago(e.Time) : e.Line, FontSize = 12, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 4, 0) };
+            var t = new TextBlock { Text = e.Kind == ClipKind.Image ? (e.Shot ? Loc("Screenshot ", "Screenshot ") : Loc("Image ", "Bild ")) + Ago(e.Time) : e.Line, FontSize = 12, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 4, 0) };
             Grid.SetColumn(t, 1);
             g.Children.Add(t);
-            var x = Parts.Icon(Icons.X, () => TakeOut(e), "Herausnehmen", size: 24);
+            var x = Parts.Icon(Icons.X, () => TakeOut(e), Loc("Take out", "Herausnehmen"), size: 24);
             Grid.SetColumn(x, 2);
             g.Children.Add(x);
             var item = new Border { Child = g, CornerRadius = new CornerRadius(12), Background = Surface, Padding = new Thickness(10, 0, 4, 0), BorderBrush = Brushes.Transparent, BorderThickness = new Thickness(1.5) };
@@ -149,7 +149,7 @@ internal sealed partial class ClipWindow
         {
             CornerRadius = new CornerRadius(12), BorderThickness = new Thickness(1.5),
             BorderBrush = new DrawingBrush { Viewport = new Rect(0, 0, 8, 8), ViewportUnits = BrushMappingMode.Absolute, TileMode = TileMode.Tile, Drawing = new GeometryDrawing(Surface2, null, new RectangleGeometry(new Rect(0, 0, 4, 4))) },
-            Child = new TextBlock { Text = "nächster Eintrag …", FontSize = 11.5, Foreground = B("#636366"), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center },
+            Child = new TextBlock { Text = Loc("next entry …", "nächster Eintrag …"), FontSize = 11.5, Foreground = B("#636366"), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center },
         };
         Grid.SetColumn(free, 1);
         double freeY = (_gap + n) * Step;

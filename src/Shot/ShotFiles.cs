@@ -20,10 +20,10 @@ internal static class ShotFiles
         string shots = Path.Combine(pictures, "Screenshots");
         var dlg = new SaveFileDialog
         {
-            Title = "Screenshot speichern",
+            Title = Loc("Save screenshot", "Screenshot speichern"),
             FileName = $"Screenshot {DateTime.Now:yyyy-MM-dd HH-mm-ss}",
             DefaultExt = ".png",
-            Filter = "PNG-Bild (*.png)|*.png|JPEG-Bild (*.jpg)|*.jpg",
+            Filter = Loc("PNG image (*.png)|*.png|JPEG image (*.jpg)|*.jpg", "PNG-Bild (*.png)|*.png|JPEG-Bild (*.jpg)|*.jpg"),
             InitialDirectory = _lastDir is { } d && Directory.Exists(d) ? d : Directory.Exists(shots) ? shots : pictures,
             AddExtension = true,
             OverwritePrompt = true,
@@ -43,7 +43,7 @@ internal static class ShotFiles
         catch (Exception ex)
         {
             Log.Line("screenshot save: " + ex.Message);
-            string msg = "Das Bild konnte nicht gespeichert werden:\n" + ex.Message;
+            string msg = Loc("The image could not be saved:\n", "Das Bild konnte nicht gespeichert werden:\n") + ex.Message;
             if (owner != null) MessageBox.Show(owner, msg, "BlinkClip", MessageBoxButton.OK, MessageBoxImage.Warning);
             else MessageBox.Show(msg, "BlinkClip", MessageBoxButton.OK, MessageBoxImage.Warning);
             return null;

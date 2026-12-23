@@ -45,7 +45,7 @@ internal sealed class ClipEntry
     /// <summary>one line for the list</summary>
     public string Line => Kind switch
     {
-        ClipKind.Image => $"{(Shot ? "Screenshot" : "Bild")} {Image?.PixelWidth} × {Image?.PixelHeight}",
+        ClipKind.Image => $"{(Shot ? "Screenshot" : Loc("Image", "Bild"))} {Image?.PixelWidth} × {Image?.PixelHeight}",
         ClipKind.File => string.Join(", ", (Files ?? []).Select(Path.GetFileName)),
         _ when Secret => "••••••••••••",
         _ => Regex.Replace(Text.Length > 400 ? Text[..400] : Text, @"\s+", " ").Trim(),

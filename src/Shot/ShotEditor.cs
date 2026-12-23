@@ -115,7 +115,7 @@ internal sealed partial class ShotEditor : Window
         FontFamily = Font;
         FontSize = 12.5;
         Foreground = White;
-        Title = "BlinkClip Bearbeiten";
+        Title = Loc("BlinkClip Edit", "BlinkClip Bearbeiten");
 
         _back = new Border { Background = B("#B3000000"), Opacity = 0 };
 
@@ -159,18 +159,18 @@ internal sealed partial class ShotEditor : Window
         _ = new Knob(_cancel, xIco, null, xInk, XBack.Color, xInk.Color, Cancel);
         _cancel.MouseEnter += (_, _) => { CancelRed(true); if (!_asking) _cancelSay.Start(); };
         _cancel.MouseLeave += (_, _) => { _cancelSay.Stop(); if (!_asking) { CancelSay(null); CancelRed(false); } };
-        _cancelSay.Tick += (_, _) => { _cancelSay.Stop(); HideTip(); CancelSay("Abbrechen"); };
+        _cancelSay.Tick += (_, _) => { _cancelSay.Stop(); HideTip(); CancelSay(Loc("Cancel", "Abbrechen")); };
         Closed += (_, _) => _cancelSay.Stop();
-        Tip(_cancel, "Schließen", "Esc");
+        Tip(_cancel, Loc("Close", "Schließen"), "Esc");
 
-        _textBtn = Btn(Icons.Scan, "Text wird gelesen …", TextButton, Ghost, out _textText);
+        _textBtn = Btn(Icons.Scan, Loc("Reading text …", "Text wird gelesen …"), TextButton, Ghost, out _textText);
         _textBtn.Opacity = .5;
-        Tip(_textBtn, "Textmodus: Text markieren und kopieren", "K");
-        _copyBtn = Btn(Icons.Copy, "Als Kopie", () => Finish(true), Surface2, out _);
-        Tip(_copyBtn, "Das Original bleibt, das bearbeitete Bild kommt dazu", null);
-        _doneBtn = Btn(Icons.Check, "Fertig", () => Finish(false), Blue, out _, bold: true);
+        Tip(_textBtn, Loc("Text mode: select and copy text", "Textmodus: Text markieren und kopieren"), "K");
+        _copyBtn = Btn(Icons.Copy, Loc("As copy", "Als Kopie"), () => Finish(true), Surface2, out _);
+        Tip(_copyBtn, Loc("Keeps the original and adds the edited image", "Das Original bleibt, das bearbeitete Bild kommt dazu"), null);
+        _doneBtn = Btn(Icons.Check, Loc("Done", "Fertig"), () => Finish(false), Blue, out _, bold: true);
         Knob.Of(_doneBtn)!.Fills(Parts.Green.Color, Knob.GreenInk);
-        Tip(_doneBtn, "Ersetzt das Original", "Enter");
+        Tip(_doneBtn, Loc("Replaces the original", "Ersetzt das Original"), "Enter");
         var right = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
         right.Children.Add(_textBtn);
         right.Children.Add(_copyBtn);
@@ -181,21 +181,21 @@ internal sealed partial class ShotEditor : Window
 
         // ---- under the picture: the black capsule with round tool buttons (names come as a small bubble)
         _undo = IconBtn(Icons.Undo, Undo);
-        Tip(_undo, "Rückgängig", "Strg Z");
+        Tip(_undo, Loc("Undo", "Rückgängig"), Loc("Ctrl Z", "Strg Z"));
         _redo = IconBtn(Icons.Redo, Redo);
-        Tip(_redo, "Wiederholen", "Strg Y");
+        Tip(_redo, Loc("Redo", "Wiederholen"), Loc("Ctrl Y", "Strg Y"));
         BuildShapeBar(
-            ToolBtn(Tool.Select, Icons.Pointer, "Auswählen", "V"),
-            ToolBtn(Tool.Pen, Icons.Pencil, "Stift", "P"),
+            ToolBtn(Tool.Select, Icons.Pointer, Loc("Select", "Auswählen"), "V"),
+            ToolBtn(Tool.Pen, Icons.Pencil, Loc("Pen", "Stift"), "P"),
             ToolBtn(Tool.Marker, Icons.Highlight, "Marker", "M"),
-            ToolBtn(Tool.Arrow, Icons.ArrowUpRight, "Pfeil", "A"),
-            ToolBtn(Tool.Rect, Icons.Square, "Rechteck", "R"),
-            ToolBtn(Tool.Ellipse, Icons.Circle, "Kreis", "O"),
+            ToolBtn(Tool.Arrow, Icons.ArrowUpRight, Loc("Arrow", "Pfeil"), "A"),
+            ToolBtn(Tool.Rect, Icons.Square, Loc("Rectangle", "Rechteck"), "R"),
+            ToolBtn(Tool.Ellipse, Icons.Circle, Loc("Circle", "Kreis"), "O"),
             ToolBtn(Tool.Text, Icons.Letter, "Text", "T"),
-            ToolBtn(Tool.Number, Icons.Number, "Nummern", "N"),
-            ToolBtn(Tool.Pixel, Icons.Pixels, "Verpixeln", "B"),
-            ToolBtn(Tool.Crop, Icons.Crop, "Zuschneiden", "C"),
-            ToolBtn(Tool.Read, Icons.Scan, "Textmodus", "K"));
+            ToolBtn(Tool.Number, Icons.Number, Loc("Numbers", "Nummern"), "N"),
+            ToolBtn(Tool.Pixel, Icons.Pixels, Loc("Pixelate", "Verpixeln"), "B"),
+            ToolBtn(Tool.Crop, Icons.Crop, Loc("Crop", "Zuschneiden"), "C"),
+            ToolBtn(Tool.Read, Icons.Scan, Loc("Text mode", "Textmodus"), "K"));
         _capWrap = new Grid { HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 18, 0, 0), Opacity = 0, RenderTransform = new TranslateTransform() };
         _capWrap.Children.Add(_stage);
 
@@ -338,7 +338,7 @@ internal sealed partial class ShotEditor : Window
             else SetTool(t);
         }, _lens);
         b.MouseRightButtonUp += (_, e) => { e.Handled = true; SetTool(t); OpenBar(); };
-        Tip(b, name, key, IsShape(t) ? "Nochmal klicken: Rand und Füllung" : t == Tool.Number ? "Jeder Klick setzt die nächste Zahl · nochmal klicken: Farbe und Größe" : HasColor(t) ? "Nochmal klicken: Farbe, Stärke und Deckkraft" : t == Tool.Select ? "Anklicken oder Rahmen ziehen · Entf löscht" : null);
+        Tip(b, name, key, IsShape(t) ? Loc("Click again: border and fill", "Nochmal klicken: Rand und Füllung") : t == Tool.Number ? Loc("Each click sets the next number · click again: color and size", "Jeder Klick setzt die nächste Zahl · nochmal klicken: Farbe und Größe") : HasColor(t) ? Loc("Click again: color, width and opacity", "Nochmal klicken: Farbe, Stärke und Deckkraft") : t == Tool.Select ? Loc("Click or drag a frame · Del deletes", "Anklicken oder Rahmen ziehen · Entf löscht") : null);
         _toolBtns[t] = (b, fg, dot);
         return b;
     }
@@ -828,7 +828,7 @@ internal sealed partial class ShotEditor : Window
         var r = await ShotText.Read(_img);
         if (_closing) return;
         _read = r;
-        if (r.Lines.Count == 0) Tip(_textBtn, "In diesem Bild wurde kein Text erkannt", null);
+        if (r.Lines.Count == 0) Tip(_textBtn, Loc("No text was found in this image", "In diesem Bild wurde kein Text erkannt"), null);
         RefreshWords();
         Paint();
     }
@@ -851,15 +851,15 @@ internal sealed partial class ShotEditor : Window
 
     private void PaintTextButton()
     {
-        if (_read == null) { _textText.Text = "Text wird gelesen …"; _textBtn.Opacity = .5; return; }
+        if (_read == null) { _textText.Text = Loc("Reading text …", "Text wird gelesen …"); _textBtn.Opacity = .5; return; }
         bool any = _text.Words.Count > 0;
         _textBtn.Opacity = any ? 1 : .5;
         bool on = _tool == Tool.Read;
         Knob.Of(_textBtn)!.Paint((on ? Blue : Ghost).Color, System.Windows.Media.Colors.White);
-        if (!any) Tip(_textBtn, "In diesem Bild wurde kein Text erkannt", null);
-        else if (on) Tip(_textBtn, "Kopiert den markierten Text, ohne Markierung alles", "Strg C", "Ziehen, Doppelklick = Wort, dreifach = Zeile");
-        else Tip(_textBtn, "Textmodus: Text markieren und kopieren", "K");
-        _textText.Text = !any ? "Kein Text" : !on ? "Textmodus" : _text.Any ? "Auswahl kopieren" : "Alles kopieren";
+        if (!any) Tip(_textBtn, Loc("No text was found in this image", "In diesem Bild wurde kein Text erkannt"), null);
+        else if (on) Tip(_textBtn, Loc("Copies the selected text, or all of it", "Kopiert den markierten Text, ohne Markierung alles"), Loc("Ctrl C", "Strg C"), Loc("Drag, double click = word, triple = line", "Ziehen, Doppelklick = Wort, dreifach = Zeile"));
+        else Tip(_textBtn, Loc("Text mode: select and copy text", "Textmodus: Text markieren und kopieren"), "K");
+        _textText.Text = !any ? Loc("No text", "Kein Text") : !on ? Loc("Text mode", "Textmodus") : _text.Any ? Loc("Copy selection", "Auswahl kopieren") : Loc("Copy all", "Alles kopieren");
     }
 
     /// <summary>in the text mode every line is softly marked, the chosen words strongly (like a text selection)</summary>
@@ -897,8 +897,8 @@ internal sealed partial class ShotEditor : Window
     {
         if (_text.Words.Count == 0) return;
         CommitText();
-        _store.AddText(_text.Text, "Text aus Screenshot", _done > 0 ? Render() : _img);
-        Knob.Of(_textBtn)!.Done("Kopiert", 1.4);
+        _store.AddText(_text.Text, Loc("Text from screenshot", "Text aus Screenshot"), _done > 0 ? Render() : _img);
+        Knob.Of(_textBtn)!.Done(Loc("Copied", "Kopiert"), 1.4);
         _eyes.Glad();
     }
 
@@ -911,13 +911,13 @@ internal sealed partial class ShotEditor : Window
             _asking = true;
             _cancelSay.Stop();
             HideTip();
-            CancelSay("Verwerfen?");
+            CancelSay(Loc("Discard?", "Verwerfen?"));
             var back = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(3) };
             back.Tick += (_, _) =>
             {
                 back.Stop();
                 _asking = false;
-                if (_cancel.IsMouseOver) CancelSay("Abbrechen"); else { CancelSay(null); CancelRed(false); }
+                if (_cancel.IsMouseOver) CancelSay(Loc("Cancel", "Abbrechen")); else { CancelSay(null); CancelRed(false); }
             };
             back.Start();
             return;
@@ -955,7 +955,7 @@ internal sealed partial class ShotEditor : Window
         _closing = true;
         HideTip();
         ((UIElement)Content).IsHitTestVisible = false;
-        Knob.Of(copy ? _copyBtn : _doneBtn)!.Done("Kopiert");
+        Knob.Of(copy ? _copyBtn : _doneBtn)!.Done(Loc("Copied", "Kopiert"));
         _eyes.Glad();
         var stay = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(.5) };
         stay.Tick += (_, _) => { stay.Stop(); Fade((e, pic)); };

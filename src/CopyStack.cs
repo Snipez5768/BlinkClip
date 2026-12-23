@@ -167,7 +167,7 @@ internal sealed class StackIsland : Window
         RenderTransformOrigin = new Point(.5, .5), RenderTransform = new RotateTransform(-90), Effect = new DropShadowEffect { Color = Colors.White, BlurRadius = 4, ShadowDepth = 0, Opacity = .8 },
     };
     private const double RingLen = 2 * Math.PI * 12.75 / 2.5; // the circle in stroke widths
-    private readonly TextBlock _unit = new() { Text = "übrig", Foreground = B("#AEAEB2"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(5, 1, 0, 0) };
+    private readonly TextBlock _unit = new() { Text = Loc("left", "übrig"), Foreground = B("#AEAEB2"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(5, 1, 0, 0) };
     private TextBlock? _countNow;
     private int _shown = -1;
     private bool _ringOn;
@@ -199,16 +199,16 @@ internal sealed class StackIsland : Window
         FontSize = 12.5;
         Foreground = White;
         UseLayoutRounding = true;
-        Title = "BlinkClip Stapel";
+        Title = Loc("BlinkClip Stack", "BlinkClip Stapel");
 
         var eyes = _eyes.Face;
 
-        _title = new TextBlock { Text = "Stapel", FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0) };
+        _title = new TextBlock { Text = Loc("Stack", "Stapel"), FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0) };
         _info = new TextBlock { Foreground = Gray, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0), MaxWidth = 300, TextTrimming = TextTrimming.CharacterEllipsis };
         var close = new Border
         {
             Width = 24, Height = 24, CornerRadius = new CornerRadius(12), Background = Surface2, Child = Icons.Make(Icons.X, 12, B("#EBEBF5")),
-            Margin = new Thickness(12, 0, 0, 0), Cursor = Cursors.Hand, ToolTip = "Stapel beenden", VerticalAlignment = VerticalAlignment.Center,
+            Margin = new Thickness(12, 0, 0, 0), Cursor = Cursors.Hand, ToolTip = Loc("End stack", "Stapel beenden"), VerticalAlignment = VerticalAlignment.Center,
         };
         close.MouseEnter += (_, _) => close.Background = Chosen;
         close.MouseLeave += (_, _) => close.Background = Surface2;
@@ -302,10 +302,10 @@ internal sealed class StackIsland : Window
         if (coming.Count == 0)
             _cards.Children.Add(new Border { Width = 28, Height = 20, CornerRadius = new CornerRadius(6), BorderBrush = B("#48484A"), BorderThickness = new Thickness(1), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Bottom });
 
-        _title.Text = "Stapel";
+        _title.Text = Loc("Stack", "Stapel");
         _info.Text = left == 0
-            ? "Kopiere jetzt der Reihe nach – Strg + V gibt es genauso wieder"
-            : $"· als Nächstes: {Short(coming[0])}";
+            ? Loc("Copy things one by one – Ctrl + V pastes them in the same order", "Kopiere jetzt der Reihe nach – Strg + V gibt es genauso wieder")
+            : Loc($"· next: {Short(coming[0])}", $"· als Nächstes: {Short(coming[0])}");
         _countHost.Visibility = _unit.Visibility = left == 0 ? Visibility.Collapsed : Visibility.Visible;
         SetRing(ring);
         if (left > 0) ShowCount(left, pop, Math.Max(total, left));
@@ -449,7 +449,7 @@ internal sealed class StackIsland : Window
         var wipe = new Border { Background = Parts.Green, CornerRadius = new CornerRadius(21), RenderTransform = new TranslateTransform(-w - 2, 0) };
         var sp = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, RenderTransform = new TranslateTransform() };
         sp.Children.Add(Icons.Make(Icons.Check, 14, Brushes.Black, 2.8));
-        sp.Children.Add(new TextBlock { Text = "Stapel fertig", FontWeight = FontWeights.Bold, Foreground = Brushes.Black, Margin = new Thickness(7, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center });
+        sp.Children.Add(new TextBlock { Text = Loc("Stack done", "Stapel fertig"), FontWeight = FontWeights.Bold, Foreground = Brushes.Black, Margin = new Thickness(7, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center });
         _pill.Width = w;
         _inner.Children.Add(wipe);
         _inner.Children.Add(sp);

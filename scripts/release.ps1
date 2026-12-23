@@ -1,4 +1,6 @@
 # Baut den Installer (ohne Admin, .NET ist enthalten): Installer\BlinkClip-Setup.exe
+# und daneben die zwei Dateien, aus denen sich ein installiertes BlinkClip selbst aktualisiert.
+# Alle drei gehören in das GitHub-Release, sonst findet niemand das Update.
 #   .\scripts\release.ps1 -Version 1.0.0
 param([Parameter(Mandatory = $true)][string]$Version)
 $ErrorActionPreference = 'Continue' # errors are checked through $LASTEXITCODE
@@ -16,4 +18,7 @@ if ($LASTEXITCODE) { throw 'vpk pack failed' }
 
 New-Item -ItemType Directory -Force $target | Out-Null
 Copy-Item (Join-Path $out 'BlinkClip-win-Setup.exe') (Join-Path $target 'BlinkClip-Setup.exe') -Force -ErrorAction Stop
+Get-ChildItem $target -Filter 'BlinkClip-*-full.nupkg' | Remove-Item -Force
+foreach ($f in "BlinkClip-$Version-full.nupkg", 'releases.win.json') { Copy-Item (Join-Path $out $f) $target -Force -ErrorAction Stop }
+Write-Host "Ins Release v$Version`: BlinkClip-Setup.exe, BlinkClip-$Version-full.nupkg, releases.win.json"
 Write-Host "Fertig: Installer\BlinkClip-Setup.exe ($Version)"

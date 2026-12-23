@@ -94,13 +94,13 @@ internal sealed class ShotViewer : Window
 
         var size = new TextBlock { Text = $"{img.PixelWidth} × {img.PixelHeight}", Foreground = Gray2, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 10, 0) };
         // always there: dim while the text is still being read, then „Text kopieren“ (or „Kein Text“)
-        _textBtn = Parts.Mini(Icons.Scan, "Text wird gelesen …", CopyText, "Den erkannten Text kopieren – markierter Text oder alles (mit Bild)");
+        _textBtn = Parts.Mini(Icons.Scan, Loc("Reading text …", "Text wird gelesen …"), CopyText, Loc("Copy the recognized text – the selection or all of it (with the image)", "Den erkannten Text kopieren – markierter Text oder alles (mit Bild)"));
         _textBtn.Opacity = .5;
         _textText = (TextBlock)((StackPanel)_textBtn.Child).Children[1];
-        var copy = Parts.Mini(Icons.Photo, "Bild kopieren", Copy, "Das Bild in die Zwischenablage");
-        var edit = Parts.Mini(Icons.Pencil, "Bearbeiten", Edit, "Zeichnen, Text, Verpixeln, Zuschneiden (E)");
-        var save = Parts.Mini(Icons.Download, "Speichern", Save, "Als Datei speichern …", primary: true);
-        var close = Parts.Mini(Icons.X, null, Done, "Schließen (Esc)");
+        var copy = Parts.Mini(Icons.Photo, Loc("Copy image", "Bild kopieren"), Copy, Loc("Puts the image on the clipboard", "Das Bild in die Zwischenablage"));
+        var edit = Parts.Mini(Icons.Pencil, Loc("Edit", "Bearbeiten"), Edit, Loc("Draw, text, pixelate, crop (E)", "Zeichnen, Text, Verpixeln, Zuschneiden (E)"));
+        var save = Parts.Mini(Icons.Download, Loc("Save", "Speichern"), Save, Loc("Save as file …", "Als Datei speichern …"), primary: true);
+        var close = Parts.Mini(Icons.X, null, Done, Loc("Close (Esc)", "Schließen (Esc)"));
         (_copyBtn, _saveBtn) = (copy, save);
         var row = new StackPanel { Orientation = Orientation.Horizontal };
         row.Children.Add(size);
@@ -177,12 +177,12 @@ internal sealed class ShotViewer : Window
     {
         var r = await ShotText.Read(_img);
         if (_closing) return;
-        if (r.Lines.Count == 0) { _textText.Text = "Kein Text"; _textBtn.ToolTip = "In diesem Bild wurde kein Text erkannt"; return; }
+        if (r.Lines.Count == 0) { _textText.Text = Loc("No text", "Kein Text"); _textBtn.ToolTip = Loc("No text was found in this image", "In diesem Bild wurde kein Text erkannt"); return; }
         double k = _pw / _img.PixelWidth;
         _text.Load(r.Lines.SelectMany((l, li) => l.Words.Select(w => (w.Text, li, new Rect(w.Box.X * k, w.Box.Y * k, w.Box.Width * k, w.Box.Height * k), w.Cuts.Select(c => c * k).ToArray()))));
-        if (_text.Words.Count == 0) { _textText.Text = "Kein Text"; return; }
+        if (_text.Words.Count == 0) { _textText.Text = Loc("No text", "Kein Text"); return; }
         _textBtn.Opacity = 1;
-        _textText.Text = "Text kopieren";
+        _textText.Text = Loc("Copy text", "Text kopieren");
         _pic.ToolTip = null;
 
         // the glow: every line lights up softly once and fades (like Live Text finding text)
@@ -223,7 +223,7 @@ internal sealed class ShotViewer : Window
         for (int i = _textLayer.Children.Count - 1; i >= 0; i--)
             if (_textLayer.Children[i] is Border { Tag: "sel" }) _textLayer.Children.RemoveAt(i);
         if (_text.Words.Count == 0) return;
-        _textText.Text = _text.Any ? "Auswahl kopieren" : "Text kopieren";
+        _textText.Text = _text.Any ? Loc("Copy selection", "Auswahl kopieren") : Loc("Copy text", "Text kopieren");
         if (!_text.Any) return;
         foreach (var r in _text.Boxes(_text.Lo, _text.Hi, 3, 2))
         {
@@ -239,8 +239,8 @@ internal sealed class ShotViewer : Window
     {
         if (_text.Words.Count == 0) return;
         if (!_text.Any) { _text.All(); DrawMarked(); }
-        _store.AddText(_text.Text, "Text aus Screenshot", _img);
-        Knob.Of(_textBtn)!.Done("Text kopiert", 1.6);
+        _store.AddText(_text.Text, Loc("Text from screenshot", "Text aus Screenshot"), _img);
+        Knob.Of(_textBtn)!.Done(Loc("Text copied", "Text kopiert"), 1.6);
     }
 
     /// <summary>Strg + C: marked text if there is some, otherwise the picture</summary>
@@ -252,7 +252,7 @@ internal sealed class ShotViewer : Window
     private void Copy()
     {
         _store.Copy(_entry);
-        Knob.Of(_copyBtn)!.Done("Bild kopiert", 1.6);
+        Knob.Of(_copyBtn)!.Done(Loc("Image copied", "Bild kopiert"), 1.6);
     }
 
     /// <summary>Bearbeiten: the big view gives way to the editor</summary>
@@ -267,7 +267,7 @@ internal sealed class ShotViewer : Window
     private void Save()
     {
         _saving = true;
-        if (ShotFiles.Save(_img, this) != null) Knob.Of(_saveBtn)!.Done("Gespeichert", 1.6);
+        if (ShotFiles.Save(_img, this) != null) Knob.Of(_saveBtn)!.Done(Loc("Saved", "Gespeichert"), 1.6);
         _saving = false;
         Native.ForceForeground(_hwnd);
     }

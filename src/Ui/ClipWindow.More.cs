@@ -63,7 +63,7 @@ internal sealed partial class ClipWindow
     private void Delete(IReadOnlyList<ClipEntry> some)
     {
         if (some.Count == 0) return;
-        _undoText = some.Count == 1 ? "Gelöscht" : $"{some.Count} gelöscht";
+        _undoText = some.Count == 1 ? Loc("Deleted", "Gelöscht") : Loc($"{some.Count} deleted", $"{some.Count} gelöscht");
         UndoStays();
         _store.Remove(some);
         PaintBottom();
@@ -81,7 +81,7 @@ internal sealed partial class ClipWindow
     {
         var back = _store.Restore();
         _undoGoes.Stop();
-        _undoText = _store.CanRestore ? "Davor gelöscht" : null;
+        _undoText = _store.CanRestore ? Loc("Deleted before", "Davor gelöscht") : null;
         if (_undoText != null) UndoStays();
         if (back.Count > 0 && _flat.IndexOf(back[0]) is >= 0 and var at) { _sel = at; Mark(); }
         PaintBottom();
@@ -155,7 +155,7 @@ internal sealed partial class ClipWindow
         {
             _in = into;
             var t = new TextBlock { FontSize = 11, Foreground = Gray2, VerticalAlignment = VerticalAlignment.Center };
-            t.Inlines.Add("Strg ");
+            t.Inlines.Add(Loc("Ctrl ", "Strg "));
             t.Inlines.Add(_n);
             _key = new Border { Background = back, CornerRadius = new CornerRadius(8), Padding = new Thickness(8, 3, 8, 4), Child = t, IsHitTestVisible = false, RenderTransform = _at, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
         }
@@ -209,18 +209,18 @@ internal sealed partial class ClipWindow
         switch (e.Kind)
         {
             case ClipKind.Link when WebOf(e.Text) is { } url:
-                yield return new(Icons.Open, "Link öffnen", "Strg O", () => Go(url));
+                yield return new(Icons.Open, Loc("Open link", "Link öffnen"), Loc("Ctrl O", "Strg O"), () => Go(url));
                 break;
             case ClipKind.Address:
                 string where = string.Join(", ", e.Text.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries));
-                yield return new(Icons.MapPin, "In Google Maps zeigen", "Strg O", () => Go("https://www.google.com/maps/search/?api=1&query=" + Uri.EscapeDataString(where)));
+                yield return new(Icons.MapPin, Loc("Show in Google Maps", "In Google Maps zeigen"), Loc("Ctrl O", "Strg O"), () => Go("https://www.google.com/maps/search/?api=1&query=" + Uri.EscapeDataString(where)));
                 break;
             case ClipKind.Color when CssColor.Parse(e.Text) is { } c:
                 foreach (var (icon, name, text) in new[] { (Icons.Hash, "HEX", CssColor.Hex(c)), (Icons.Palette, "RGB", CssColor.Rgb(c)) })
-                    yield return new(icon, $"Als {name} kopieren", null, () => { Away(true, SaidOf(e), "Kopiert"); _store.CopyText(text, e.App); });
+                    yield return new(icon, Loc($"Copy as {name}", $"Als {name} kopieren"), null, () => { Away(true, SaidOf(e), Loc("Copied", "Kopiert")); _store.CopyText(text, e.App); });
                 break;
             case ClipKind.File when e.Files is { Length: > 0 } f && (File.Exists(f[0]) || Directory.Exists(f[0])):
-                yield return new(Icons.File, "Im Ordner zeigen", "Strg O", () => Go("explorer.exe", $"/select,\"{f[0]}\""));
+                yield return new(Icons.File, Loc("Show in folder", "Im Ordner zeigen"), Loc("Ctrl O", "Strg O"), () => Go("explorer.exe", $"/select,\"{f[0]}\""));
                 break;
         }
     }
@@ -237,29 +237,29 @@ internal sealed partial class ClipWindow
 
     private IEnumerable<Deed?> Deeds(ClipEntry e)
     {
-        yield return new(Icons.Enter, "Einfügen", "↵", () => PasteOne(e));
-        if (e.Kind != ClipKind.Image) yield return new(Icons.Text, e.Kind == ClipKind.File ? "Pfad als Text einfügen" : "Ohne Formatierung einfügen", "Umschalt ↵", () => PasteOne(e, plain: true));
-        yield return new(Icons.Copy, "Kopieren", null, () => CopyOne(e, SaidOf(e)));
+        yield return new(Icons.Enter, Loc("Paste", "Einfügen"), "↵", () => PasteOne(e));
+        if (e.Kind != ClipKind.Image) yield return new(Icons.Text, e.Kind == ClipKind.File ? Loc("Paste path as text", "Pfad als Text einfügen") : Loc("Paste without formatting", "Ohne Formatierung einfügen"), Loc("Shift ↵", "Umschalt ↵"), () => PasteOne(e, plain: true));
+        yield return new(Icons.Copy, Loc("Copy", "Kopieren"), null, () => CopyOne(e, SaidOf(e)));
         yield return null;
         bool any = false;
         foreach (var d in Fitting(e)) { any = true; yield return d; }
-        if (CanEdit(e)) { any = true; yield return new(Icons.Pencil, "Text ändern", "F2", () => StartEdit(e)); }
+        if (CanEdit(e)) { any = true; yield return new(Icons.Pencil, Loc("Edit text", "Text ändern"), "F2", () => StartEdit(e)); }
         if (e.Kind == ClipKind.Image && e.Image is { } img)
         {
             any = true;
-            yield return new(Icons.Scan, "Text kopieren", null, () => CopyMenuText(e, img));
-            yield return new(Icons.Eye, "Groß anschauen", null, () => ViewPicture(e, img));
-            yield return new(Icons.Pencil, "Bearbeiten", "F2", () => EditPicture(e, img));
-            yield return new(Icons.Download, "Als Datei speichern …", null, () => SavePicture(img));
+            yield return new(Icons.Scan, Loc("Copy text", "Text kopieren"), null, () => CopyMenuText(e, img));
+            yield return new(Icons.Eye, Loc("View large", "Groß anschauen"), null, () => ViewPicture(e, img));
+            yield return new(Icons.Pencil, Loc("Edit", "Bearbeiten"), "F2", () => EditPicture(e, img));
+            yield return new(Icons.Download, Loc("Save as file …", "Als Datei speichern …"), null, () => SavePicture(img));
         }
         if (any) yield return null;
-        if (e.Kind != ClipKind.Image) yield return new(Icons.Pin, e.Pinned ? "Lösen" : "Anheften", null, () => _store.Pin(e));
-        yield return new(Icons.StackPlus, _marked.Contains(e) ? "Abwählen" : "Auswählen", "Tab", () => ToggleMark(e));
-        yield return new(Icons.Stack, "Alle auswählen", "Strg A", MarkAll);
-        if (_marked.Count > 0) yield return new(Icons.X, "Alle abwählen", "Esc", UnmarkAll);
+        if (e.Kind != ClipKind.Image) yield return new(Icons.Pin, e.Pinned ? Loc("Unpin", "Lösen") : Loc("Pin", "Anheften"), null, () => _store.Pin(e));
+        yield return new(Icons.StackPlus, _marked.Contains(e) ? Loc("Deselect", "Abwählen") : Loc("Select", "Auswählen"), "Tab", () => ToggleMark(e));
+        yield return new(Icons.Stack, Loc("Select all", "Alle auswählen"), Loc("Ctrl A", "Strg A"), MarkAll);
+        if (_marked.Count > 0) yield return new(Icons.X, Loc("Deselect all", "Alle abwählen"), "Esc", UnmarkAll);
         yield return null;
-        yield return new(Icons.Trash, "Löschen", null, () => Delete([e]), Danger: true);
-        if (_marked.Count > 0) yield return new(Icons.Trash, $"Ausgewählte löschen ({_marked.Count})", "Entf", () => Delete(_marked.ToList()), Danger: true);
+        yield return new(Icons.Trash, Loc("Delete", "Löschen"), null, () => Delete([e]), Danger: true);
+        if (_marked.Count > 0) yield return new(Icons.Trash, Loc($"Delete selected ({_marked.Count})", $"Ausgewählte löschen ({_marked.Count})"), Loc("Del", "Entf"), () => Delete(_marked.ToList()), Danger: true);
     }
 
     /// <summary>Text kopieren from the menu: without a text in the picture the bar at the bottom says so</summary>
@@ -267,8 +267,8 @@ internal sealed partial class ClipWindow
     {
         var r = await Shot.ShotText.Read(img);
         if (!_open) return;
-        if (r.Text.Length > 0) { Away(true); _store.AddText(r.Text, "Text aus Bild", img); return; }
-        _note = "Kein Text im Bild gefunden";
+        if (r.Text.Length > 0) { Away(true); _store.AddText(r.Text, Loc("Text from image", "Text aus Bild"), img); return; }
+        _note = Loc("No text found in the image", "Kein Text im Bild gefunden");
         PaintFloat();
         Later(2, () => { _note = null; if (_open) PaintFloat(); });
     }
@@ -425,16 +425,16 @@ internal sealed partial class ClipWindow
         if (e.Kind == ClipKind.Code) { box.FontFamily = new FontFamily("Cascadia Mono, Consolas"); box.FontSize = 12; }
         var bar = new Grid { Margin = new Thickness(0, 6, 0, 0) };
         // the narrow list of the wide look has no room for it
-        if (!_wide) bar.Children.Add(new TextBlock { Text = "Umschalt ↵ neue Zeile", FontSize = 10.5, Foreground = Gray, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 0, 0) });
+        if (!_wide) bar.Children.Add(new TextBlock { Text = Loc("Shift ↵ new line", "Umschalt ↵ neue Zeile"), FontSize = 10.5, Foreground = Gray, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 0, 0) });
         var sp = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
-        foreach (var (text, run, tip, key) in new (string, Action, string, string)[] { ("Abbrechen", EndEdit, "Nichts ändern", "Esc"), ("Speichern", () => SaveEdit(), "Nur ändern, nicht einfügen", "Strg S") })
+        foreach (var (text, run, tip, key) in new (string, Action, string, string)[] { (Loc("Cancel", "Abbrechen"), EndEdit, Loc("Change nothing", "Nichts ändern"), "Esc"), (Loc("Save", "Speichern"), () => SaveEdit(), Loc("Only change it, don't paste", "Nur ändern, nicht einfügen"), Loc("Ctrl S", "Strg S")) })
         {
             var b = Parts.Mini(null, text, run);
             b.Height = 30; b.CornerRadius = new CornerRadius(15); b.Margin = new Thickness(0, 0, 5, 0);
             Parts.Tip(b, tip, key);
             sp.Children.Add(b);
         }
-        var paste = Parts.Pill(Icons.Enter, "Einfügen", PasteEdit, "Geändert einfügen", "↵");
+        var paste = Parts.Pill(Icons.Enter, Loc("Paste", "Einfügen"), PasteEdit, Loc("Paste the changed text", "Geändert einfügen"), "↵");
         paste.Margin = new Thickness(0);
         sp.Children.Add(paste);
         bar.Children.Add(sp);

@@ -45,8 +45,8 @@ internal sealed partial class ClipWindow
         if (empty)
         {
             bool none = _store.Entries.Count == 0;
-            _emptyHead.Text = none ? "Noch nichts da" : "Nichts gefunden";
-            _emptySub.Text = none ? "Kopiere etwas, dann steht es hier" : _query.Length > 0 ? "Versuch ein anderes Wort" : "Davon ist gerade nichts dabei";
+            _emptyHead.Text = none ? Loc("Nothing here yet", "Noch nichts da") : Loc("Nothing found", "Nichts gefunden");
+            _emptySub.Text = none ? Loc("Copy something and it shows up here", "Kopiere etwas, dann steht es hier") : _query.Length > 0 ? Loc("Try another word", "Versuch ein anderes Wort") : Loc("None of these right now", "Davon ist gerade nichts dabei");
         }
         _empty.Visibility = empty ? Visibility.Visible : Visibility.Collapsed;
         _pill.Visibility = empty ? Visibility.Collapsed : Visibility.Visible;       // it would still take the room of a row

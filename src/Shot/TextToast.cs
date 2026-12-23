@@ -33,11 +33,11 @@ internal sealed class TextToast : Window
         bool ok = !string.IsNullOrWhiteSpace(text);
         string first = ok ? string.Join(" ", text!.Split((char[])['\r', '\n', ' ', '\t'], StringSplitOptions.RemoveEmptyEntries)) : "";
         int lines = ok ? text!.Split('\n').Length : 0;
-        Pill(mon, ok, ok ? "Text kopiert" : "Kein Text gefunden", ok ? (lines > 1 ? $"{lines} Zeilen · " : "") + first : "Im Bereich war nichts Lesbares");
+        Pill(mon, ok, ok ? Loc("Text copied", "Text kopiert") : Loc("No text found", "Kein Text gefunden"), ok ? (lines > 1 ? Loc($"{lines} lines · ", $"{lines} Zeilen · ") : "") + first : Loc("Nothing readable in that area", "Im Bereich war nichts Lesbares"));
     }
 
     /// <summary>a picture was saved from the menu (which is closed by then)</summary>
-    public static void Saved(nint mon, string path) => Pill(mon, true, "Gespeichert", System.IO.Path.GetFileName(path));
+    public static void Saved(nint mon, string path) => Pill(mon, true, Loc("Saved", "Gespeichert"), System.IO.Path.GetFileName(path));
 
     private static void Pill(nint mon, bool ok, string title, string line)
     {

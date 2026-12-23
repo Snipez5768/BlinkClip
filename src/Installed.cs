@@ -13,11 +13,15 @@ internal static class Installed
     /// <summary>the installer has just put this copy there and starts it for the first time</summary>
     public static bool First { get; private set; }
 
+    /// <summary>this copy has just replaced an older one and starts for the first time: its number</summary>
+    public static string? Updated { get; private set; }
+
     /// <summary>comes before everything else: the installer starts the program with its own arguments for a moment</summary>
     public static void Hooks()
     {
         VelopackApp.Build()
             .OnFirstRun(_ => First = true)
+            .OnRestarted(v => Updated = v.ToString())
             .OnBeforeUninstallFastCallback(_ => { if (Autostart.Mine) Autostart.On = false; })
             .Run();
         if (!First) return;

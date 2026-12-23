@@ -57,7 +57,7 @@ internal sealed partial class ClipWindow : Window
     private readonly TextBlock _stackBadgeText = new() { FontSize = 9.5, FontWeight = FontWeights.Bold, Foreground = Blue, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
     private readonly Border _stackBadge;
     private readonly StackPanel _pics = new() { Orientation = Orientation.Horizontal };
-    private readonly TextBlock _picHead = new() { Text = "BILDER", FontSize = 10.5, FontWeight = FontWeights.SemiBold, Foreground = Gray, Margin = new Thickness(18, 12, 18, 0) };
+    private readonly TextBlock _picHead = new() { FontSize = 10.5, FontWeight = FontWeights.SemiBold, Foreground = Gray, Margin = new Thickness(18, 12, 18, 0) };
     private readonly StackPanel _chips = new() { Orientation = Orientation.Horizontal, Margin = new Thickness(14, 12, 10, 0) };
     private readonly Border _panel, _preview, _leftBox;
     private readonly Grid _body, _left;
@@ -108,13 +108,15 @@ internal sealed partial class ClipWindow : Window
     private Native.POINT _lastMouse;
 
     public bool IsOpen => _open;
+    public bool OnSettings => _onSettings;
 
-    public ClipWindow(ClipStore store, Settings set, KeyHook keys, CopyStack copyStack)
+    public ClipWindow(ClipStore store, Settings set, KeyHook keys, CopyStack copyStack, Updates updates)
     {
         _store = store;
         _set = set;
         _keys = keys;
         _copyStack = copyStack;
+        _updates = updates;
         WindowStyle = WindowStyle.None;
         AllowsTransparency = true;
         Background = Brushes.Transparent;
@@ -139,7 +141,7 @@ internal sealed partial class ClipWindow : Window
             FontSize = 12.5, Padding = new Thickness(0), Margin = new Thickness(20, 0, 0, 0), VerticalContentAlignment = VerticalAlignment.Center,
             SelectionBrush = Blue, FocusVisualStyle = null,
         };
-        _placeholder = new TextBlock { Text = "Tippen zum Suchen", Foreground = Gray, Margin = new Thickness(22, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, IsHitTestVisible = false };
+        _placeholder = new TextBlock { Foreground = Gray, Margin = new Thickness(22, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, IsHitTestVisible = false };
         var searchGrid = new Grid();
         searchGrid.Children.Add(searchIcon);
         searchGrid.Children.Add(_placeholder);
@@ -147,7 +149,7 @@ internal sealed partial class ClipWindow : Window
         var searchBox = new Border { Height = 32, CornerRadius = new CornerRadius(15), Background = Surface, Padding = new Thickness(12, 0, 12, 0), Child = searchGrid, Margin = new Thickness(8, 0, 0, 0) };
 
         var headLens = new Lens();
-        _stackBtn = Parts.Round(Icons.Stack, () => { if (_marked.Count > 0) StackMarked(); else { Away(true); _copyStack.Toggle(); } }, "Kopier-Stapel", lens: headLens);
+        _stackBtn = Parts.Round(Icons.Stack, () => { if (_marked.Count > 0) StackMarked(); else { Away(true); _copyStack.Toggle(); } }, Loc("Copy stack", "Kopier-Stapel"), lens: headLens);
         _stackBadge = new Border
         {
             MinWidth = 15, Height = 15, CornerRadius = new CornerRadius(8), Background = White, Padding = new Thickness(3, 0, 3, 0), Child = _stackBadgeText,
@@ -156,7 +158,7 @@ internal sealed partial class ClipWindow : Window
         var stackHost = new Grid();
         stackHost.Children.Add(_stackBtn);
         stackHost.Children.Add(_stackBadge);
-        var gear = _gear = Parts.Round(Icons.Gear, () => ShowSettings(true), "Einstellungen", lens: headLens);
+        var gear = _gear = Parts.Round(Icons.Gear, () => ShowSettings(true), Loc("Settings", "Einstellungen"), lens: headLens);
 
         var head = new Grid { Margin = new Thickness(14, 14, 12, 0) };
         head.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
@@ -166,13 +168,14 @@ internal sealed partial class ClipWindow : Window
         var eyes = new Border { Width = 32, Height = 32 };      // the place of the eyes; they lie over both pages (_face)
         Grid.SetColumn(searchBox, 1);
         Grid.SetColumn(stackHost, 2);
-        Grid.SetColumn(gear, 3);
+        var gearHost = new Grid { Children = { gear, _gearDot } };
+        Grid.SetColumn(gearHost, 3);
         head.Children.Add(eyes);
         head.Children.Add(searchBox);
         head.Children.Add(stackHost);
-        head.Children.Add(gear);
+        head.Children.Add(gearHost);
         // only in the empty list, where the eyes are down at the edge (ClipWindow.Void.cs)
-        _closeBtn = Parts.Round(Icons.X, () => Away(true), "Schließen", "Esc", headLens);
+        _closeBtn = Parts.Round(Icons.X, () => Away(true), Loc("Close", "Schließen"), "Esc", headLens);
         _close.Children.Add(_closeBtn);
         Grid.SetColumn(_close, 3);
         head.Children.Add(_close);
@@ -185,8 +188,6 @@ internal sealed partial class ClipWindow : Window
         };
         _picBar = new Border { CornerRadius = new CornerRadius(16), Background = Surface, Margin = new Thickness(14, 6, 14, 0), Padding = new Thickness(13, 5, 5, 5), Visibility = Visibility.Collapsed };
         _pics.Margin = _picGhosts.Margin = new Thickness(6, 7, 6, 5);
-        foreach (var (k, n) in new (ClipKind?, string)[] { (null, "Alles"), (ClipKind.Text, "Text"), (ClipKind.Link, "Links"), (ClipKind.Image, "Bilder"), (ClipKind.Code, "Code") })
-            _chips.Children.Add(Chip(k, n));
 
         // ---- rows
         _empty = Void();
@@ -281,7 +282,10 @@ internal sealed partial class ClipWindow : Window
             if (_edit != null) _paintAfter = true; else Paint();
         };
         copyStack.StateChanged += PaintStackButton;
+        Relabel();
+        set.Changed += () => { if (_german != Lang.German) Relabel(); };
         SetUpMore();
+        SetUpUpdates();
 
         SourceInitialized += (_, _) => { _hwnd = new WindowInteropHelper(this).Handle; Native.ToolWindow(_hwnd); };
         new WindowInteropHelper(this).EnsureHandle();
@@ -352,7 +356,7 @@ internal sealed partial class ClipWindow : Window
             if (_faceRests) return;     // the second click of a double click on < must not close the window
             if (_onSettings) ShowSettings(false); else Away(true);
         };
-        Parts.Tip(face, "Schließen", "Esc");
+        Parts.Tip(face, Loc("Close", "Schließen"), "Esc");
         return face;
     }
 
@@ -361,8 +365,33 @@ internal sealed partial class ClipWindow : Window
     {
         _faceRests = rests;
         _remorph();
-        if (rests) { _tips.Hide(); Parts.Tip(_face, _onSettings ? "Zurück" : "Schließen", "Esc"); }
+        if (rests) { _tips.Hide(); Parts.Tip(_face, _onSettings ? Loc("Back", "Zurück") : Loc("Close", "Schließen"), "Esc"); }
         else if (_faceOver) _tips.Show(_face);
+    }
+
+    private bool _german;
+
+    /// <summary>everything that is built only once gets its words here, at the start and when the language changes; the rest is built anew each time anyway</summary>
+    private void Relabel()
+    {
+        _german = Lang.German;
+        _placeholder.Text = Loc("Type to search", "Tippen zum Suchen");
+        _picHead.Text = Loc("IMAGES", "BILDER");
+        _chips.Children.Clear();
+        foreach (var (k, n) in new (ClipKind?, string)[] { (null, Loc("All", "Alles")), (ClipKind.Text, "Text"), (ClipKind.Link, "Links"), (ClipKind.Image, Loc("Images", "Bilder")), (ClipKind.Code, "Code") })
+            _chips.Children.Add(Chip(k, n));
+        PaintChips();
+        PaintGear();
+        Parts.Tip(_closeBtn, Loc("Close", "Schließen"), "Esc");
+        Parts.Tip(_face, _onSettings ? Loc("Back", "Zurück") : Loc("Close", "Schließen"), "Esc");
+        PaintStackButton();
+        if (_bottom.Child != null) _bottom.Child = Hints();
+        if (_open && !_onSettings) Paint(still: true);
+        // the settings are open (the switch is in there): the same page again, in the new language
+        if (!_onSettings || _setPage == null || !_pages.Children.Contains(_setPage)) return;
+        _keys.Recorder = null;
+        _pages.Children.Remove(_setPage);
+        _pages.Children.Add(_setPage = BuildSettings());
     }
 
     private void PaintStackButton()
@@ -374,8 +403,8 @@ internal sealed partial class ClipWindow : Window
         _stackBadge.Visibility = left > 0 ? Visibility.Visible : Visibility.Collapsed;
         if (left > _badgeWas && _open) Pop(_stackBadge, 0);
         _badgeWas = left;
-        if (on) Parts.Tip(_stackBtn, "Kopier-Stapel beenden", _set.StackKey.ToString());
-        else Parts.Tip(_stackBtn, "Kopier-Stapel", _set.StackKey.ToString(), "Was du danach kopierst, kommt mit Strg + V der Reihe nach heraus");
+        if (on) Parts.Tip(_stackBtn, Loc("End copy stack", "Kopier-Stapel beenden"), _set.StackKey.ToString());
+        else Parts.Tip(_stackBtn, Loc("Copy stack", "Kopier-Stapel"), _set.StackKey.ToString(), Loc("Whatever you copy next comes out in order with Ctrl + V", "Was du danach kopierst, kommt mit Strg + V der Reihe nach heraus"));
     }
 
     // ---------------------------------------------------------------- open / close
@@ -412,7 +441,7 @@ internal sealed partial class ClipWindow : Window
         if (scene == "settings-knobs")
         {
             static IEnumerable<DependencyObject> All(DependencyObject o) => Enumerable.Range(0, VisualTreeHelper.GetChildrenCount(o)).Select(i => VisualTreeHelper.GetChild(o, i)).SelectMany(c => All(c).Prepend(c));
-            var head = All(_setPage!).OfType<TextBlock>().First(t => t.Text.Equals("Knöpfe", StringComparison.OrdinalIgnoreCase));
+            var head = All(_setPage!).OfType<TextBlock>().First(t => t.Text.Equals(Loc("Buttons", "Knöpfe"), StringComparison.OrdinalIgnoreCase));
             var sv = All(_setPage!).OfType<ScrollViewer>().First();
             sv.ScrollToVerticalOffset(head.TranslatePoint(default, (UIElement)sv.Content).Y - 10);
             _root.UpdateLayout();
@@ -690,9 +719,9 @@ internal sealed partial class ClipWindow : Window
     private static string DayOf(DateTime t)
     {
         var d = t.Date;
-        if (d == DateTime.Today) return "Heute";
-        if (d == DateTime.Today.AddDays(-1)) return "Gestern";
-        return "Früher";
+        if (d == DateTime.Today) return Loc("Today", "Heute");
+        if (d == DateTime.Today.AddDays(-1)) return Loc("Yesterday", "Gestern");
+        return Loc("Earlier", "Früher");
     }
 
     /// <summary>still: nothing moves, the list just stands there</summary>
@@ -728,7 +757,7 @@ internal sealed partial class ClipWindow : Window
         void Section(string title) => _rows.Children.Add(new TextBlock { Text = title.ToUpperInvariant(), FontSize = 10.5, FontWeight = FontWeights.SemiBold, Foreground = Gray, Margin = new Thickness(18, 10, 18, 4) });
         if (pinned.Count > 0)
         {
-            Section("Angeheftet");
+            Section(Loc("Pinned", "Angeheftet"));
             foreach (var e in pinned) AddRow(e, idx++);
         }
         string day = "";
@@ -758,7 +787,7 @@ internal sealed partial class ClipWindow : Window
 
     private static bool Matches(ClipEntry e, string q) => e.Kind switch
     {
-        ClipKind.Image => (e.Shot ? "screenshot bild" : "bild image").Contains(q) || e.Found?.Contains(q, StringComparison.OrdinalIgnoreCase) == true || e.App.Contains(q, StringComparison.OrdinalIgnoreCase),
+        ClipKind.Image => (e.Shot ? "screenshot bild image picture" : "bild image picture").Contains(q) || e.Found?.Contains(q, StringComparison.OrdinalIgnoreCase) == true || e.App.Contains(q, StringComparison.OrdinalIgnoreCase),
         _ when e.Secret => false,
         _ => e.Text.Contains(q, StringComparison.OrdinalIgnoreCase) || e.App.Contains(q, StringComparison.OrdinalIgnoreCase),
     };
@@ -795,18 +824,18 @@ internal sealed partial class ClipWindow : Window
             return g;
         }
         var facts = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-        facts.Children.Add(Fact("Maße", $"{img.PixelWidth} × {img.PixelHeight}"));
-        facts.Children.Add(Fact("Größe", $"{img.PixelWidth * (double)img.PixelHeight / 1e6:0.0} Megapixel"));
-        facts.Children.Add(Fact(e.Shot ? "Aufnahme" : "Aus", e.Shot ? "Screenshot" : e.App.Length > 0 ? e.App : "Zwischenablage"));
+        facts.Children.Add(Fact(Loc("Dimensions", "Maße"), $"{img.PixelWidth} × {img.PixelHeight}"));
+        facts.Children.Add(Fact(Loc("Size", "Größe"), (img.PixelWidth * (double)img.PixelHeight / 1e6).ToString("0.0", System.Globalization.CultureInfo.GetCultureInfo(Loc("en-US", "de-DE"))) + Loc(" megapixels", " Megapixel")));
+        facts.Children.Add(Fact(e.Shot ? Loc("Capture", "Aufnahme") : Loc("From", "Aus"), e.Shot ? "Screenshot" : e.App.Length > 0 ? e.App : Loc("Clipboard", "Zwischenablage")));
         var age = Ago(e.Time);
-        facts.Children.Add(Fact("Zeit", age == "jetzt" ? "gerade eben" : "vor " + age));
+        facts.Children.Add(Fact(Loc("Time", "Zeit"), age == Loc("now", "jetzt") ? Loc("just now", "gerade eben") : Loc(age + " ago", "vor " + age)));
         var btns = new Grid { Margin = new Thickness(0, 8, 0, 0) };
         btns.ColumnDefinitions.Add(new ColumnDefinition());
         btns.ColumnDefinitions.Add(new ColumnDefinition());
         Border copy = null!, paste = null!;
-        copy = Parts.Mini(Icons.Copy, "Kopieren", () => CopyOne(e, copy));
+        copy = Parts.Mini(Icons.Copy, Loc("Copy", "Kopieren"), () => CopyOne(e, copy));
         copy.Height = 30; copy.CornerRadius = new CornerRadius(15); copy.Margin = new Thickness(0, 0, 3, 0);
-        paste = Parts.Pill(Icons.Enter, "Einfügen", () => PasteOne(e, paste));
+        paste = Parts.Pill(Icons.Enter, Loc("Paste", "Einfügen"), () => PasteOne(e, paste));
         paste.Margin = new Thickness(3, 0, 0, 0);
         Grid.SetColumn(paste, 1);
         btns.Children.Add(copy);
@@ -959,7 +988,7 @@ internal sealed partial class ClipWindow : Window
                 {
                     Width = 24, Height = 24, CornerRadius = new CornerRadius(12), Background = Parts.Green, BorderBrush = Brushes.Black, BorderThickness = new Thickness(2.5),
                     Child = new TextBlock { Text = n.ToString(), FontSize = 11, FontWeight = FontWeights.Bold, Foreground = Brushes.Black, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center },
-                    ToolTip = "Aus dem Stapel nehmen",
+                    ToolTip = Loc("Take off the stack", "Aus dem Stapel nehmen"),
                 };
                 if (animate)
                 {
@@ -967,7 +996,7 @@ internal sealed partial class ClipWindow : Window
                     else if (was != n) Hop(node, .04 * n);
                 }
             }
-            else node = new Border { Width = 14, Height = 14, CornerRadius = new CornerRadius(7), Background = Brushes.Black, BorderBrush = Blue, BorderThickness = new Thickness(2.2), ToolTip = "Zum Stapel" };
+            else node = new Border { Width = 14, Height = 14, CornerRadius = new CornerRadius(7), Background = Brushes.Black, BorderBrush = Blue, BorderThickness = new Thickness(2.2), ToolTip = Loc("Add to stack", "Zum Stapel") };
             node.Cursor = Cursors.Hand;
             var entry = e;
             // a dot lies over the circle of its row, so it has to do the same: one press ticks, pulling on ticks the next ones
@@ -1030,12 +1059,12 @@ internal sealed partial class ClipWindow : Window
         var page = new StackPanel();
         var head = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(4, 2, 4, 0) };
         head.Children.Add(Icons.Make(Icons.Stack, 14, White));
-        head.Children.Add(new TextBlock { Text = "Stapel ·", FontSize = 12.5, FontWeight = FontWeights.SemiBold, Margin = new Thickness(7, 0, 4, 0), VerticalAlignment = VerticalAlignment.Center });
+        head.Children.Add(new TextBlock { Text = Loc("Stack ·", "Stapel ·"), FontSize = 12.5, FontWeight = FontWeights.SemiBold, Margin = new Thickness(7, 0, 4, 0), VerticalAlignment = VerticalAlignment.Center });
         var count = new TextBlock { Text = _marked.Count.ToString(), FontSize = 12.5, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center };
         head.Children.Add(count);
         if (!appear && _marked.Count > _stackShown) Pop(count, 0);   // the number hops when one is added
         page.Children.Add(head);
-        page.Children.Add(new TextBlock { Text = "Reihenfolge von oben nach unten · ziehen zum Sortieren", FontSize = 10.5, Foreground = Gray, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(4, 2, 4, 10) });
+        page.Children.Add(new TextBlock { Text = Loc("Order from top to bottom · drag to sort", "Reihenfolge von oben nach unten · ziehen zum Sortieren"), FontSize = 10.5, Foreground = Gray, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(4, 2, 4, 10) });
 
         _stackList = new Grid { Background = Brushes.Transparent };
         _stackList.MouseMove += (_, _) => { if (_dragFrom >= 0) DragStack(Where(_stackList).Y); };
@@ -1050,18 +1079,18 @@ internal sealed partial class ClipWindow : Window
         var two = new Grid { Margin = new Thickness(0, 6, 0, 0) };
         two.ColumnDefinitions.Add(new ColumnDefinition());
         two.ColumnDefinitions.Add(new ColumnDefinition());
-        var clear = Parts.Mini(null, "Aufheben", UnmarkAll);
-        Parts.Tip(clear, "Markierung aufheben", "Esc");
+        var clear = Parts.Mini(null, Loc("Clear", "Aufheben"), UnmarkAll);
+        Parts.Tip(clear, Loc("Clear the selection", "Markierung aufheben"), "Esc");
         clear.Height = 32; clear.CornerRadius = new CornerRadius(16); clear.Margin = new Thickness(0, 0, 3, 0);
         Border stack = null!;
-        stack = Parts.Mini(Icons.Stack, "Als Stapel", () => StackMarked(stack));
-        Parts.Tip(stack, "Als Kopier-Stapel", null, "jedes Strg + V fügt den nächsten ein");
+        stack = Parts.Mini(Icons.Stack, Loc("As stack", "Als Stapel"), () => StackMarked(stack));
+        Parts.Tip(stack, Loc("As copy stack", "Als Kopier-Stapel"), null, Loc("every Ctrl + V pastes the next one", "jedes Strg + V fügt den nächsten ein"));
         stack.Height = 32; stack.CornerRadius = new CornerRadius(16); stack.Margin = new Thickness(3, 0, 0, 0);
         Grid.SetColumn(stack, 1);
         two.Children.Add(clear);
         two.Children.Add(stack);
         page.Children.Add(two);
-        var all = _allBtn = Parts.Pill(Icons.Enter, "Alle einfügen", PasteMarked, "In dieser Reihenfolge einfügen", "↵", green: true);
+        var all = _allBtn = Parts.Pill(Icons.Enter, Loc("Paste all", "Alle einfügen"), PasteMarked, Loc("Paste in this order", "In dieser Reihenfolge einfügen"), "↵", green: true);
         all.Height = 34; all.CornerRadius = new CornerRadius(17); all.Margin = new Thickness(0, 6, 0, 0);
         page.Children.Add(all);
         _stackCard.Child = page;
@@ -1162,11 +1191,11 @@ internal sealed partial class ClipWindow : Window
         var sp = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
         bool marked = _marked.Contains(e);
         var lens = new Lens();
-        sp.Children.Add(Parts.Icon(Icons.StackPlus, () => ToggleMark(e), marked ? "Vom Stapel nehmen" : "Für Stapel-Einfügen markieren", "Tab", on: marked, size: size, lens: lens));
+        sp.Children.Add(Parts.Icon(Icons.StackPlus, () => ToggleMark(e), marked ? Loc("Take off the stack", "Vom Stapel nehmen") : Loc("Select for stack pasting", "Für Stapel-Einfügen markieren"), "Tab", on: marked, size: size, lens: lens));
         // in the wide look there is room for everything, in a row the rest waits behind „…“
         if (spread)
         {
-            if (CanEdit(e)) sp.Children.Add(Parts.Icon(Icons.Pencil, () => StartEdit(e), "Text ändern", "F2", size: size, lens: lens));
+            if (CanEdit(e)) sp.Children.Add(Parts.Icon(Icons.Pencil, () => StartEdit(e), Loc("Edit text", "Text ändern"), "F2", size: size, lens: lens));
             foreach (var d in Fitting(e)) sp.Children.Add(Parts.Icon(d.Icon, d.Run, d.Name, d.Key, size: size, lens: lens));
         }
         if (pin)
@@ -1174,29 +1203,29 @@ internal sealed partial class ClipWindow : Window
             Border p = null!;
             bool said = false;
             // the list is sorted anew right after: first the check, then the entry moves
-            p = Parts.Icon(Icons.Pin, () => { if (said) return; said = true; Knob.Of(p)!.Done(); Later(.4, () => _store.Pin(e)); }, e.Pinned ? "Lösen" : "Anheften", on: e.Pinned, onBg: Chosen, size: size, lens: lens);
+            p = Parts.Icon(Icons.Pin, () => { if (said) return; said = true; Knob.Of(p)!.Done(); Later(.4, () => _store.Pin(e)); }, e.Pinned ? Loc("Unpin", "Lösen") : Loc("Pin", "Anheften"), on: e.Pinned, onBg: Chosen, size: size, lens: lens);
             sp.Children.Add(p);
         }
         if (e.Kind == ClipKind.Image && e.Image is { } img)
         {
             Border? text = null;
-            text = Parts.Icon(Icons.Scan, () => CopyPictureText(img, text!), "Text kopieren (mit dem Bild)", size: size, lens: lens);
+            text = Parts.Icon(Icons.Scan, () => CopyPictureText(img, text!), Loc("Copy text (with the image)", "Text kopieren (mit dem Bild)"), size: size, lens: lens);
             sp.Children.Add(text);
-            sp.Children.Add(Parts.Icon(Icons.Eye, () => ViewPicture(e, img), "Groß anschauen · Text markieren", size: size, lens: lens));
-            sp.Children.Add(Parts.Icon(Icons.Pencil, () => EditPicture(e, img), "Bearbeiten", size: size, lens: lens));
-            sp.Children.Add(Parts.Icon(Icons.Download, () => SavePicture(img), "Als Datei speichern …", size: size, lens: lens));
+            sp.Children.Add(Parts.Icon(Icons.Eye, () => ViewPicture(e, img), Loc("View large · select text", "Groß anschauen · Text markieren"), size: size, lens: lens));
+            sp.Children.Add(Parts.Icon(Icons.Pencil, () => EditPicture(e, img), Loc("Edit", "Bearbeiten"), size: size, lens: lens));
+            sp.Children.Add(Parts.Icon(Icons.Download, () => SavePicture(img), Loc("Save as file …", "Als Datei speichern …"), size: size, lens: lens));
         }
         Border copy = null!, paste = null!;
-        copy = Parts.Icon(Icons.Copy, () => CopyOne(e, copy), "Kopieren (nur in die Zwischenablage)", size: size, lens: lens);
+        copy = Parts.Icon(Icons.Copy, () => CopyOne(e, copy), Loc("Copy (to the clipboard only)", "Kopieren (nur in die Zwischenablage)"), size: size, lens: lens);
         sp.Children.Add(copy);
-        sp.Children.Add(Parts.Icon(Icons.Trash, () => Delete([e]), "Löschen", "Entf", danger: true, size: size, lens: lens));
+        sp.Children.Add(Parts.Icon(Icons.Trash, () => Delete([e]), Loc("Delete", "Löschen"), Loc("Del", "Entf"), danger: true, size: size, lens: lens));
         if (!spread)
         {
             Border more = null!;
-            more = Parts.Icon(Icons.Dots, () => ShowMenu(e, default, more), "Mehr", "Rechtsklick", size: size, lens: lens);
+            more = Parts.Icon(Icons.Dots, () => ShowMenu(e, default, more), Loc("More", "Mehr"), Loc("Right click", "Rechtsklick"), size: size, lens: lens);
             sp.Children.Add(more);
         }
-        paste = Parts.Pill(Icons.Enter, "Einfügen", () => PasteOne(e, paste), "Einfügen", "↵");
+        paste = Parts.Pill(Icons.Enter, Loc("Paste", "Einfügen"), () => PasteOne(e, paste), Loc("Paste", "Einfügen"), "↵");
         _acts.Clear();
         _acts.AddRange(sp.Children.OfType<Border>());
         _acts.Add(paste);
@@ -1214,7 +1243,7 @@ internal sealed partial class ClipWindow : Window
     /// <summary>closes first: the new order of the entries must not redraw the button that says „Kopiert“</summary>
     private void CopyOne(ClipEntry e, Border? said)
     {
-        Away(true, said, "Kopiert");
+        Away(true, said, Loc("Copied", "Kopiert"));
         _store.Copy(e);
     }
 
@@ -1320,7 +1349,7 @@ internal sealed partial class ClipWindow : Window
         var kindIcon = KindIcon(e, 22);
         kindIcon.Margin = new Thickness(0, 0, 8, 0);
         meta.Children.Add(kindIcon);
-        string what = e.Kind == ClipKind.Image ? $"{(e.Shot ? "Screenshot" : "Bild")} · {e.Image?.PixelWidth} × {e.Image?.PixelHeight}" : e.App;
+        string what = e.Kind == ClipKind.Image ? $"{(e.Shot ? "Screenshot" : Loc("Image", "Bild"))} · {e.Image?.PixelWidth} × {e.Image?.PixelHeight}" : e.App;
         meta.Children.Add(new TextBlock { Text = what.Length > 0 ? $"{what} · {Ago(e.Time)}" : Ago(e.Time), FontSize = 11.5, Foreground = Gray, VerticalAlignment = VerticalAlignment.Center });
         root.Children.Add(meta);
 
@@ -1375,7 +1404,7 @@ internal sealed partial class ClipWindow : Window
         button.Opacity = 1;
         if (r.Text.Length == 0)
         {
-            Parts.Tip(button, "Kein Text im Bild gefunden");
+            Parts.Tip(button, Loc("No text found in the image", "Kein Text im Bild gefunden"));
             button.Background = Parts.Red;
             var back = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(.8) };
             button.Tag = "flash";
@@ -1384,7 +1413,7 @@ internal sealed partial class ClipWindow : Window
             return;
         }
         Away(true, button);
-        _store.AddText(r.Text, "Text aus Bild", img);
+        _store.AddText(r.Text, Loc("Text from image", "Text aus Bild"), img);
     }
 
     /// <summary>Anschauen: the picture grows out of its round preview into the big view</summary>
@@ -1421,15 +1450,15 @@ internal sealed partial class ClipWindow : Window
             hints.Children.Add(b);
             return b;
         }
-        Hint("einfügen", "↵");
-        Hint("auswählen", "tab");
-        var all = Hint("alle", "strg A");
+        Hint(Loc("paste", "einfügen"), "↵");
+        Hint(Loc("select", "auswählen"), "tab");
+        var all = Hint(Loc("all", "alle"), Loc("ctrl A", "strg A"));
         all.Cursor = Cursors.Hand;
         all.MouseEnter += (_, _) => all.Background = Surface2;
         all.MouseLeave += (_, _) => all.Background = B("#111113");
         all.MouseLeftButtonUp += (_, ev) => { ev.Handled = true; MarkAll(); _search.Focus(); };
-        Parts.Tip(all, "Alle auswählen", "Strg A", "Strg halten zeigt Zahlen: Strg + 1 bis 9 fügt sofort ein");
-        Hint("zu", "esc");
+        Parts.Tip(all, Loc("Select all", "Alle auswählen"), Loc("Ctrl A", "Strg A"), Loc("Hold Ctrl to see numbers: Ctrl + 1 to 9 pastes right away", "Strg halten zeigt Zahlen: Strg + 1 bis 9 fügt sofort ein"));
+        Hint(Loc("close", "zu"), "esc");
         return hints;
     }
 
@@ -1529,7 +1558,7 @@ internal sealed partial class ClipWindow : Window
     private int _lastPic;
 
     /// <summary>„Eingefügt“ – or „Kopiert“ when there was no window to paste into (opened from the tray)</summary>
-    private string PastedWord => _press ? "Eingefügt" : "Kopiert";
+    private string PastedWord => _press ? Loc("Pasted", "Eingefügt") : Loc("Copied", "Kopiert");
 
     private async void PasteOne(ClipEntry entry, Border? said = null, bool plain = false)
     {
@@ -1556,7 +1585,7 @@ internal sealed partial class ClipWindow : Window
         if (_marked.Count == 0) return;
         var list = _marked.ToList();
         _marked.Clear();
-        Away(true, said, "Liegt bereit");
+        Away(true, said, Loc("Ready", "Liegt bereit"));
         _copyStack.Add(list);
     }
 
@@ -1667,82 +1696,95 @@ internal sealed partial class ClipWindow : Window
     {
         // head: the title beside the eyes (_face), which stay where they are and turn into the way back
         var head = new Grid { Margin = new Thickness(14, 14, 14, 0), Height = 32 };
-        head.Children.Add(new TextBlock { Text = "Einstellungen", FontSize = 14, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(32 + 8, 0, 0, 0) });
+        head.Children.Add(new TextBlock { Text = Loc("Settings", "Einstellungen"), FontSize = 14, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(32 + 8, 0, 0, 0) });
 
         var body = new StackPanel { Margin = new Thickness(14, 0, 14, 14), MaxWidth = 520 };
 
+        // Updates: at the top when there is one
+        void UpdateGroup()
+        {
+            body.Children.Add(Parts.Group("Updates"));
+            body.Children.Add(UpdateCard());
+        }
+        bool news = _updates.Waiting;
+        if (news) UpdateGroup();
+
         // Allgemein
-        body.Children.Add(Parts.Group("Allgemein"));
-        var auto = Parts.Row("Mit Windows starten", null, Parts.Switch(Autostart.On, on => { try { Autostart.On = on; } catch (Exception ex) { Log.Line("autostart: " + ex.Message); } }), out _);
+        body.Children.Add(Parts.Group(Loc("General", "Allgemein")));
+        var auto = Parts.Row(Loc("Start with Windows", "Mit Windows starten"), null, Parts.Switch(Autostart.On, on => { try { Autostart.On = on; } catch (Exception ex) { Log.Line("autostart: " + ex.Message); } }), out _);
         bool winV = _set.ListKey == new Settings().ListKey;
-        var take = Parts.Row($"{_set.ListKey} übernehmen", winV ? "aus = Windows' eigene Zwischenablage" : "aus = das Tastenkürzel ruht",
+        var take = Parts.Row(Loc($"Take over {_set.ListKey}", $"{_set.ListKey} übernehmen"), winV ? Loc("off = Windows' own clipboard", "aus = Windows' eigene Zwischenablage") : Loc("off = the shortcut does nothing", "aus = das Tastenkürzel ruht"),
             Parts.Switch(_set.TakeListKey, on => { _set.TakeListKey = on; _set.Save(); }), out _);
-        var clear = Parts.Row("Verlauf leeren", "Angeheftetes bleibt", null, out var clearText);
+        var clear = Parts.Row(Loc("Clear history", "Verlauf leeren"), Loc("Pinned entries stay", "Angeheftetes bleibt"), null, out var clearText);
         clearText.Foreground = Parts.Red;
         clear.Cursor = Cursors.Hand;
         clear.Background = Brushes.Transparent;
         DateTime armed = DateTime.MinValue;
         clear.MouseLeftButtonUp += (_, _) =>
         {
-            if (DateTime.Now - armed > TimeSpan.FromSeconds(4)) { armed = DateTime.Now; clearText.Text = "Wirklich leeren? Nochmal klicken"; clearText.FontWeight = FontWeights.SemiBold; return; }
+            if (DateTime.Now - armed > TimeSpan.FromSeconds(4)) { armed = DateTime.Now; clearText.Text = Loc("Really clear? Click again", "Wirklich leeren? Nochmal klicken"); clearText.FontWeight = FontWeights.SemiBold; return; }
             _store.Clear();
             armed = DateTime.MinValue;
-            clearText.Text = "Verlauf geleert";
+            clearText.Text = Loc("History cleared", "Verlauf geleert");
             clearText.FontWeight = FontWeights.Normal;
             clearText.Foreground = Gray;
         };
-        var quit = Parts.Row("BlinkClip beenden", null, null, out var quitText);
+        var quit = Parts.Row(Loc("Quit BlinkClip", "BlinkClip beenden"), null, null, out var quitText);
         quit.Cursor = Cursors.Hand;
         quit.Background = Brushes.Transparent;
         quit.MouseLeftButtonUp += (_, _) => Application.Current.Shutdown();
-        body.Children.Add(Parts.Card(auto, take, clear, quit));
+        // not translated: whoever ended up in the wrong language has to find it
+        var language = Parts.Row("Language · Sprache", null, Parts.Segments(["English", "Deutsch"], Lang.German ? 1 : 0, i => { _set.Language = i == 1 ? Lang.De : Lang.En; _set.Save(); }), out _);
+        body.Children.Add(Parts.Card(language, auto, take, clear, quit));
+
+        if (!news) UpdateGroup();
 
         // Verlauf
-        body.Children.Add(Parts.Group("Verlauf"));
+        body.Children.Add(Parts.Group(Loc("History", "Verlauf")));
         body.Children.Add(Parts.Card(
-            Parts.Row("Angeheftetes behalten", "auch nach dem Beenden, verschlüsselt auf diesem PC", Parts.Switch(_set.KeepPins, on => { _set.KeepPins = on; _set.Save(); }), out _),
-            Parts.Row("Einträge behalten", "Angeheftetes zählt nicht mit", Parts.Stepper(_set.KeepEntries, 10, 200, 10, v => { _set.KeepEntries = v; _set.Save(); }), out _),
-            Parts.Row("Davon Bilder", "Bilder liegen nur im Arbeitsspeicher", Parts.Stepper(_set.KeepImages, 5, 100, 5, v => { _set.KeepImages = v; _set.Save(); }), out _),
-            Parts.Row("Text in Bildern finden", "die Suche kennt auch Wörter auf Bildern", Parts.Switch(_set.PictureSearch, on => { _set.PictureSearch = on; _set.Save(); }), out _),
-            Parts.Row("Formatierung mit einfügen", "Umschalt + ↵ fügt immer nur den Text ein", Parts.Switch(_set.KeepFormat, on => { _set.KeepFormat = on; _set.Save(); }), out _),
-            Parts.Row("Passwörter nach 1 Minute löschen", "erkannte Passwörter und Schlüssel", Parts.Switch(_set.SecretsExpire, on => { _set.SecretsExpire = on; _set.Save(); }), out _),
-            Parts.Row("Ansicht", "Breit: rechts groß der Eintrag · Strg + B wechselt", Parts.Segments(["Kompakt", "Breit"], _set.ListWide ? 1 : 0, i => { _set.ListWide = i == 1; _set.Save(); }), out _),
-            Parts.Row("Ring um die Stapel-Zahl", "die Insel zeigt als Ring, wie viel noch übrig ist", Parts.Switch(_set.StackRing, on => { _set.StackRing = on; _set.Save(); }), out _)));
+            Parts.Row(Loc("Keep pinned entries", "Angeheftetes behalten"), Loc("even after quitting, encrypted on this PC", "auch nach dem Beenden, verschlüsselt auf diesem PC"), Parts.Switch(_set.KeepPins, on => { _set.KeepPins = on; _set.Save(); }), out _),
+            Parts.Row(Loc("Entries to keep", "Einträge behalten"), Loc("Pinned entries don't count", "Angeheftetes zählt nicht mit"), Parts.Stepper(_set.KeepEntries, 10, 200, 10, v => { _set.KeepEntries = v; _set.Save(); }), out _),
+            Parts.Row(Loc("Of these, images", "Davon Bilder"), Loc("Images live in memory only", "Bilder liegen nur im Arbeitsspeicher"), Parts.Stepper(_set.KeepImages, 5, 100, 5, v => { _set.KeepImages = v; _set.Save(); }), out _),
+            Parts.Row(Loc("Find text in images", "Text in Bildern finden"), Loc("search also knows the words in images", "die Suche kennt auch Wörter auf Bildern"), Parts.Switch(_set.PictureSearch, on => { _set.PictureSearch = on; _set.Save(); }), out _),
+            Parts.Row(Loc("Paste with formatting", "Formatierung mit einfügen"), Loc("Shift + ↵ always pastes just the text", "Umschalt + ↵ fügt immer nur den Text ein"), Parts.Switch(_set.KeepFormat, on => { _set.KeepFormat = on; _set.Save(); }), out _),
+            Parts.Row(Loc("Delete passwords after 1 minute", "Passwörter nach 1 Minute löschen"), Loc("recognized passwords and keys", "erkannte Passwörter und Schlüssel"), Parts.Switch(_set.SecretsExpire, on => { _set.SecretsExpire = on; _set.Save(); }), out _),
+            Parts.Row(Loc("View", "Ansicht"), Loc("Wide: the entry large on the right · Ctrl + B switches", "Breit: rechts groß der Eintrag · Strg + B wechselt"), Parts.Segments([Loc("Compact", "Kompakt"), Loc("Wide", "Breit")], _set.ListWide ? 1 : 0, i => { _set.ListWide = i == 1; _set.Save(); }), out _),
+            Parts.Row(Loc("Ring around the stack count", "Ring um die Stapel-Zahl"), Loc("the island shows how much is left as a ring", "die Insel zeigt als Ring, wie viel noch übrig ist"), Parts.Switch(_set.StackRing, on => { _set.StackRing = on; _set.Save(); }), out _)));
 
         // Screenshot
         body.Children.Add(Parts.Group("Screenshot"));
         body.Children.Add(Parts.Card(
-            Parts.Row("Startet mit", null, Parts.Segments(["Bereich", "Fenster", "Ganz"], _set.ShotMode, i => { _set.ShotMode = i; _set.Save(); }), out _),
-            Parts.Row("Vorschau in der Ecke", "unten rechts zum Anschauen oder Speichern", Parts.Switch(_set.ShotIsland, on => { _set.ShotIsland = on; _set.Save(); }), out _),
-            Parts.Row("Form auf Rand und Füllung", "im Editor zeigt das Rechteck Quadrate statt Punkte", Parts.Switch(_set.ShapeIcons, on => { _set.ShapeIcons = on; _set.Save(); }), out _)));
+            Parts.Row(Loc("Starts with", "Startet mit"), null, Parts.Segments([Loc("Area", "Bereich"), Loc("Window", "Fenster"), Loc("Full", "Ganz")], _set.ShotMode, i => { _set.ShotMode = i; _set.Save(); }), out _),
+            Parts.Row(Loc("Preview in the corner", "Vorschau in der Ecke"), Loc("bottom right, to view or save", "unten rechts zum Anschauen oder Speichern"), Parts.Switch(_set.ShotIsland, on => { _set.ShotIsland = on; _set.Save(); }), out _),
+            Parts.Row(Loc("Shape on border and fill", "Form auf Rand und Füllung"), Loc("in the editor, the rectangle shows squares instead of dots", "im Editor zeigt das Rechteck Quadrate statt Punkte"), Parts.Switch(_set.ShapeIcons, on => { _set.ShapeIcons = on; _set.Save(); }), out _)));
 
         // Knöpfe: the lens, its strength and whether the neighbours join in
-        body.Children.Add(Parts.Group("Knöpfe"));
-        var power = Parts.Row("Stärke", null, Parts.Slider(_set.LensPercent, 110, 170, 5, " %", v => { _set.LensPercent = v; Lens.From(_set); }, _set.Save), out _);
-        var near = Parts.Row("Nachbarn wachsen mit", "die Symbole daneben ein wenig", Parts.Switch(_set.LensNear, on => { _set.LensNear = on; _set.Save(); }), out _);
+        body.Children.Add(Parts.Group(Loc("Buttons", "Knöpfe")));
+        var power = Parts.Row(Loc("Strength", "Stärke"), null, Parts.Slider(_set.LensPercent, 110, 170, 5, " %", v => { _set.LensPercent = v; Lens.From(_set); }, _set.Save), out _);
+        var near = Parts.Row(Loc("Neighbors grow too", "Nachbarn wachsen mit"), Loc("the icons next to it, a little", "die Symbole daneben ein wenig"), Parts.Switch(_set.LensNear, on => { _set.LensNear = on; _set.Save(); }), out _);
         void LensRows()
         {
             foreach (var r in new[] { power, near }) { r.Opacity = _set.Lens ? 1 : .4; r.IsHitTestVisible = _set.Lens; }
         }
         LensRows();
         body.Children.Add(Parts.Card(
-            Parts.Row("Lupe für Symbole", "das Symbol unter der Maus wird größer", Parts.Switch(_set.Lens, on => { _set.Lens = on; _set.Save(); LensRows(); }), out _), power, near));
+            Parts.Row(Loc("Magnify icons", "Lupe für Symbole"), Loc("the icon under the mouse gets bigger", "das Symbol unter der Maus wird größer"), Parts.Switch(_set.Lens, on => { _set.Lens = on; _set.Save(); LensRows(); }), out _), power, near));
 
         // Tastenkürzel
-        body.Children.Add(Parts.Group("Tastenkürzel"));
-        var note = new TextBlock { FontSize = 11, Foreground = Gray, Margin = new Thickness(4, 8, 4, 0), TextWrapping = TextWrapping.Wrap, Text = "Klick auf ein Kürzel, dann die neuen Tasten drücken. Esc bricht ab." };
+        body.Children.Add(Parts.Group(Loc("Shortcuts", "Tastenkürzel")));
+        var note = new TextBlock { FontSize = 11, Foreground = Gray, Margin = new Thickness(4, 8, 4, 0), TextWrapping = TextWrapping.Wrap, Text = Loc("Click a shortcut, then press the new keys. Esc cancels.", "Klick auf ein Kürzel, dann die neuen Tasten drücken. Esc bricht ab.") };
         body.Children.Add(Parts.Card(
-            KeyRow("Liste öffnen", () => _set.ListKey, c => _set.ListKey = c, note),
+            KeyRow(Loc("Open list", "Liste öffnen"), () => _set.ListKey, c => _set.ListKey = c, note),
             KeyRow("Screenshot", () => _set.ShotKey, c => _set.ShotKey = c, note),
-            KeyRow("Screenshot wiederholen", () => _set.AgainKey, c => _set.AgainKey = c, note),
-            KeyRow("Text vom Bildschirm", () => _set.TextKey, c => _set.TextKey = c, note),
-            KeyRow("Kopier-Stapel an/aus", () => _set.StackKey, c => _set.StackKey = c, note)));
+            KeyRow(Loc("Repeat screenshot", "Screenshot wiederholen"), () => _set.AgainKey, c => _set.AgainKey = c, note),
+            KeyRow(Loc("Text from screen", "Text vom Bildschirm"), () => _set.TextKey, c => _set.TextKey = c, note),
+            KeyRow(Loc("Copy stack on/off", "Kopier-Stapel an/aus"), () => _set.StackKey, c => _set.StackKey = c, note)));
         body.Children.Add(note);
 
         body.Children.Add(new TextBlock
         {
             FontSize = 11, Foreground = Gray, Margin = new Thickness(4, 14, 4, 0), TextWrapping = TextWrapping.Wrap,
-            Text = "Kopiertes und Screenshots liegen nur im Arbeitsspeicher und sind nach dem Beenden weg. Auf dem PC gespeichert werden nur diese Einstellungen, ein Screenshot nur, wenn du auf „Speichern“ klickst, und Angeheftetes nur, wenn du es oben einschaltest (ohne Bilder und Passwörter).",
+            Text = Loc("Copied things and screenshots live in memory only and are gone after quitting. The only things saved on this PC are these settings, a screenshot if you click “Save”, and pinned entries if you switch that on above (without images and passwords).", "Kopiertes und Screenshots liegen nur im Arbeitsspeicher und sind nach dem Beenden weg. Auf dem PC gespeichert werden nur diese Einstellungen, ein Screenshot nur, wenn du auf „Speichern“ klickst, und Angeheftetes nur, wenn du es oben einschaltest (ohne Bilder und Passwörter)."),
         });
 
         var scroll = new ScrollViewer
@@ -1755,7 +1797,7 @@ internal sealed partial class ClipWindow : Window
     private Grid KeyRow(string title, Func<Combo> get, Action<Combo> set, TextBlock note)
     {
         var caps = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
-        var host = new Border { Child = caps, Background = Brushes.Transparent, Cursor = Cursors.Hand, VerticalAlignment = VerticalAlignment.Center, ToolTip = "Klicken und neue Tasten drücken" };
+        var host = new Border { Child = caps, Background = Brushes.Transparent, Cursor = Cursors.Hand, VerticalAlignment = VerticalAlignment.Center, ToolTip = Loc("Click and press new keys", "Klicken und neue Tasten drücken") };
         Parts.Keys(caps, get().Parts(), false);
         void Arm()
         {
@@ -1763,15 +1805,15 @@ internal sealed partial class ClipWindow : Window
             _keys.Recorder = combo => Dispatcher.BeginInvoke(() =>
             {
                 if (!_open || !_onSettings) return;
-                if (combo is not { } c) { Parts.Keys(caps, get().Parts(), false); note.Foreground = Gray; note.Text = "Abgebrochen."; return; }
-                if (!c.Usable) { note.Foreground = Parts.Red; note.Text = $"{c} geht nicht: bitte mit Strg, Alt oder Win (oder eine F-Taste)."; Arm(); return; }
+                if (combo is not { } c) { Parts.Keys(caps, get().Parts(), false); note.Foreground = Gray; note.Text = Loc("Cancelled.", "Abgebrochen."); return; }
+                if (!c.Usable) { note.Foreground = Parts.Red; note.Text = Loc($"{c} won't work: please use Ctrl, Alt or Win (or an F key).", $"{c} geht nicht: bitte mit Strg, Alt oder Win (oder eine F-Taste)."); Arm(); return; }
                 var mine = new[] { _set.ListKey, _set.ShotKey, _set.StackKey, _set.TextKey, _set.AgainKey };
-                if (c != get() && mine.Contains(c)) { note.Foreground = Parts.Red; note.Text = $"{c} ist schon vergeben."; Arm(); return; }
+                if (c != get() && mine.Contains(c)) { note.Foreground = Parts.Red; note.Text = Loc($"{c} is already taken.", $"{c} ist schon vergeben."); Arm(); return; }
                 set(c);
                 _set.Save();
                 Parts.Keys(caps, c.Parts(), false);
                 note.Foreground = Gray;
-                note.Text = $"Gespeichert: {c}.";
+                note.Text = Loc($"Saved: {c}.", $"Gespeichert: {c}.");
                 PaintStackButton();
             });
         }
@@ -1836,11 +1878,11 @@ internal sealed partial class ClipWindow : Window
                 // the top left stays free for the circle that ticks it for the Stapel
                 _hov = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 5, 5), Opacity = 0 };
                 var lens = new Lens();
-                _hov.Children.Add(OnPic(Icons.Info, "Infos", () => _w.ToggleInfo(_e), lens));
+                _hov.Children.Add(OnPic(Icons.Info, Loc("Info", "Infos"), () => _w.ToggleInfo(_e), lens));
                 if (e.Image is { } pic)
                 {
-                    _hov.Children.Add(OnPic(Icons.Eye, "Groß anschauen", () => _w.ViewPicture(_e, pic), lens));
-                    _hov.Children.Add(OnPic(Icons.Pencil, "Bearbeiten", () => _w.EditPicture(_e, pic), lens));
+                    _hov.Children.Add(OnPic(Icons.Eye, Loc("View large", "Groß anschauen"), () => _w.ViewPicture(_e, pic), lens));
+                    _hov.Children.Add(OnPic(Icons.Pencil, Loc("Edit", "Bearbeiten"), () => _w.EditPicture(_e, pic), lens));
                 }
                 inner.Children.Add(_hov);
             }
@@ -1852,7 +1894,7 @@ internal sealed partial class ClipWindow : Window
             {
                 Width = 26, Height = 26, Background = Brushes.Transparent, Child = _ring, Cursor = Cursors.Hand,
                 HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(2, 2, 0, 0),
-                ToolTip = Parts.Bubble("Für den Stapel anhaken – gedrückt ziehen hakt mehrere an"),
+                ToolTip = Parts.Bubble(Loc("Check for the stack – hold and drag to check several", "Für den Stapel anhaken – gedrückt ziehen hakt mehrere an")),
             };
             _tick.MouseLeftButtonDown += (_, ev) => { ev.Handled = true; _w.BeginDrag(index); };
             Children.Add(_tick);
@@ -1973,7 +2015,7 @@ internal sealed partial class ClipWindow : Window
             _ring.VerticalAlignment = VerticalAlignment.Center;
             _handle.Children.Add(ic);
             _handle.Children.Add(_ring);
-            _handle.ToolTip = "Für den Stapel anhaken – gedrückt hoch oder runter ziehen hakt mehrere der Reihe nach an";
+            _handle.ToolTip = Loc("Check for the stack – hold and drag up or down to check several in order", "Für den Stapel anhaken – gedrückt hoch oder runter ziehen hakt mehrere der Reihe nach an");
             _handle.MouseEnter += (_, _) => { _hover = true; ShowSide(); };
             _handle.MouseLeave += (_, _) => { _hover = false; ShowSide(); };
             _handle.MouseLeftButtonDown += (_, ev) => { ev.Handled = true; _w.BeginDrag(index); };
@@ -2109,9 +2151,9 @@ internal sealed partial class ClipWindow : Window
     private static string Ago(DateTime t)
     {
         var d = DateTime.Now - t;
-        if (d.TotalSeconds < 60) return "jetzt";
-        if (d.TotalMinutes < 60) return $"{(int)d.TotalMinutes} Min.";
-        if (d.TotalHours < 24) return $"{(int)d.TotalHours} Std.";
-        return $"{(int)d.TotalDays} T.";
+        if (d.TotalSeconds < 60) return Loc("now", "jetzt");
+        if (d.TotalMinutes < 60) return Loc($"{(int)d.TotalMinutes} min", $"{(int)d.TotalMinutes} Min.");
+        if (d.TotalHours < 24) return Loc($"{(int)d.TotalHours} h", $"{(int)d.TotalHours} Std.");
+        return Loc($"{(int)d.TotalDays} d", $"{(int)d.TotalDays} T.");
     }
 }
