@@ -1,0 +1,236 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><title>BlinkClip · Formen: Rand und Füllung (Runde 2)</title>
+<style>
+body{font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;margin:16px;max-width:1180px;color:#111}
+h2{font-size:15px;margin:14px 0 4px}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 4px;align-items:center}
+.seg button{font:inherit;font-size:12px;padding:6px 11px;border-radius:9px;border:1px solid #ccc;background:#fff;cursor:pointer}
+.seg button.on{outline:2px solid #0A84FF;outline-offset:-2px;font-weight:600}
+.desc{font-size:12.5px;color:#333;margin:2px 0 8px;min-height:18px;max-width:1000px;line-height:1.45}
+.fixed{font-size:12.5px;color:#333;background:#F2F2F7;border-radius:10px;padding:8px 12px;line-height:1.5;max-width:1000px}
+label.sw{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer;margin-left:6px}
+label.sw input{width:34px;height:18px;accent-color:#30D158}
+.tile{position:relative;height:380px;border-radius:14px;overflow:hidden;background:#101012;user-select:none;margin-top:10px}
+.shot{position:absolute;left:50%;top:34px;width:420px;height:150px;margin-left:-210px;border-radius:12px;background:linear-gradient(135deg,#F4F4F6,#E3E6EE);overflow:hidden}
+.shot i{position:absolute;left:22px;height:8px;border-radius:4px;background:#C7CBD6}
+.shot svg{position:absolute;inset:0}
+.hint{position:absolute;left:0;right:0;bottom:10px;text-align:center;color:#8E8E93;font-size:11.5px}
+.capwrap{position:absolute;left:0;right:0;bottom:40px;display:flex;justify-content:center}
+.cap{position:relative;display:flex;flex-direction:column;border-radius:26px;background:#000;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.16),0 10px 30px rgba(0,0,0,.5)}
+.toprow{height:0;overflow:hidden;transition:height .4s cubic-bezier(.34,1.2,.5,1);display:flex;justify-content:center}
+.toprow .zone{display:flex;align-items:center;gap:7px;padding:10px 14px 0;flex:none;opacity:0;transform:translateY(8px);transition:opacity .2s,transform .35s cubic-bezier(.34,1.4,.5,1)}
+.toprow.open .zone{opacity:1;transform:none}
+.main{display:flex;align-items:center;height:52px;padding:0 6px}
+.tb{position:relative;width:34px;height:34px;border-radius:17px;display:flex;align-items:center;justify-content:center;color:#AEAEB2;cursor:pointer;flex:none;overflow:hidden;transition:background .2s,color .2s,width .38s cubic-bezier(.34,1.2,.5,1),opacity .2s,margin .38s}
+.tb:hover{color:#fff;background:rgba(255,255,255,.06)}
+.tb.on{background:#3A3A3C;color:#fff;overflow:visible}
+.tb.dim{opacity:.35}
+.tb .dot1{position:absolute;bottom:3px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:2px;background:var(--dot)}
+.tb .dots{position:absolute;bottom:2px;left:50%;display:flex;gap:3px;transform:translateX(-50%)}
+.tb .dots .o{width:6px;height:6px;border-radius:3px;box-sizing:border-box;border:1.6px solid var(--s)}
+.tb .dots .f{position:relative;width:6px;height:6px;border-radius:3px;background:var(--f);overflow:hidden}
+.tb.gone,.sep.gone{width:0!important;opacity:0;margin:0!important;pointer-events:none}
+.sep{width:1px;height:22px;background:#2C2C2E;margin:0 4px;flex:none;transition:width .38s,opacity .2s,margin .38s}
+svg.ic{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.grow{overflow:hidden;width:0;flex:none;display:flex;align-items:center;transition:width .42s cubic-bezier(.34,1.2,.5,1)}
+.grow>.in{display:flex;align-items:center;flex:none}
+/* the pill: Rand ⇄ Füllung */
+.pill{display:flex;align-items:center;gap:2px;background:#1C1C1E;border-radius:16px;padding:3px;margin:0 6px 0 4px}
+.part{display:flex;align-items:center;height:28px;padding:0 10px 0 7px;border-radius:14px;color:#fff;font-size:11.5px;cursor:pointer;position:relative;overflow:hidden;transition:background .2s}
+.part:hover{background:#2C2C2E}
+.part.act{background:#3A3A3C}
+.part .lbl{overflow:hidden;white-space:nowrap;transition:max-width .35s cubic-bezier(.34,1.2,.5,1),opacity .2s,margin .35s;max-width:80px;margin-left:6px}
+.part .pct{color:#AEAEB2;font-size:10.5px;margin-left:5px;font-variant-numeric:tabular-nums}
+.part .bar{position:absolute;left:0;top:0;bottom:0;background:rgba(255,255,255,.12);pointer-events:none;border-radius:14px 0 0 14px}
+.ico{position:relative;flex:none;width:16px;height:16px;transition:transform .3s cubic-bezier(.34,1.4,.5,1)}
+.ico.ring{border-radius:50%;box-sizing:border-box;border:3.5px solid var(--c)}
+.ico.disc{border-radius:50%;background:var(--c);overflow:hidden}
+.ico.sq-o{border-radius:3px;box-sizing:border-box;border:3px solid var(--c)}
+.ico.sq-f{border-radius:3px;background:var(--c);overflow:hidden}
+.swap{width:22px;height:22px;border-radius:11px;display:flex;align-items:center;justify-content:center;color:#8E8E93;cursor:pointer;flex:none;transition:transform .35s cubic-bezier(.34,1.4,.5,1),color .2s,background .2s}
+.swap:hover{color:#fff;background:#2C2C2E}
+.none{background:#1C1C1E!important;box-shadow:inset 0 0 0 1.5px #48484A}
+.none::before{content:"";position:absolute;left:50%;top:50%;width:150%;height:2.4px;margin:-1.2px 0 0 -75%;background:#FF453A;transform:rotate(-45deg);border-radius:2px}
+/* colours */
+.cols{display:flex;align-items:center;gap:6px;flex:none;padding:0 2px}
+.c{position:relative;width:20px;height:20px;border-radius:50%;cursor:pointer;overflow:hidden;flex:none;box-shadow:0 0 0 1.5px rgba(255,255,255,.12);transition:transform .2s}
+.c:hover{transform:scale(1.15)}
+.c.sel{box-shadow:0 0 0 2px #000,0 0 0 3.5px #fff}
+.part .c.sel{box-shadow:0 0 0 2px #3A3A3C,0 0 0 3.5px #fff}
+.vsep{width:1px;height:18px;background:#2C2C2E;flex:none;margin:0 2px}
+.zone-ext{display:flex;align-items:center;gap:6px;padding:0 6px;flex:none}
+.zone-ext .t{color:#8E8E93;font-size:10.5px}
+/* opacity variants */
+.al{display:flex;align-items:center;gap:6px;flex:none}
+.al input{width:74px;accent-color:#fff}
+.al .v{color:#AEAEB2;font-size:10.5px;min-width:30px;font-variant-numeric:tabular-nums}
+.chk{background-image:linear-gradient(45deg,#3A3A3C 25%,transparent 25%,transparent 75%,#3A3A3C 75%),linear-gradient(45deg,#3A3A3C 25%,transparent 25%,transparent 75%,#3A3A3C 75%);background-size:8px 8px;background-position:0 0,4px 4px;background-color:#1C1C1E}
+.step{position:relative;width:20px;height:20px;border-radius:50%;cursor:pointer;overflow:hidden;flex:none}
+.step i{position:absolute;inset:0;border-radius:50%}
+.step.sel{box-shadow:0 0 0 2px #000,0 0 0 3.5px #fff}
+.vs{position:absolute;width:40px;padding:9px 0 8px;border-radius:15px;background:#1C1C1E;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.14),0 10px 24px rgba(0,0,0,.5);display:flex;flex-direction:column;align-items:center;gap:5px;z-index:10;animation:up .24s cubic-bezier(.34,1.5,.5,1);transform-origin:50% 100%}
+@keyframes up{from{opacity:0;transform:translateY(8px) scale(.85)}to{opacity:1;transform:none}}
+.vs input{writing-mode:vertical-lr;direction:rtl;width:6px;height:74px;accent-color:#fff}
+.vs .v{color:#fff;font-size:10px;font-variant-numeric:tabular-nums}
+</style></head><body>
+<div class="fixed"><b>Fest (aus deiner Wahl):</b> Kapsel „Rand ⇄ Füllung“ wie B, das ⇄ dazwischen tauscht die beiden Farben wie bei D. Öffnen wie T3: erster Klick wählt Rechteck/Kreis, zweiter Klick öffnet die Kapsel. Unter dem gewählten Formen-Werkzeug stehen jetzt <b>zwei</b> Punkte: links der Umriss (Ring in der Randfarbe), rechts die Füllung (voll, oder dunkel mit rotem Strich).
+<label class="sw"><input type="checkbox" id="shapes" checked> Form statt Punkt in der Kapsel (Einstellung, Standard an)</label></div>
+<h2>2 · Wo erscheinen die Farben? (neu)</h2>
+<div class="seg" id="F">
+ <button data-v="F1" class="on">F1 · Der Knopf klappt auf</button>
+ <button data-v="F2">F2 · Die Kapsel wächst nach oben</button>
+ <button data-v="F3">F3 · Die Leiste schiebt nach rechts auf</button>
+ <button data-v="F4">F4 · Farben ersetzen die Werkzeuge</button>
+</div>
+<div class="desc" id="dF"></div>
+<h2>3 · Deckkraft (neu)</h2>
+<div class="seg" id="A">
+ <button data-v="A1" class="on">A1 · Abstufungen der Farbe</button>
+ <button data-v="A2">A2 · Auf dem Knopf ziehen</button>
+ <button data-v="A3">A3 · Regler über der Farbe beim Darüberfahren</button>
+ <button data-v="A4">A4 · Regler am Ende der Farben</button>
+</div>
+<div class="desc" id="dA"></div>
+<div class="tile" id="tile">
+ <div class="shot"><i style="top:20px;width:200px"></i><i style="top:42px;width:290px"></i><i style="top:64px;width:160px"></i><i style="top:86px;width:250px"></i><i style="top:108px;width:120px"></i><svg viewBox="0 0 420 150"></svg></div>
+ <div class="capwrap"><div class="cap" id="cap"></div></div><div class="hint" id="hint"></div>
+</div>
+<script>
+const P={undo:"M9 14l-4 -4l4 -4 M5 10h11a4 4 0 1 1 0 8h-1",redo:"M15 14l4 -4l-4 -4 M19 10h-11a4 4 0 1 0 0 8h1",pen:"M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4 M13.5 6.5l4 4",marker:"M9 19h6 M7 15l5 -11l5 11l-5 4z",arrow:"M17 7l-10 10 M8 7h9v9",rect:"M5 5h14v14h-14z",ellipse:"M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0",text:"M6 18l6 -13l6 13 M8.5 13h7",pixel:"M4 4h6v6h-6z M14 4h6v6h-6z M4 14h6v6h-6z M14 14h6v6h-6z",crop:"M8 5v10a1 1 0 0 0 1 1h10 M5 8h10a1 1 0 0 1 1 1v10",scan:"M4 7v-1a2 2 0 0 1 2 -2h2 M4 17v1a2 2 0 0 0 2 2h2 M16 4h2a2 2 0 0 1 2 2v1 M16 20h2a2 2 0 0 0 2 -2v-1 M9 12h6",swap:"M7 10h12l-4 -4 M17 14h-12l4 4"};
+const ic=(k,sz)=>`<svg class="ic" viewBox="0 0 24 24"${sz?` style="width:${sz}px;height:${sz}px"`:""}><path d="${P[k]}"/></svg>`;
+const COLORS=["#FF453A","#FFD60A","#30D158","#0A84FF","#FFFFFF","#000000"];
+const rgba=(h,a)=>{const n=parseInt(h.slice(1),16);return `rgba(${n>>16},${n>>8&255},${n&255},${a})`;};
+const TOOLS=["pen","marker","arrow","rect","ellipse","text","pixel","crop","scan"],SHAPES=["rect","ellipse"];
+const D={
+ F1:"Klick auf „Rand“ oder „Füllung“: genau dieser Teil der Kapsel klappt auf – die Beschriftung rutscht weg und die Farben stehen direkt im Knopf. Nochmal klicken klappt ihn zu.",
+ F2:"Die schwarze Leiste selbst wird höher: über den Werkzeugen erscheint eine zweite Reihe mit den Farben, in derselben Kapsel – keine neue Leiste.",
+ F3:"Rechts neben der Kapsel schiebt die Leiste weiter auf, die Werkzeuge rechts davon rutschen zur Seite und die Farben stehen dazwischen.",
+ F4:"Die übrigen Werkzeuge ziehen sich kurz zusammen und die Farben nehmen ihren Platz ein – die Leiste bleibt etwa gleich breit. Nochmal klicken holt die Werkzeuge zurück.",
+ A1:"Hinter den Farben stehen vier Stufen der gewählten Farbe (100 %, 70 %, 45 %, 20 %) auf Karomuster – ein Klick wählt die Deckkraft.",
+ A2:"Auf dem geöffneten „Rand“- oder „Füllung“-Knopf nach links oder rechts ziehen: ein heller Balken im Knopf zeigt die Deckkraft, daneben die Zahl.",
+ A3:"Mit der Maus kurz über einer Farbe bleiben: darüber steigt ein kleiner senkrechter Regler auf, der gleich mit dieser Farbe arbeitet.",
+ A4:"Ein schmaler Regler steht am Ende der Farben, mit der Zahl daneben."};
+const S={tool:"rect",open:false,act:null,stroke:"#FF453A",sa:1,fill:null,fa:.6,F:"F1",A:"A1",shapes:true};
+const cs=()=>rgba(S.stroke,S.sa),cf=()=>S.fill?rgba(S.fill,S.fa):"#1C1C1E";
+const cap=document.getElementById("cap"),tile=document.getElementById("tile");
+
+function icoHTML(kind){
+ const ell=S.tool=="ellipse",sh=S.shapes;
+ if(kind=="stroke")return `<span class="ico ${sh&&!ell?"sq-o":"ring"}" style="--c:${cs()}"></span>`;
+ return `<span class="ico ${sh&&!ell?"sq-f":"disc"}${S.fill?"":" none"}" style="--c:${cf()}"></span>`;
+}
+function colorsHTML(kind){
+ const list=kind=="fill"?[null,...COLORS]:COLORS,cur=kind=="fill"?S.fill:S.stroke;
+ let h=`<div class="cols">`+list.map(c=>`<span class="c${c?"":" none"}${c==cur?" sel":""}" data-c="${c||""}" style="background:${c||"#1C1C1E"}"></span>`).join("")+`</div>`;
+ const a=kind=="fill"?S.fa:S.sa,base=kind=="fill"?(S.fill||"#FFFFFF"):S.stroke;
+ if(S.A=="A1")h+=`<span class="vsep"></span><div class="cols">`+[1,.7,.45,.2].map(v=>`<span class="step chk${Math.abs(v-a)<.03?" sel":""}" data-al="${v}" title="${Math.round(v*100)} %"><i style="background:${rgba(base,v)}"></i></span>`).join("")+`</div>`;
+ if(S.A=="A4")h+=`<span class="vsep"></span><span class="al"><input type="range" min="10" max="100" step="5" value="${Math.round(a*100)}"><span class="v">${Math.round(a*100)} %</span></span>`;
+ return h;
+}
+function render(){
+ let main=`<div class="tb">${ic("undo")}</div><div class="tb dim">${ic("redo")}</div><div class="sep"></div>`;
+ TOOLS.forEach(t=>{
+  const on=t==S.tool,shape=SHAPES.includes(t);
+  const mark=on?(shape?`<span class="dots"><span class="o" style="--s:${S.stroke}"></span><span class="f${S.fill?"":" none"}" style="--f:${S.fill||"#1C1C1E"}"></span></span>`:`<span class="dot1" style="--dot:${S.stroke}"></span>`):"";
+  main+=`<div class="tb${on?" on":""}" data-tool="${t}">${ic(t)}${mark}</div>`;
+  if(on&&shape){
+   const part=k=>`<div class="part${S.act==k?" act":""}" data-k="${k}">${S.A=="A2"?`<span class="bar"></span>`:""}${icoHTML(k)}<span class="lbl">${k=="stroke"?"Rand":"Füllung"}</span>${S.F=="F1"?`<span class="grow g-${k}"><span class="in">${S.act==k?`<span style="width:8px"></span>`+colorsHTML(k):""}</span></span>`:""}</div>`;
+   main+=`<div class="grow slot"><div class="in"><div class="pill">${part("stroke")}<div class="swap" title="Rand und Füllung tauschen">${ic("swap",13)}</div>${part("fill")}</div>${S.F=="F3"||S.F=="F4"?`<div class="grow ext"><div class="in"><div class="zone-ext">${S.act?colorsHTML(S.act):""}</div></div></div>`:""}</div></div>`;
+  }
+ });
+ cap.innerHTML=`<div class="toprow"><div class="zone">${S.F=="F2"&&S.act?colorsHTML(S.act):""}</div></div><div class="main">${main}</div>`;
+ document.getElementById("hint").textContent=S.open?"„Rand“ oder „Füllung“ anklicken · ⇄ tauscht · nochmal aufs Werkzeug klicken schließt":"Rechteck oder Kreis wählen und nochmal draufklicken";
+ shape();layoutNow();wire();
+}
+function shape(){
+ const f=S.fill||"none",svg=tile.querySelector(".shot svg");
+ svg.innerHTML=S.tool=="ellipse"?`<ellipse cx="270" cy="78" rx="100" ry="50" fill="${f}" fill-opacity="${S.fa}" stroke="${S.stroke}" stroke-opacity="${S.sa}" stroke-width="5"/>`:`<rect x="170" y="28" width="210" height="96" rx="8" fill="${f}" fill-opacity="${S.fa}" stroke="${S.stroke}" stroke-opacity="${S.sa}" stroke-width="5"/>`;
+}
+/* width helper: animate from the current width to the natural one (or 0), then let it be auto */
+function grow(el,open,animate=true){
+ if(!el)return;const cur=el.getBoundingClientRect().width,t=open?el.firstElementChild.scrollWidth:0;
+ if(!animate){el.style.transition="none";el.style.width=open?"auto":"0px";void el.offsetWidth;el.style.transition="";return;}
+ el.style.width=cur+"px";void el.offsetWidth;el.style.width=t+"px";el.dataset.open=open?1:0;clearTimeout(el._t);
+ el._t=setTimeout(()=>{if(el.dataset.open==1)el.style.width="auto";},460);
+}
+function layoutNow(){
+ grow(cap.querySelector(".slot"),S.open,false);
+ cap.querySelectorAll(".part .grow").forEach(g=>grow(g,S.F=="F1"&&S.act&&g.classList.contains("g-"+S.act),false));
+ grow(cap.querySelector(".ext"),!!S.act,false);
+ const top=cap.querySelector(".toprow");top.style.transition="none";top.style.height=S.F=="F2"&&S.act?"40px":"0";top.classList.toggle("open",S.F=="F2"&&!!S.act);void top.offsetWidth;top.style.transition="";
+ cap.querySelectorAll(".part .lbl").forEach(l=>{const hide=S.F=="F1"&&S.act&&l.parentNode.dataset.k==S.act;l.style.maxWidth=hide?"0":"80px";l.style.marginLeft=hide?"0":"6px";l.style.opacity=hide?0:1;});
+ cap.querySelectorAll(".tb,.sep").forEach(t=>t.classList.toggle("gone",S.F=="F4"&&!!S.act&&!t.classList.contains("on")));
+ updateBars();
+}
+function setAct(k){
+ const prev=S.act;S.act=(S.act==k)?null:k;
+ cap.querySelectorAll(".part").forEach(p=>p.classList.toggle("act",p.dataset.k==S.act));
+ document.querySelectorAll(".vs").forEach(v=>v.remove());
+ if(S.F=="F1"){
+  cap.querySelectorAll(".part").forEach(p=>{const g=p.querySelector(".grow"),l=p.querySelector(".lbl"),mine=p.dataset.k==S.act;
+   if(mine){g.firstElementChild.innerHTML=`<span style="width:8px"></span>`+colorsHTML(p.dataset.k);wireColors(g,p.dataset.k);}
+   grow(g,mine);l.style.maxWidth=mine?"0":"80px";l.style.marginLeft=mine?"0":"6px";l.style.opacity=mine?0:1;});
+ }
+ if(S.F=="F2"){const top=cap.querySelector(".toprow"),z=top.querySelector(".zone");if(S.act){z.innerHTML=colorsHTML(S.act);wireColors(z,S.act);}
+  top.style.height=S.act?"40px":"0";top.classList.toggle("open",!!S.act);}
+ if(S.F=="F3"||S.F=="F4"){const e=cap.querySelector(".ext"),z=e.querySelector(".zone-ext");
+  if(S.act){z.innerHTML=`<span class="t">${S.act=="fill"?"Füllung":"Rand"}</span>`+colorsHTML(S.act);wireColors(z,S.act);}
+  if(prev&&S.act){/* switch Rand <-> Füllung: just swap the content */e.style.width="auto";}else grow(e,!!S.act);
+  if(S.F=="F4")cap.querySelectorAll(".tb,.sep").forEach(t=>t.classList.toggle("gone",!!S.act&&!t.classList.contains("on")));}
+ updateBars();
+}
+function wireColors(root,kind){
+ root.querySelectorAll(".c").forEach(c=>c.onclick=e=>{e.stopPropagation();const v=c.dataset.c||null;if(kind=="fill")S.fill=v;else S.stroke=v;root.querySelectorAll(".c").forEach(x=>x.classList.toggle("sel",x===c));refresh(root,kind);});
+ root.querySelectorAll(".step").forEach(st=>st.onclick=e=>{e.stopPropagation();const v=+st.dataset.al;if(kind=="fill")S.fa=v;else S.sa=v;root.querySelectorAll(".step").forEach(x=>x.classList.toggle("sel",x===st));refresh(root,kind);});
+ root.querySelectorAll(".al input").forEach(r=>{r.onclick=e=>e.stopPropagation();r.onpointerdown=e=>e.stopPropagation();r.oninput=()=>{const v=r.value/100;if(kind=="fill")S.fa=v;else S.sa=v;r.nextElementSibling.textContent=r.value+" %";refresh();};});
+ if(S.A=="A3")root.querySelectorAll(".c:not(.none)").forEach(c=>{c.onmouseenter=()=>{clearTimeout(c._h);c._h=setTimeout(()=>vslider(c,kind),250);};c.onmouseleave=()=>{clearTimeout(c._h);setTimeout(()=>{const v=document.querySelector(".vs");if(v&&!v.matches(":hover"))v.remove();},300);};});
+}
+function vslider(c,kind){
+ document.querySelectorAll(".vs").forEach(v=>v.remove());
+ const a=kind=="fill"?S.fa:S.sa,v=document.createElement("div");v.className="vs";
+ v.innerHTML=`<span class="v">${Math.round(a*100)} %</span><input type="range" min="10" max="100" step="5" value="${Math.round(a*100)}">`;
+ tile.appendChild(v);const cr=c.getBoundingClientRect(),tr=tile.getBoundingClientRect();v.style.left=(cr.left-tr.left+cr.width/2-20)+"px";v.style.top=(cr.top-tr.top-v.offsetHeight-8)+"px";
+ const r=v.querySelector("input");r.oninput=()=>{const val=r.value/100;if(kind=="fill"){S.fa=val;if(!S.fill)S.fill=c.dataset.c;}else S.sa=val;
+  const col=c.dataset.c;if(kind=="fill")S.fill=col;else S.stroke=col;c.parentNode.querySelectorAll(".c").forEach(x=>x.classList.toggle("sel",x===c));v.querySelector(".v").textContent=r.value+" %";refresh();};
+ v.onmouseleave=()=>setTimeout(()=>{if(!v.matches(":hover"))v.remove();},250);
+}
+/* colours changed: icons, the two dots under the tool, the steps and the picture follow */
+function refresh(root,kind){
+ cap.querySelectorAll('.part[data-k="stroke"] .ico').forEach(i=>i.style.setProperty("--c",cs()));
+ cap.querySelectorAll('.part[data-k="fill"] .ico').forEach(i=>{i.style.setProperty("--c",cf());i.classList.toggle("none",!S.fill);});
+ const o=cap.querySelector(".dots .o"),f=cap.querySelector(".dots .f");if(o)o.style.setProperty("--s",S.stroke);if(f){f.style.setProperty("--f",S.fill||"#1C1C1E");f.classList.toggle("none",!S.fill);}
+ if(root&&S.A=="A1"){const base=kind=="fill"?(S.fill||"#FFFFFF"):S.stroke;root.querySelectorAll(".step i").forEach((i,n)=>i.style.background=rgba(base,[1,.7,.45,.2][n]));}
+ updateBars();shape();
+}
+function updateBars(){
+ cap.querySelectorAll(".part").forEach(p=>{const b=p.querySelector(".bar");if(!b)return;const k=p.dataset.k,a=k=="fill"?S.fa:S.sa;const show=S.A=="A2"&&S.act==k;b.style.width=show?(a*100)+"%":"0";
+  let pc=p.querySelector(".pct");if(show){if(!pc){pc=document.createElement("span");pc.className="pct";p.insertBefore(pc,p.querySelector(".grow")||null);}pc.textContent=Math.round(a*100)+" %";}else pc?.remove();});
+}
+function swap(){
+ const a=S.stroke,af=S.fa,b=S.fill||"#FFFFFF";S.stroke=b;S.fill=a;S.fa=S.sa;S.sa=af;
+ const icos=cap.querySelectorAll(".part .ico");const sw=cap.querySelector(".swap");
+ sw.style.transform="rotate(180deg)";setTimeout(()=>sw.style.transform="",360);
+ if(icos.length==2){const d=icos[1].getBoundingClientRect().left-icos[0].getBoundingClientRect().left;
+  icos[0].animate([{transform:"translateX(0)"},{transform:`translateX(${d}px)`,offset:.5},{transform:"translateX(0)"}],{duration:420,easing:"cubic-bezier(.4,0,.2,1)"});
+  icos[1].animate([{transform:"translateX(0)"},{transform:`translateX(${-d}px)`,offset:.5},{transform:"translateX(0)"}],{duration:420,easing:"cubic-bezier(.4,0,.2,1)"});}
+ setTimeout(()=>{refresh();if(S.act){const k=S.act;S.act=null;setAct(k);}},200);
+}
+function wire(){
+ cap.querySelectorAll("[data-tool]").forEach(b=>b.onclick=()=>{const t=b.dataset.tool;
+  if(t!=S.tool){S.tool=t;S.open=false;S.act=null;document.querySelectorAll(".vs").forEach(v=>v.remove());render();return;}
+  if(SHAPES.includes(t)){S.open=!S.open;if(!S.open){S.act=null;cap.querySelectorAll(".tb,.sep").forEach(x=>x.classList.remove("gone"));const top=cap.querySelector(".toprow");top.style.height="0";top.classList.remove("open");grow(cap.querySelector(".ext"),false);}grow(cap.querySelector(".slot"),S.open);document.getElementById("hint").textContent=S.open?"„Rand“ oder „Füllung“ anklicken · ⇄ tauscht · nochmal aufs Werkzeug klicken schließt":"Rechteck oder Kreis wählen und nochmal draufklicken";}});
+ cap.querySelectorAll(".part").forEach(p=>{
+  p.onclick=e=>{if(e.target.closest(".c,.step,.al"))return;if(p._dragged){p._dragged=false;return;}setAct(p.dataset.k);};
+  p.onpointerdown=e=>{if(S.A!="A2"||S.act!=p.dataset.k||e.target.closest(".c"))return;const k=p.dataset.k,x0=e.clientX,a0=k=="fill"?S.fa:S.sa,w=p.offsetWidth;p.setPointerCapture(e.pointerId);
+   p.onpointermove=ev=>{const d=(ev.clientX-x0)/w;if(Math.abs(ev.clientX-x0)>3)p._dragged=true;const v=Math.max(.1,Math.min(1,Math.round((a0+d)*20)/20));if(k=="fill")S.fa=v;else S.sa=v;refresh();};
+   p.onpointerup=()=>{p.onpointermove=p.onpointerup=null;};};
+ });
+ const sw=cap.querySelector(".swap");if(sw)sw.onclick=e=>{e.stopPropagation();swap();};
+}
+function setOpt(g,v){S[g]=v;document.getElementById("d"+g).textContent=D[v];S.act=null;document.querySelectorAll(".vs").forEach(x=>x.remove());render();}
+["F","A"].forEach(g=>document.querySelectorAll(`#${g} button`).forEach(b=>b.onclick=()=>{document.querySelectorAll(`#${g} button`).forEach(x=>x.classList.toggle("on",x==b));setOpt(g,b.dataset.v);}));
+document.getElementById("shapes").onchange=e=>{S.shapes=e.target.checked;const k=S.act;render();if(k){S.act=null;setAct(k);}};
+document.getElementById("dF").textContent=D.F1;document.getElementById("dA").textContent=D.A1;
+render();
+// start opened so the idea shows at once
+setTimeout(()=>{S.open=true;grow(cap.querySelector(".slot"),true);document.getElementById("hint").textContent="„Rand“ oder „Füllung“ anklicken · ⇄ tauscht · nochmal aufs Werkzeug klicken schließt";},300);
+</script></body></html>

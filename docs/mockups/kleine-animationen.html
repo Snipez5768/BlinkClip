@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>BlinkClip · Kleine Animationen und Aussehen</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f5f7;color:#1c1c1e;font:13.5px/1.45 "Segoe UI Variable Text","Segoe UI",sans-serif}
+main{max-width:1240px;margin:0 auto;padding:18px 16px 60px}
+h1{font-size:22px;margin:4px 0 2px}h2{font-size:17px;margin:30px 0 2px;scroll-margin-top:100px}
+p.lead{margin:0 0 12px;color:#55555a;max-width:80ch}
+button{font:inherit}
+.bar{position:sticky;top:0;z-index:50;background:#f5f5f7;border-bottom:1px solid #dcdce0;padding:8px 16px}
+.bar>div{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.seg{display:inline-flex;align-items:center}.seg>span{font-size:12px;color:#55555a;margin-right:6px}
+.seg button,.pb{border:1px solid #c9c9ce;background:#fff;color:#1c1c1e;padding:3px 10px;font-size:12.5px;cursor:pointer}
+.seg button{margin-left:-1px}.pb{border-radius:8px}.pb:hover{background:#ededf0}
+.seg button:first-of-type{border-radius:7px 0 0 7px}.seg button:last-of-type{border-radius:0 7px 7px 0}
+.seg button.on{background:#1c1c1e;color:#fff;border-color:#1c1c1e}
+button:focus-visible{outline:2px solid #0A84FF;outline-offset:2px}
+#sum{font-size:12.5px}#sum b{font-weight:650}
+nav{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:12.5px;width:100%}nav a{color:#0060c8;text-decoration:none}nav a:hover{text-decoration:underline}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:12px}
+.card{border-radius:16px;color:#fff;padding:12px;min-width:0;background:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.5)),linear-gradient(120deg,#3E5A8C,#C48C8C)}
+.card.pick{box-shadow:0 0 0 3px #30D158}
+.card h3{font-size:15px;margin:0;font-weight:650;display:flex;gap:8px;align-items:center}
+.card h3 em{font:600 11px/1 "Segoe UI";background:rgba(255,255,255,.2);border-radius:8px;padding:4px 7px}
+.card p{margin:2px 0 8px;font-size:12.5px;color:#d9d9de;min-height:54px}
+.go{border:0;border-radius:15px;height:30px;padding:0 14px;font-size:12.5px;font-weight:600;cursor:pointer;background:rgba(255,255,255,.18);color:#fff;margin-right:6px}
+.go:hover{background:rgba(255,255,255,.28)}.card.pick .take{background:#30D158;color:#000}
+.st{isolation:isolate;margin-top:10px;overflow:hidden;border-radius:10px}
+/* the stage has fixed measures and is zoomed to fit its card */
+.sc{width:620px;position:relative;font-size:12.5px;line-height:1.35;cursor:default;user-select:none}
+.sc *{position:relative}
+.abs{position:absolute!important}
+svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+.p{position:absolute!important;left:10px;top:10px;background:#000;border-radius:24px;overflow:hidden;box-shadow:0 8px 18px rgba(0,0,0,.32)}
+.p.free{overflow:visible}
+.srch{position:absolute!important;left:54px;right:84px;top:14px;height:32px;border-radius:15px;background:#1C1C1E;color:#8E8E93;display:flex;align-items:center;gap:8px;padding:0 12px}
+.rb{width:30px;height:30px;border-radius:15px;background:#1C1C1E;color:#AEAEB2;display:grid;place-items:center}
+.h1b{position:absolute!important;top:15px;right:48px}.h2b{position:absolute!important;top:15px;right:12px}
+.lbl{font-size:10.5px;font-weight:600;color:#8E8E93;padding:12px 18px 0;height:30px}
+.rows{position:absolute!important;left:0;right:0;top:46px}
+.rows>div[style]{background:#000}.rows{z-index:2}.foot,.pop,.dk,.ed,.u,.say,.gst,.lp{z-index:5}
+.row{height:52px;margin:0 8px;border-radius:14px;display:flex;align-items:center;gap:11px;padding:0 9px;white-space:nowrap}
+.row.sel{background:#1C1C1E}.row.grn{background:#04120A}
+.ic{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;flex:none}
+.row b{font-weight:400;font-size:13px;display:block}.row small{display:block;font-size:11px;color:#8E8E93}
+.ins{background:#0A84FF;color:#fff;border-radius:15px;height:30px;padding:0 13px;font-size:12px;font-weight:600;display:flex;align-items:center;gap:6px}
+.foot{position:absolute!important;left:0;right:0;bottom:0;height:44px;background:#000;display:flex;align-items:center;justify-content:center;gap:6px;color:#8E8E93;font-size:10.5px}
+.foot .hint{background:#111113;border-radius:10px;padding:4px 9px}
+.btn{background:#2C2C2E;color:#fff;border-radius:12px;height:24px;padding:0 10px;display:inline-flex;align-items:center;gap:5px;font-size:11.5px;white-space:nowrap}.btn svg{width:12px;height:12px}
+.red{color:#FF453A}
+.E{position:absolute!important;left:20.4px;top:23.2px;width:19.2px;height:13.5px;z-index:9}
+.E i{position:absolute!important;background:#fff;width:7.6px;height:13.5px;top:0;left:0;border-radius:3.8px;overflow:hidden}.E i+i{left:11.6px}
+.E b{position:absolute!important;left:1.4px;top:2.6px;width:4.8px;height:8.3px;border-radius:2.4px;background:#1C1C1E}
+.cur{position:absolute!important;left:0;top:0;width:18px;height:22px;z-index:99;stroke:#000;stroke-width:1.4;fill:#fff}
+.win{position:absolute!important;left:372px;top:34px;width:238px;height:236px;border-radius:12px;background:#f4f4f6;color:#1c1c1e;box-shadow:0 8px 18px rgba(0,0,0,.3)}
+.win .tb{height:30px;border-bottom:1px solid #dedee2;font-size:12px;font-weight:600;padding:6px 12px}
+.bub{position:absolute!important;background:#fff;border-radius:12px;padding:6px 10px;font-size:12px}
+.inp{position:absolute!important;left:10px;right:10px;bottom:10px;height:32px;border-radius:16px;background:#fff;border:1px solid #d4d4d9;padding:7px 12px;font-size:11.5px;white-space:nowrap;overflow:hidden}
+.drag{position:absolute!important;z-index:20;margin:0;background:#1C1C1E;box-shadow:0 10px 24px rgba(0,0,0,.5);color:#fff;overflow:hidden}
+.key{width:22px;height:22px;border-radius:7px;background:#fff;color:#000;display:grid;place-items:center;font-size:12px;font-weight:700}
+.num{width:20px;height:20px;border-radius:10px;background:#30D158;color:#000;display:grid;place-items:center;font-size:11px;font-weight:700}
+.pop{position:absolute!important;background:#1C1C1E;border-radius:16px;box-shadow:0 10px 24px rgba(0,0,0,.55);color:#fff;z-index:12}
+.mi{display:flex;align-items:center;gap:12px;height:30px;padding:0 11px;border-radius:9px;font-size:12.5px;white-space:nowrap}.mi svg{color:#AEAEB2}.mi.red svg{color:inherit}.mi span:last-child:not(:nth-child(2)){margin-left:auto;color:#8E8E93;font-size:11px}
+.mi.on{background:#39393C}.sep{height:1px;background:#333336;margin:4px 11px}
+.fld{background:#0A0A0B;border-radius:12px;padding:8px 11px;font-size:13px}
+.car{display:inline-block;width:1.5px;height:16px;background:#fff;vertical-align:-3px;margin-left:1px}
+.img{position:absolute!important;left:10px;top:10px;width:600px;height:210px;background:#f3f3f6;color:#1c1c1e;font-size:15px;padding:18px 24px}
+.nr{position:absolute!important;width:30px;height:30px;margin:-15px 0 0 -15px;display:grid;place-items:center;font-size:15px;font-weight:700;color:#fff}
+.nr svg{position:absolute!important;inset:0;width:30px;height:30px;stroke:none}
+</style></head><body>
+<div class="bar"><div>
+ <div class="seg" id="slow"><span>Tempo</span><button data-v="1" class="on">normal</button><button data-v="3">Zeitlupe</button></div>
+ <span id="sum"></span><button class="pb" id="copy">Auswahl kopieren</button>
+ <nav id="nav"></nav>
+</div></div>
+<main>
+<h1>Kleine Animationen und Aussehen</h1>
+<p class="lead">Je Gruppe eine Variante nehmen. „Eingebaut“ heißt: So sieht es gerade im Programm aus. Alle anderen sind nur Entwürfe. A, B und C gibt es im Programm noch gar nicht, sie kommen erst nach deiner Wahl.</p>
+<div id="groups"></div>
+</main>
+<script>
+const IC={search:"M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0 M21 21l-6 -6",stack:"M12 4l-8 4l8 4l8 -4l-8 -4 M4 12l8 4l8 -4 M4 16l8 4l8 -4",
+ gear:"M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0 M12 3v3 M12 18v3 M3 12h3 M18 12h3 M5.6 5.6l2.1 2.1 M16.3 16.3l2.1 2.1 M18.4 5.6l-2.1 2.1 M7.7 16.3l-2.1 2.1",
+ text:"M4 6h16 M4 12h10 M4 18h14",link:"M9 15l6 -6 M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464 M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463",code:"M7 8l-4 4l4 4 M17 8l4 4l-4 4 M14 4l-4 16",
+ pin:"M12 21s7 -6 7 -11a7 7 0 0 0 -14 0c0 5 7 11 7 11z M10 10a2 2 0 1 0 4 0a2 2 0 0 0 -4 0",undo:"M9 14l-4 -4l4 -4 M5 10h11a4 4 0 0 1 0 8h-1",trash:"M4 7h16 M10 11v6 M14 11v6 M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12 M9 7v-3h6v3",
+ enter:"M18 6v6a3 3 0 0 1 -3 3h-10l4 -4 M9 19l-4 -4",copy:"M8 8h10a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2z M16 8v-2a2 2 0 0 0 -2 -2h-8a2 2 0 0 0 -2 2v8a2 2 0 0 0 2 2h2",
+ open:"M12 6h-6a2 2 0 0 0 -2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-6 M11 13l9 -9 M15 4h5v5",pen:"M4 20h4l10.5 -10.5a2.8 2.8 0 1 0 -4 -4l-10.5 10.5v4",tack:"M15 4.5l-4 4l-4 1.5l-1.5 1.5l7 7l1.5 -1.5l1.5 -4l4 -4 M9 15l-4.5 4.5 M14.5 4l5.5 5.5",
+ dots:"M5 12h.01 M12 12h.01 M19 12h.01",x:"M6 6l12 12 M18 6l-12 12",all:"M4 8v-2a2 2 0 0 1 2 -2h2 M16 4h2a2 2 0 0 1 2 2v2 M20 16v2a2 2 0 0 1 -2 2h-2 M8 20h-2a2 2 0 0 1 -2 -2v-2 M9 12l2 2l4 -4",
+ wide:"M4 5h16v14h-16z M12 5v14"};
+const ic=n=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[n]}"/></svg>`;
+const R=[["link","#001E36","#0A84FF",'<span style="color:#409CFF">https://example.com/blink</span>',"Chrome · 2 Min."],["text","#1C1C1E","#AEAEB2","Treffen um 18 Uhr am Bahnhof","WhatsApp · 5 Min."],["code","#26103A","#BF5AF2","const isl = new Island();","VSCodium · 12 Min."],["pin","#330B09","#FF453A","Alexanderplatz 1, 10178 Berlin","Maps · 1 Std."]];
+const inner=(i,lead)=>{const [k,bg,c,t,s]=R[i];return `${lead||`<span class="ic" style="background:${bg};color:${c}">${ic(k)}</span>`}<span class="tx"><b>${t}</b><small>${s}</small></span>`;};
+const row=(i,o={})=>`<div class="row r${i} ${o.cls||""}">${inner(i,o.lead)}${o.end||""}</div>`;
+const eyes='<div class="E"><i><b></b></i><i><b></b></i></div>';
+const hints='<span class="hint">↵ einfügen</span><span class="hint">tab auswählen</span><span class="hint">esc zu</span>';
+const head=(q)=>`${eyes}<div class="srch">${ic("search")}<span>${q||"Tippen zum Suchen"}</span></div><span class="rb h1b">${ic("stack")}</span><span class="rb h2b">${ic("gear")}</span>`;
+const menu=(o={})=>`<div class="p ${o.cls||""}" style="width:${o.w||430}px;height:${o.h||290}px"><div class="hd">${head(o.q)}</div><div class="rows">${o.rows??`<div class="lbl">HEUTE</div>`+R.map((_,i)=>row(i,o.row?o.row(i):{})).join("")}</div>${o.more||""}${o.foot===null?"":`<div class="foot">${o.foot||hints}</div>`}</div>`;
+const cur='<svg class="cur" viewBox="0 0 18 22"><path d="M2 1.5v16l4.2-3.8 2.6 6 2.8-1.2-2.6-5.8h5.6z"/></svg>';
+
+const CALM="cubic-bezier(.34,1,.5,1)",FEEL="cubic-bezier(.34,1.45,.5,1)",SOFT="cubic-bezier(.25,.1,.25,1)",IN="cubic-bezier(.5,0,.8,.6)",BOTH="cubic-bezier(.45,0,.3,1)";
+let slow=1;
+// what a variant gets to play with; everything stops as soon as it is played anew
+function kit(sc,alive){
+ const $=q=>sc.querySelector(q),$$=q=>[...sc.querySelectorAll(q)];
+ const A=(e,f,ms,ease=CALM,d=0)=>(typeof e=="string"?$$(e):[].concat(e)).forEach(x=>x.animate(f,{duration:ms*slow,delay:d*slow,easing:ease,fill:"both"}));
+ const w=ms=>new Promise((ok,no)=>setTimeout(()=>alive()?ok():no("alt"),ms*slow));
+ let at=[520,300];
+ const mouse=async(x,y,ms=420)=>{A(".cur",[{transform:`translate(${at[0]}px,${at[1]}px)`},{transform:`translate(${x}px,${y}px)`}],ms,BOTH);at=[x,y];await w(ms);};
+ const press=async()=>{A(".cur path",[{transform:"none"},{transform:"scale(.82)"},{transform:"none"}],200,SOFT);await w(110);};
+ const look=(x,y,ms=220)=>$$(".E b").forEach(b=>{const now=getComputedStyle(b).transform;A(b,[{transform:now},{transform:`translate(${x}px,${y}px)`}],ms);});
+ const blink=()=>A(".E i",[{transform:"none"},{transform:"scaleY(.1)"},{transform:"none"}],220,SOFT);
+ return {$,$$,A,w,mouse,press,look,blink};
+}
+const fade=(a,b)=>[{opacity:a},{opacity:b}];
+
+/* ---------- A: dragging an entry out ---------- */
+const chat=`<div class="win"><div class="tb">Anderes Programm</div><div class="bub" style="left:12px;top:44px">Wann und wo?</div><div class="inp"><span class="got" style="opacity:0">Treffen um 18 Uhr am Bahnhof</span></div></div>`;
+const dragHtml=()=>chat+menu({w:350})+`<div class="row drag" style="left:18px;top:138px;width:334px;opacity:0">${inner(1)}</div>`+cur;
+const X=252,Y=78;   // from the row to the text field of the other program
+async function dragIt(k,mid,end){const {$,A,w,mouse,press}=k;
+ await mouse(150,164);await press();await mid();
+ A(".cur",[{transform:"translate(150px,164px)"},{transform:"translate(300px,150px)",offset:.5},{transform:`translate(${150+X}px,${164+Y}px)`}],820,BOTH);
+ await w(860);await end();A(".got",fade(0,1),160,SOFT);await w(500);}
+const path=(s,r=[0,0,0])=>[{transform:`translate(0,0) scale(${s}) rotate(${r[0]}deg)`},{transform:`translate(150px,-14px) scale(${s}) rotate(${r[1]}deg)`,offset:.5},{transform:`translate(${X}px,${Y}px) scale(${s}) rotate(${r[2]}deg)`}];
+const chip=k=>{k.A(".drag",[{left:"18px",top:"138px",width:"334px",height:"52px",borderRadius:"14px"},{left:"128px",top:"172px",width:"196px",height:"34px",borderRadius:"17px"}],240);k.A(".drag small",[{opacity:1,height:"15px"},{opacity:0,height:"0px"}],160);k.A(".drag .ic",[{transform:"none"},{transform:"scale(.75)"}],240);};
+const drop=k=>k.A(".drag",[{opacity:1,filter:"none"},{opacity:0,filter:"blur(2px)"}],180,SOFT);
+
+/* ---------- B: compact and wide ---------- */
+const wideRows=`<div class="lbl">HEUTE</div>`+R.map((_,i)=>row(i,{cls:i==1?"sel":""})).join("");
+const viewHtml=()=>menu({w:330,h:290,rows:`<div style="width:330px">${wideRows}</div>`,foot:null,more:`<div class="pv abs" style="left:330px;top:58px;width:258px;height:220px;opacity:0"><div class="bg abs" style="inset:0;border-radius:16px;background:#111113"></div><div class="big abs" style="left:18px;top:18px;right:0;font-size:15px;white-space:nowrap">Treffen um 18 Uhr am Bahnhof</div><div class="inf abs" style="left:18px;top:44px;color:#8E8E93">WhatsApp · 5 Min.</div><div class="ins abs" style="right:12px;bottom:12px">${ic("enter")}Einfügen</div></div>`})+`<div class="gh abs" style="left:66px;top:147px;font-size:13px;color:#fff;opacity:0;transform-origin:0 0;white-space:nowrap">Treffen um 18 Uhr am Bahnhof</div>`;
+const both=f=>async k=>{const go=async open=>{const T=(e,fr,ms,ease,d)=>k.A(e,open?fr:[...fr].reverse(),ms,ease,d);await f(k,T,open);};
+ await k.w(250);await go(true);await k.w(1300);await go(false);await k.w(500);};
+const grow=(T,ms=420,d=0)=>T(".p",[{width:"330px",height:"290px"},{width:"600px",height:"300px"}],ms,CALM,d);
+
+/* ---------- C: nothing to show ---------- */
+let why="find";
+const emptyHtml=()=>{const f=why=="find";return menu({q:f?'<span style="color:#fff">rechnung</span>':"",rows:f?'<div class="old"><div class="lbl">HEUTE</div>'+R.slice(0,3).map((_,i)=>row(i)).join("")+"</div>":"",more:`<div class="say abs" style="left:0;right:0;top:176px;text-align:center;opacity:0"><div style="font-size:15px;font-weight:600;color:#fff">${f?"Nichts gefunden":"Noch nichts da"}</div><div style="color:#8E8E93;margin-top:3px">${f?"Versuch ein anderes Wort":"Kopiere etwas, dann steht es hier"}</div></div>`});};
+const clear=k=>{k.A(".old",[{opacity:1,transform:"none"},{opacity:0,transform:"translateY(14px)"}],220,SOFT);return k.w(200);};
+const say=(k,d=0)=>k.A(".say",[{opacity:0,transform:"translateY(8px)"},{opacity:1,transform:"none"}],300,CALM,d);
+
+/* ---------- D: undo ---------- */
+const delHtml=(x="",foot)=>menu({h:250,row:i=>i==1?{cls:"sel",end:`<span class="rb" style="margin-left:auto;background:#2C2C2E">${ic("trash")}</span>`}:{},more:x,foot})+cur;
+async function del(k,close=true){await k.mouse(402,164);await k.press();k.A(".rows .r1",[{transform:"none",opacity:1},{transform:"translateX(120px)",opacity:0}],240,IN);await k.w(close?180:220);
+ if(close)k.A(".rows .r2,.rows .r3",[{transform:"none"},{transform:"translateY(-52px)"}],360,FEEL);}
+async function back(k){k.A(".rows .r2,.rows .r3",[{transform:"translateY(-52px)"},{transform:"none"}],340);k.A(".rows .r1",[{transform:"translateX(120px)",opacity:0},{transform:"none",opacity:1}],380,FEEL,110);await k.w(700);}
+const undoBtn=`<span class="btn ub">${ic("undo")}Rückgängig</span>`;
+
+/* ---------- E: numbers ---------- */
+const numHtml=o=>()=>menu({row:o})+`<div class="abs key" style="left:470px;top:120px;width:66px;height:34px;border-radius:9px;background:#f4f4f6">Strg</div>`;
+async function ctrl(k,on,off){await k.w(300);const c=k.$$(".key").pop();k.A(c,[{transform:"none"},{transform:"translateY(3px) scale(.96)"}],120);on();await k.w(1500);k.A(c,[{transform:"translateY(3px) scale(.96)"},{transform:"none"}],120);off();await k.w(350);}
+
+/* ---------- F: selection ---------- */
+const selRow=i=>i<3?{cls:"grn",lead:`<span style="width:28px;display:grid;place-items:center"><span class="num">${i+1}</span></span>`}:{lead:'<span style="width:28px;display:grid;place-items:center"><span class="num" style="background:#000;border:2px solid #0A84FF;width:16px;height:16px"></span></span>'};
+const roll=async(k)=>{await k.w(1100);};
+
+/* ---------- G: more ---------- */
+const moreRow=i=>i==1?{cls:"sel",end:`<span style="margin-left:auto;display:flex;gap:8px;align-items:center;color:#AEAEB2">${ic("tack")}${ic("copy")}${ic("trash")}<span class="dt rb" style="background:none;width:24px">${ic("dots")}</span><span class="ins">Einfügen</span></span>`}:{};
+const mi=(i,t,k="",c="")=>`<div class="mi ${c}">${ic(i)}<span>${t}</span><span>${k}</span></div>`;
+const list1=mi("enter","Einfügen","↵","on")+mi("text","Ohne Formatierung einfügen","Umschalt ↵")+mi("copy","Kopieren")+'<div class="sep"></div>'+mi("open","Link öffnen","Strg O")+mi("pen","Text ändern","F2")+'<div class="sep"></div>'+mi("tack","Anheften")+mi("trash","Löschen","","red");
+async function openMore(k,f){await k.mouse(333,164);await k.press();f();await k.w(900);}
+
+/* ---------- H: change the text ---------- */
+const editRow=i=>i==1?{cls:"sel",end:`<span style="margin-left:auto;color:#fff">${ic("pen")}</span>`}:{};
+const typed=`<span class="word">Treffen um <span class="o">18</span> Uhr am Bahnhof</span><span class="car"></span>`;
+const editBtns=`<span class="btn">Abbrechen</span><span class="btn">Speichern</span><span class="ins" style="height:26px">${ic("enter")}Einfügen</span>`;
+async function typeIt(k){await k.w(550);k.$(".o").textContent="1";await k.w(140);k.$(".o").textContent="19";await k.w(800);}
+
+/* ---------- I: numbers in the editor ---------- */
+const spots=[[190,64],[330,122],[470,172]];
+const imgHtml=f=>()=>`<div class="img">Neues Konto anlegen<br><br>Benutzername: muster<br><br>Weiter zum nächsten Schritt</div>`+spots.map((s,i)=>`<div class="nr n${i}" style="left:${s[0]+90}px;top:${s[1]+4}px;opacity:0">${f(i+1)}</div>`).join("")+cur;
+const setThem=how=>async k=>{for(let i=0;i<3;i++){await k.mouse(spots[i][0]+90,spots[i][1]+4,360);await k.press();how(k,".n"+i);await k.w(260);}await k.mouse(560,230,300);};
+const popIn=(k,q)=>{k.A(q,[{transform:"scale(.3)"},{transform:"none"}],320,FEEL);k.A(q,fade(0,1),90);};
+
+const G=[
+{id:"A",t:"Herausziehen",d:"Einen Eintrag mit der Maus aus der Liste in ein anderes Programm ziehen. Sind mehrere ausgewählt, würden alle zusammen mitkommen.",h:310,v:[
+ {t:"Karte hebt ab",d:"Die Zeile löst sich als Karte und folgt der Maus. In der Liste bleibt ihr Platz leer, nach dem Loslassen ist sie wieder da.",html:dragHtml,run:k=>dragIt(k,async()=>{k.A(".rows .r1",fade(1,0),1);k.A(".drag",fade(1,1),1);k.A(".drag",[{transform:"none"},{transform:"scale(1.04)"}],160,FEEL);await k.w(170);k.A(".drag",path(1.04),820,BOTH);},async()=>{k.A(".drag",[{transform:`translate(${X}px,${Y}px) scale(1.04)`},{transform:`translate(${X}px,${Y}px) scale(.6)`}],200,IN);drop(k);k.A(".rows .r1",[{opacity:0,transform:"scale(.96)"},{opacity:1,transform:"none"}],300,FEEL,120);})},
+ {t:"Kleiner Zettel",d:"Die Zeile schrumpft unter der Maus zu einem kleinen Zettel, der wenig verdeckt. In der Liste bleibt sie blass stehen.",html:dragHtml,run:k=>dragIt(k,async()=>{k.A(".rows .r1",fade(1,.35),200);k.A(".drag",fade(1,1),1);chip(k);await k.w(200);k.A(".drag",path(1),820,BOTH);},async()=>{drop(k);k.A(".rows .r1",fade(.35,1),260);})},
+ {t:"Mit Schwung",d:"Wie der Zettel, aber er hängt an der Maus: Er neigt sich beim Ziehen, hinkt leicht nach und pendelt am Ende aus.",html:dragHtml,run:k=>dragIt(k,async()=>{k.A(".rows .r1",fade(1,.35),200);k.A(".drag",fade(1,1),1);chip(k);await k.w(200);k.A(".drag",[{transform:"none"},{transform:"translate(120px,-12px) rotate(8deg)",offset:.45},{transform:`translate(${X-8}px,${Y}px) rotate(5deg)`,offset:.78},{transform:`translate(${X}px,${Y}px) rotate(-4deg)`,offset:.9},{transform:`translate(${X}px,${Y}px) rotate(0deg)`}],960,SOFT);await k.w(120);},async()=>{drop(k);k.A(".rows .r1",fade(.35,1),260);})},
+ {t:"Menü macht Platz",d:"Der Zettel wie in 2. Sobald er das Menü verlässt, wird das Menü fast durchsichtig, damit du siehst, was dahinter liegt. Danach schließt es sich.",html:dragHtml,run:k=>dragIt(k,async()=>{k.A(".drag",fade(1,1),1);chip(k);await k.w(200);k.A(".drag",path(1),820,BOTH);k.A(".p",[{opacity:1,transform:"none"},{opacity:.22,transform:"scale(.97)"}],320,SOFT,240);},async()=>{drop(k);k.A(".p",[{opacity:.22,transform:"scale(.97)"},{opacity:0,transform:"scale(.94)"}],220,SOFT,120);})}]},
+{id:"B",t:"Ansicht wechseln",d:"Kompakt wird Breit und wieder zurück. Die Zeilen sind hier vereinfacht.",h:322,v:[
+ {t:"Schublade",d:"Das Fenster wächst nach rechts, die Vorschau liegt schon dahinter und wird nur aufgedeckt. Die Liste bleibt, wo sie ist.",html:viewHtml,run:both(async(k,T)=>{T(".pv",fade(1,1),1);grow(T,440);T(".pv",[{transform:"translateX(-60px)"},{transform:"none"}],440);await k.w(450);})},
+ {t:"Aufklappen",d:"Die Vorschau klappt wie eine Buchseite aus der rechten Kante der Liste.",html:viewHtml,run:both(async(k,T,o)=>{k.$(".pv").style.transformOrigin="0 50%";grow(T,400);T(".pv",[{transform:"perspective(900px) rotateY(88deg)"},{transform:"perspective(900px) rotateY(0deg)"}],460,o?FEEL:CALM);T(".pv",fade(0,1),160,SOFT,o?40:300);await k.w(480);})},
+ {t:"Eintrag wird groß",d:"Der Text der gewählten Zeile fliegt nach rechts und wird dort zur großen Vorschau. Zurück schlüpft er wieder in die Zeile.",html:viewHtml,run:both(async(k,T,o)=>{grow(T,420);T(".pv",fade(0,1),220,SOFT,o?170:0);T(".big",fade(0,1),1,SOFT,o?430:0);T(".gh",[{transform:"none",opacity:1},{transform:"translate(292px,-61px) scale(1.154)",opacity:1}],430,BOTH);T(".inf,.pv .ins",[{opacity:0,transform:"translateY(8px)"},{opacity:1,transform:"none"}],240,CALM,o?330:0);await k.w(450);k.A(".gh",fade(0,0),1);await k.w(20);})},
+ {t:"Nacheinander",d:"Erst wächst das Fenster weich, dann steigen Kasten, Text und Knopf kurz nacheinander auf und federn leicht ein.",html:viewHtml,run:both(async(k,T,o)=>{T(".pv",fade(1,1),1);grow(T,400,o?0:160);[".bg",".big",".inf",".pv .ins"].forEach((q,i)=>{const d=o?130+i*60:(3-i)*30;T(q,[{transform:"translateY(34px)"},{transform:"none"}],o?420:180,o?FEEL:SOFT,d);T(q,fade(0,1),180,SOFT,d);});await k.w(o?760:580);})}]},
+{id:"C",t:"Leere Liste",d:"Was die Augen tun, wenn es nichts zu zeigen gibt.",h:310,tog:1,v:[
+ {t:"Oben suchend",d:"Die Augen bleiben oben links und suchen die leere Liste ab: rechts, unten, links. Dann blinzeln sie, der Text erscheint in der Mitte.",html:emptyHtml,run:async k=>{await clear(k);k.look(1.4,1);await k.w(380);k.look(1.2,2.4);await k.w(420);k.look(-1.4,2);await k.w(420);k.look(0,0);k.blink();say(k);await k.w(700);}},
+ {t:"Groß in der Mitte",d:"Die Augen springen von oben in die Mitte, werden groß, schauen sich um und blicken dann zum Suchfeld. Tippst du weiter oder fährst nach oben, springen sie zurück.",html:emptyHtml,run:async k=>{await clear(k);k.A(".E",[{transform:"none"},{transform:"translate(95px,30px) scale(2.2)",offset:.5},{transform:"translate(185px,92px) scale(3.4)"}],460,CALM);await k.w(470);say(k);k.look(-1.4,.4);await k.w(520);k.look(1.4,.4);await k.w(520);k.look(0,-1.8);await k.w(420);k.blink();await k.w(500);}},
+ {t:"Über die Kante gucken",d:"Die Augen rutschen nach unten weg und schauen dann groß über den unteren Rand: links, rechts, kurz geduckt und wieder da.",html:emptyHtml,run:async k=>{const y=n=>`translate(185px,${n}px) scale(3)`;k.$(".foot").style.zIndex=10;k.$(".say").style.top="112px";await clear(k);k.A(".E",[{transform:"none",opacity:1},{transform:"translateY(60px)",opacity:0}],220,IN);await k.w(260);k.A(".E",[{transform:y(250),opacity:1},{transform:y(196),opacity:1}],420,FEEL);await k.w(300);say(k);k.look(-1.4,-1);await k.w(560);k.look(1.4,-1);await k.w(560);k.A(".E",[{transform:y(196)},{transform:y(250)},{transform:y(250)},{transform:y(196)}],760,SOFT);k.look(0,-1.6);await k.w(900);}},
+ {t:"Mit der Lupe",d:"Eine Lupe fährt über leere, graue Zeilen und die Augen folgen ihr. Danach verblassen die Zeilen und der Text steht da.",html:()=>emptyHtml().replace('<div class="say',`<div class="gst abs" style="left:17px;top:80px;opacity:0">${[220,170,250].map(n=>`<div style="display:flex;gap:11px;height:52px"><i style="width:28px;height:28px;border-radius:8px;background:#1C1C1E"></i><i style="width:${n}px;height:12px;border-radius:6px;background:#1C1C1E;margin-top:8px"></i></div>`).join("")}</div><div class="lp abs" style="left:0;top:0;opacity:0;color:#fff"><svg viewBox="0 0 24 24" style="width:44px;height:44px;stroke-width:1.6"><path d="${IC.search}"/></svg></div><div class="say`),run:async k=>{await clear(k);k.A(".gst",fade(0,1),200);k.A(".lp",fade(0,1),160);const L=[[60,72],[250,84],[70,132],[280,180],[193,118]];k.A(".lp",L.map(p=>({transform:`translate(${p[0]}px,${p[1]}px)`})),1900,"ease-in-out");for(const l of [[1.4,.6],[.3,1.8],[1.4,2],[1.2,1.4]]){k.look(...l,420);await k.w(470);}k.A(".gst",fade(1,0),260);say(k);k.look(0,0);k.blink();await k.w(600);}}]},
+{id:"D",t:"Rückgängig",d:"Nach dem Löschen. Strg + Z geht bei allen.",h:270,v:[
+ {t:"In der unteren Leiste",on:1,d:"„Gelöscht · Rückgängig“ ersetzt sechs Sekunden lang die Tasten-Hinweise.",html:()=>delHtml(`<div class="foot u" style="opacity:0">Gelöscht ${undoBtn}</div>`),run:async k=>{await del(k);k.A(".foot:not(.u)",fade(1,0),120);k.A(".u",fade(0,1),180);await k.w(700);await k.mouse(240,240);await k.press();k.A(".u",fade(1,0),160);k.A(".foot:not(.u)",fade(0,1),160);await back(k);}},
+ {t:"Pille mit Uhr",d:"Eine Pille hebt sich unten aus dem Fenster. Der Ring darin läuft ab und zeigt, wie lange es noch geht.",html:()=>delHtml(`<div class="pop u" style="left:121px;bottom:12px;border-radius:19px;height:38px;display:flex;align-items:center;gap:10px;padding:0 7px 0 10px;opacity:0;white-space:nowrap;background:#1C1C1E"><svg viewBox="0 0 24 24" style="width:20px;height:20px;transform:rotate(-90deg)"><circle cx="12" cy="12" r="9" stroke="#3A3A3C"/><circle class="clk" cx="12" cy="12" r="9" stroke-dasharray="56.5"/></svg>Gelöscht ${undoBtn}</div>`),run:async k=>{await del(k);k.A(".u",[{opacity:0,transform:"translateY(40px)"},{opacity:1,transform:"none"}],380,FEEL);k.A(".clk",[{strokeDashoffset:0},{strokeDashoffset:56.5}],6000,"linear");await k.w(1200);await k.mouse(255,232);await k.press();k.A(".u",[{opacity:1,transform:"none"},{opacity:0,transform:"translateY(40px)"}],220,IN);await back(k);}},
+ {t:"An Ort und Stelle",d:"Die Zeile fliegt weg, an ihrem Platz steht kurz „Gelöscht · Rückgängig“. Erst danach rücken die anderen nach.",html:()=>delHtml(`<div class="row u abs" style="left:0;right:0;top:128px;opacity:0;color:#8E8E93;justify-content:center;border:1px dashed #3A3A3C">Gelöscht ${undoBtn}</div>`),run:async k=>{await del(k,false);k.A(".u",[{opacity:0,transform:"scale(.97)"},{opacity:1,transform:"none"}],240);await k.w(900);await k.mouse(270,164);await k.press();k.A(".u",fade(1,0),140);k.A(".rows .r1",[{transform:"translateX(120px)",opacity:0},{transform:"none",opacity:1}],380,FEEL);await k.w(700);}},
+ {t:"Balken läuft leer",d:"Wie eingebaut, aber der Knopf ist blau gefüllt und die Füllung läuft in sechs Sekunden aus.",html:()=>delHtml(`<div class="foot u" style="opacity:0">Gelöscht <span class="btn" style="overflow:hidden"><i class="fl abs" style="inset:0;background:#0A84FF;transform-origin:0 0"></i>${ic("undo")}<span>Rückgängig</span></span></div>`),run:async k=>{await del(k);k.A(".foot:not(.u)",fade(1,0),120);k.A(".u",fade(0,1),180);k.A(".fl",[{transform:"none"},{transform:"scaleX(0)"}],6000,"linear");await k.w(1500);await k.mouse(240,240);await k.press();k.A(".u",fade(1,0),160);k.A(".foot:not(.u)",fade(0,1),160);await back(k);}}]},
+{id:"E",t:"Zahlen bei Strg",d:"Solange Strg gehalten wird, steht an jeder Zeile ihre Zahl.",h:310,v:[
+ {t:"Weiße Taste statt Symbol",on:1,d:"Das Symbol wird zur weißen Taste mit der Zahl.",html:numHtml(i=>({lead:`<span class="ic" style="background:${R[i][1]};color:${R[i][2]}">${ic(R[i][0])}<span class="key k abs" style="left:3px;top:3px;opacity:0">${i+1}</span></span>`})),run:k=>ctrl(k,()=>{k.A(".k",[{opacity:0,transform:"scale(.7)"},{opacity:1,transform:"none"}],160);k.A(".ic svg",fade(1,0),120);},()=>{k.A(".k",fade(1,0),140);k.A(".ic svg",fade(0,1),140);})},
+ {t:"Tasten rechts",d:"Die Symbole bleiben. Rechts gleitet je Zeile „Strg 1“ als leise graue Taste herein, nacheinander von oben.",html:numHtml(i=>({end:`<span class="k" style="margin-left:auto;opacity:0;background:#2C2C2E;border-radius:8px;padding:4px 9px;font-size:11px;color:#AEAEB2">Strg <b style="display:inline;color:#fff;font-weight:700">${i+1}</b></span>`})),run:k=>ctrl(k,()=>k.$$(".k").forEach((e,i)=>k.A(e,[{opacity:0,transform:"translateX(14px)"},{opacity:1,transform:"none"}],240,CALM,i*30)),()=>k.A(".k",[{opacity:1,transform:"none"},{opacity:0,transform:"translateX(14px)"}],140,SOFT))},
+ {t:"Blaue Punkte ploppen auf",d:"Die Symbole werden nacheinander zu blauen Punkten mit Zahl und federn dabei.",html:numHtml(i=>({lead:`<span class="ic" style="background:${R[i][1]};color:${R[i][2]}">${ic(R[i][0])}<span class="num k abs" style="left:2px;top:2px;width:24px;height:24px;border-radius:12px;background:#0A84FF;color:#fff;opacity:0">${i+1}</span></span>`})),run:k=>ctrl(k,()=>k.$$(".k").forEach((e,i)=>{k.A(e,[{transform:"scale(0)"},{transform:"none"}],320,FEEL,i*35);k.A(e,fade(0,1),60,SOFT,i*35);}),()=>k.A(".k",[{opacity:1,transform:"none"},{opacity:0,transform:"scale(.5)"}],140,SOFT))},
+ {t:"Ecke am Symbol",d:"Symbol und Zahl zusammen: eine kleine weiße Zahl unten rechts am Symbol.",html:numHtml(i=>({lead:`<span class="ic" style="background:${R[i][1]};color:${R[i][2]}">${ic(R[i][0])}<span class="key k abs" style="right:-6px;bottom:-6px;width:17px;height:17px;border-radius:6px;font-size:10.5px;box-shadow:0 0 0 2px #000;opacity:0">${i+1}</span></span>`})),run:k=>ctrl(k,()=>k.A(".k",[{opacity:0,transform:"translate(5px,5px) scale(.5)"},{opacity:1,transform:"none"}],240,FEEL),()=>k.A(".k",fade(1,0),140))}]},
+{id:"F",t:"Leiste bei Auswahl",d:"Alle auswählen, alle abwählen und löschen, sobald etwas ausgewählt ist.",h:310,v:[
+ {t:"In der unteren Leiste",on:1,d:"Links die Anzahl, rechts drei Knöpfe mit Worten.",html:()=>menu({row:selRow,foot:`<span style="margin-right:auto;padding-left:18px;font-size:12px">3 ausgewählt</span><span class="btn">Alle auswählen</span><span class="btn">Alle abwählen</span><span class="btn red" style="margin-right:16px">${ic("trash")}Löschen</span>`}),run:async k=>{k.A(".foot",fade(0,1),200);await roll(k);}},
+ {t:"Schwebende Kapsel",d:"Wie die Leiste im Screenshot-Editor: grüne Zahl und runde Symbole, der Name steht beim Darüberfahren in der Blase. Steigt von unten auf.",html:()=>menu({row:selRow,foot:"",more:`<div class="pop cp" style="left:129px;bottom:10px;height:42px;border-radius:21px;display:flex;align-items:center;gap:6px;padding:0 8px 0 11px"><span class="num">3</span><span class="rb">${ic("all")}</span><span class="rb">${ic("x")}</span><span class="rb red">${ic("trash")}</span></div>`}),run:async k=>{k.A(".cp",[{opacity:0,transform:"translateY(46px)"},{opacity:1,transform:"none"}],400,FEEL);await roll(k);}},
+ {t:"Suche wird zur Leiste",d:"Oben verwandelt sich das Suchfeld in die Auswahl-Leiste. Unten bleiben die Hinweise. Tippen holt die Suche zurück.",html:()=>menu({row:selRow,more:`<div class="sb abs" style="left:54px;right:12px;top:14px;height:32px;border-radius:15px;background:#0B2A14;display:flex;align-items:center;gap:6px;padding:0 5px 0 12px;color:#30D158;font-weight:600"><span style="margin-right:auto">3 ausgewählt</span><span class="btn" style="font-weight:400">Alle</span><span class="btn" style="font-weight:400">Keine</span><span class="btn red" style="font-weight:400">${ic("trash")}Löschen</span></div>`}),run:async k=>{k.A(".sb",[{clipPath:"inset(0 76px 0 0 round 15px)",opacity:0},{clipPath:"inset(0 76px 0 0 round 15px)",opacity:1,offset:.4},{clipPath:"inset(0 0 0 0 round 15px)",opacity:1}],380);k.A(".hd .rb,.srch",fade(1,0),200);await roll(k);}}]},
+{id:"G",t:"Mehr („…“ oder Rechtsklick)",d:"Alles, was mit einem Eintrag geht.",h:400,v:[
+ {t:"Liste",on:1,d:"Eine Liste mit Symbolen, Namen und Tasten. Klappt unter der Zeile auf.",html:()=>menu({row:moreRow,h:290})+`<div class="pop mm" style="left:150px;top:254px;width:310px;padding:5px;opacity:0;zoom:.76">${list1}</div>`+cur,run:k=>openMore(k,()=>k.A(".mm",[{opacity:0,transform:"translateY(-6px) scale(.97)"},{opacity:1,transform:"none"}],200))},
+ {t:"Symbole und kurze Liste",d:"Das Häufige steht als runde Symbole oben nebeneinander, darunter nur noch, was besonders ist. Halb so hoch.",html:()=>menu({row:moreRow,h:290})+`<div class="pop mm" style="left:120px;top:194px;width:236px;padding:8px;opacity:0"><div style="display:flex;justify-content:space-between;margin-bottom:6px">${["enter","copy","tack","stack"].map(n=>`<span class="rb" style="background:#2C2C2E;width:36px;height:36px;border-radius:18px;color:#fff">${ic(n)}</span>`).join("")}<span class="rb red" style="background:#2C2C2E;width:36px;height:36px;border-radius:18px">${ic("trash")}</span></div>${mi("text","Ohne Formatierung","Umschalt ↵")}${mi("open","Link öffnen","Strg O")}${mi("pen","Text ändern","F2")}</div>`+cur,run:k=>openMore(k,()=>{k.A(".mm",[{opacity:0,transform:"translateY(-6px) scale(.97)"},{opacity:1,transform:"none"}],200);k.$$(".mm .rb").forEach((e,i)=>k.A(e,[{transform:"scale(.4)",opacity:0},{transform:"none",opacity:1}],300,FEEL,40+i*28));})},
+ {t:"Wächst aus dem Knopf",d:"Der Knopf „…“ wird selbst zur Karte: Er geht von seinem Platz aus auf, die Zeilen kommen nacheinander.",html:()=>menu({row:moreRow,h:290})+`<div class="pop mm" style="left:112px;top:150px;width:236px;padding:5px;opacity:0">${mi("enter","Einfügen","↵","on")+mi("text","Ohne Formatierung","Umschalt ↵")+mi("copy","Kopieren")+mi("open","Link öffnen","Strg O")+mi("pen","Text ändern","F2")+mi("trash","Löschen","","red")}</div>`+cur,run:k=>openMore(k,()=>{k.A(".mm",fade(1,1),1);k.A(".mm",[{clipPath:"inset(2px 4px 166px 208px round 12px)"},{clipPath:"inset(0 0 0 0 round 16px)"}],340);k.$$(".mm .mi").forEach((e,i)=>k.A(e,[{opacity:0,transform:"translateY(-8px)"},{opacity:1,transform:"none"}],220,CALM,60+i*28));})}]},
+{id:"H",t:"Text ändern",d:"Den Text vor dem Einfügen ändern (F2).",h:310,v:[
+ {t:"Karte über der Liste",on:1,d:"Eine Karte liegt über der abgedunkelten Liste.",html:()=>menu({row:editRow,more:`<div class="dk abs" style="inset:0;background:rgba(0,0,0,.6);opacity:0"></div><div class="pop ed" style="left:12px;right:12px;top:64px;padding:10px;opacity:0"><b style="display:block;margin:2px 6px 8px">Text ändern</b><div class="fld" style="height:62px">${typed}</div><div style="display:flex;gap:6px;justify-content:flex-end;margin-top:8px;align-items:center">${editBtns}</div></div>`})+cur,run:async k=>{await k.mouse(408,164);await k.press();k.A(".dk",fade(0,1),180);k.A(".ed",[{opacity:0,transform:"translateY(8px)"},{opacity:1,transform:"none"}],240);await typeIt(k);}},
+ {t:"Zeile geht auf",d:"Die Zeile selbst wird zum Feld: Sie wächst an ihrem Platz, die anderen rutschen nach unten. Nichts wird verdeckt.",html:()=>menu({row:editRow,more:`<div class="ed abs" style="left:8px;right:8px;top:128px;height:108px;border-radius:14px;background:#1C1C1E;padding:8px;opacity:0"><div class="fld" style="height:54px">${typed}</div><div style="display:flex;gap:6px;justify-content:flex-end;margin-top:8px;align-items:center">${editBtns}</div></div>`})+cur,run:async k=>{await k.mouse(408,164);await k.press();k.A(".ed",fade(0,1),120);k.A(".ed",[{height:"52px"},{height:"108px"}],320);k.$(".ed").style.overflow="hidden";k.A(".rows .r2,.rows .r3",[{transform:"none"},{transform:"translateY(56px)"}],320);await typeIt(k);}},
+ {t:"Blatt von unten",d:"Wie die Einstellungen kommt ein großes Blatt von unten. Viel Platz für lange Texte.",html:()=>menu({row:editRow,more:`<div class="ed abs" style="left:0;right:0;top:54px;bottom:0;background:#1C1C1E;border-radius:22px;padding:14px;z-index:11;opacity:0"><div class="fld" style="height:152px">${typed}</div><div style="display:flex;gap:6px;justify-content:flex-end;margin-top:12px;align-items:center">${editBtns}</div></div>`})+cur,run:async k=>{await k.mouse(408,164);await k.press();k.A(".ed",[{transform:"translateY(240px)",opacity:1},{transform:"none",opacity:1}],440,"cubic-bezier(.3,1.12,.5,1)");await typeIt(k);}}]},
+{id:"I",t:"Nummern im Editor",d:"Jeder Klick setzt die nächste Zahl.",h:232,v:[
+ {t:"Kreis mit weißem Rand",on:1,d:"Roter Kreis mit hellem Rand, auf jedem Bild gut zu sehen. Erscheint ohne Animation.",html:imgHtml(n=>`<svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="15" fill="#fff"/><circle cx="15" cy="15" r="13" fill="#FF453A"/></svg><span>${n}</span>`),run:setThem((k,q)=>k.A(q,fade(0,1),1))},
+ {t:"Ploppt auf",d:"Derselbe Kreis, aber er federt beim Setzen kurz auf.",html:imgHtml(n=>`<svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="15" fill="#fff"/><circle cx="15" cy="15" r="13" fill="#FF453A"/></svg><span>${n}</span>`),run:setThem(popIn)},
+ {t:"Nadel mit Spitze",d:"Wie auf einer Karte: Die Spitze zeigt genau auf die Stelle, der Kreis verdeckt sie nicht. Fällt von oben herein.",html:imgHtml(n=>`<span class="abs" style="left:-1px;top:-24px;width:32px;height:40px;display:grid;place-items:center;padding-bottom:9px"><svg viewBox="0 0 32 40" style="width:32px;height:40px"><path d="M16 39C10 30 2 25 2 16a14 14 0 1 1 28 0c0 9-8 14-14 23z" fill="#FF453A" stroke="#fff" stroke-width="2"/></svg><span>${n}</span></span>`),run:setThem((k,q)=>{k.A(q,[{transform:"translateY(-26px)"},{transform:"none"}],320,FEEL);k.A(q,fade(0,1),90);})},
+ {t:"Rundes Quadrat",d:"Wie ein Symbol in der Liste: abgerundetes Quadrat mit Schatten, ohne Rand. Federt beim Setzen auf.",html:imgHtml(n=>`<svg viewBox="0 0 30 30" style="filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))"><rect x="1" y="1" width="28" height="28" rx="9" fill="#FF453A"/></svg><span>${n}</span>`),run:setThem(popIn)}]}
+];
+
+let pick={};try{pick=JSON.parse(localStorage.getItem("bc-klein")||"{}");}catch{}
+const all=[];
+function summary(){const s=G.filter(g=>pick[g.id]).map(g=>g.id+pick[g.id]).join(", ");document.getElementById("sum").innerHTML="Auswahl: <b>"+(s||"noch nichts")+"</b>";all.forEach(c=>{const on=pick[c.g]==c.n;c.el.classList.toggle("pick",on);c.take.textContent=on?"Gewählt":"Nehmen";c.take.setAttribute("aria-pressed",on);});try{localStorage.setItem("bc-klein",JSON.stringify(pick));}catch{}return s;}
+for(const g of G){
+ const s=document.createElement("section"),mine=[];
+ s.innerHTML=`<h2 id="${g.id}">${g.id} · ${g.t}</h2><p class="lead">${g.d}</p><div style="display:flex;gap:10px;margin-bottom:10px;flex-wrap:wrap"><button class="pb">Alle in ${g.id} abspielen</button>${g.tog?'<div class="seg why"><span>Grund</span><button data-v="find" class="on">nichts gefunden</button><button data-v="none">noch nichts kopiert</button></div>':""}</div><div class="grid"></div>`;
+ document.getElementById("groups").append(s);
+ document.getElementById("nav").insertAdjacentHTML("beforeend",`<a href="#${g.id}">${g.id} ${g.t.split(" („")[0]}</a>`);
+ g.v.forEach((v,i)=>{
+  const c=document.createElement("article");c.className="card";
+  c.innerHTML=`<h3>${g.id}${i+1} · ${v.t}${v.on?"<em>eingebaut</em>":""}</h3><p>${v.d}</p><button class="go play">Abspielen</button><button class="go take">Nehmen</button><div class="st"><div class="sc" style="height:${g.h}px"></div></div>`;
+  s.querySelector(".grid").append(c);
+  const sc=c.querySelector(".sc"),o={g:g.id,n:i+1,el:c,take:c.querySelector(".take")};let turn=0;
+  o.reset=()=>{turn++;sc.innerHTML=v.html();const m=sc.querySelector(".cur");if(m)m.style.transform="translate(520px,300px)";};
+  o.play=async()=>{o.reset();const t=turn;try{await v.run(kit(sc,()=>t==turn));}catch(e){if(e!="alt")throw e;}};
+  o.take.onclick=()=>{if(pick[g.id]==i+1)delete pick[g.id];else pick[g.id]=i+1;summary();};
+  c.querySelector(".play").onclick=o.play;
+  new ResizeObserver(()=>sc.style.zoom=Math.min(1,c.querySelector(".st").clientWidth/620)).observe(c.querySelector(".st"));
+  o.reset();all.push(o);mine.push(o);
+ });
+ s.querySelector(".pb").onclick=()=>mine.forEach(o=>o.play());
+ s.querySelectorAll(".why button").forEach(b=>b.onclick=()=>{why=b.dataset.v;s.querySelectorAll(".why button").forEach(x=>x.classList.toggle("on",x==b));mine.forEach(o=>o.reset());});
+}
+document.querySelectorAll("#slow button").forEach(b=>b.onclick=()=>{slow=+b.dataset.v;document.querySelectorAll("#slow button").forEach(x=>x.classList.toggle("on",x==b));});
+document.getElementById("copy").onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(summary());b.textContent="Kopiert";}catch{b.textContent="Ging nicht";}setTimeout(()=>b.textContent="Auswahl kopieren",1200);};
+summary();
+</script></body></html>

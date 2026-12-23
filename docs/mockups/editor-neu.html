@@ -1,0 +1,163 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><title>BlinkClip · Editor neu</title>
+<style>
+body{font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;margin:16px;max-width:1180px;color:#111}
+button.v{font:inherit;font-size:12px;padding:5px 10px;border-radius:8px;border:1px solid #ccc;background:#fff;cursor:pointer}
+button.v.on{outline:2px solid #0A84FF;outline-offset:-2px}
+.row-ui{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 8px;font-size:12px;color:#666}
+.desc{font-size:12.5px;color:#444;margin:0 0 10px;min-height:36px;line-height:1.45;max-width:900px}
+/* ---- scene ---- */
+.st{position:relative;height:640px;border-radius:12px;overflow:hidden;user-select:none;color:#fff;font-size:12.5px}
+.st .bg{position:absolute;inset:-20px;background:linear-gradient(135deg,#3E5A8C,#7D6AA8 55%,#C48C8C);filter:blur(10px)}
+.st .dim{position:absolute;inset:0;background:rgba(0,0,0,.55)}
+.pic{position:absolute;left:50%;width:560px;height:315px;margin-left:-280px;border-radius:10px;overflow:hidden;background:#F4F4F6;color:#111;box-shadow:0 18px 50px rgba(0,0,0,.5);transition:top .5s cubic-bezier(.34,1.2,.5,1)}
+.pic .top{height:30px;background:#E6E6EA;display:flex;align-items:center;gap:6px;padding:0 10px}
+.pic .top i{width:10px;height:10px;border-radius:5px;background:#FF5F57}.pic .top i:nth-child(2){background:#FEBC2E}.pic .top i:nth-child(3){background:#28C840}
+.pic .body{padding:18px 22px;font-size:15px;line-height:1.6}
+.pic h3{margin:0 0 6px;font-size:19px}
+.pic .px{display:inline-block;width:110px;height:18px;vertical-align:-3px;background:repeating-conic-gradient(#9a9aa3 0 25%,#c3c3ca 0 50%) 0 0/9px 9px;border-radius:2px}
+.pic svg.ann{position:absolute;inset:0;pointer-events:none}
+/* shared bits */
+.eyes{display:flex;gap:4px;flex:none}
+.eyes i{position:relative;display:block;width:7.2px;height:12.8px;border-radius:3.6px;background:#fff;overflow:hidden}
+.eyes i b{position:absolute;left:1.3px;top:2.4px;width:4.6px;height:8px;border-radius:2.4px;background:#1C1C1E;transition:transform .25s cubic-bezier(.3,1.3,.5,1)}
+.blink i{animation:bl 4.6s infinite}
+@keyframes bl{0%,94%,100%{transform:none}96.5%{transform:scaleY(.1)}}
+svg.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sw{width:18px;height:18px;border-radius:9px;cursor:pointer;flex:none;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.25);transition:transform .3s cubic-bezier(.3,1.6,.5,1),box-shadow .2s}
+.sw.on{box-shadow:0 0 0 2px #000,0 0 0 4px #fff;transform:scale(1.08)}
+.sz{width:26px;height:26px;border-radius:13px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s}
+.sz:hover{background:rgba(255,255,255,.08)}.sz.on{background:#3A3A3C}
+.sz b{border-radius:50%;background:#fff;display:block}
+.sep{width:1px;height:22px;background:rgba(255,255,255,.16);flex:none;margin:0 4px}
+.btn{height:32px;padding:0 13px;border-radius:16px;background:#2C2C2E;display:flex;align-items:center;gap:6px;cursor:pointer;font-size:12.5px;transition:background .2s,transform .15s;white-space:nowrap}
+.btn:hover{background:#3A3A3C}.btn:active{transform:scale(.96)}
+.btn.pri{background:#0A84FF;font-weight:600}.btn.pri:hover{background:#2B95FF}
+.btn.ghost{background:rgba(255,255,255,.1)}
+.btn svg.ic{width:15px;height:15px}
+.x{width:32px;height:32px;border-radius:16px;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.x:hover{background:rgba(255,255,255,.24)}
+.pop{position:absolute;display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:16px;background:rgba(30,30,32,.94);box-shadow:0 0 0 .5px rgba(255,255,255,.14),0 10px 28px rgba(0,0,0,.4);
+  transform-origin:50% 100%;animation:pp .32s cubic-bezier(.34,1.4,.5,1) both}
+@keyframes pp{from{opacity:0;transform:scale(.85) translateY(6px);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+.tip{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%) translateY(4px) scale(.9);opacity:0;pointer-events:none;background:#1C1C1E;padding:4px 8px;border-radius:8px;font-size:11px;white-space:nowrap;transition:all .22s cubic-bezier(.34,1.4,.5,1);box-shadow:0 0 0 .5px rgba(255,255,255,.14)}
+.tip kbd{font:inherit;color:#8E8E93;margin-left:5px}
+/* ---- A: capsule under the picture ---- */
+.A .cap{position:absolute;left:50%;transform:translateX(-50%);bottom:56px;display:flex;align-items:center;gap:2px;height:52px;padding:0 8px;border-radius:26px;background:#000;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.14),0 12px 30px rgba(0,0,0,.4);animation:up .55s cubic-bezier(.34,1.28,.5,1) both}
+@keyframes up{from{transform:translateX(-50%) translateY(90px)}to{transform:translateX(-50%)}}
+.A .t{position:relative;width:40px;height:40px;border-radius:20px;display:flex;align-items:center;justify-content:center;color:#AEAEB2;cursor:pointer;transition:background .2s,color .2s}
+.A .t:hover{background:rgba(255,255,255,.08);color:#fff}
+.A .t:hover .tip{opacity:1;transform:translateX(-50%)}
+.A .t.on{background:#3A3A3C;color:#fff}
+.A .t .dot{position:absolute;bottom:4px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:3px;opacity:0;transform:scale(.3);transition:all .3s cubic-bezier(.3,1.6,.5,1)}
+.A .t.on .dot{opacity:1;transform:none}
+.A .acts{position:absolute;display:flex;gap:8px}
+.A .island{position:absolute;left:50%;top:12px;width:120px;height:34px;margin-left:-60px;border-radius:17px;background:#000;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+/* ---- B: glass bar with names ---- */
+.B .bar{position:absolute;left:50%;transform:translateX(-50%);bottom:40px;display:flex;align-items:center;gap:3px;height:58px;padding:0 9px 0 14px;border-radius:20px;background:rgba(30,30,32,.74);backdrop-filter:blur(22px) saturate(1.6);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),0 10px 30px rgba(0,0,0,.3);animation:up .55s cubic-bezier(.34,1.28,.5,1) both}
+.B .t{min-width:46px;height:46px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#AEAEB2;cursor:pointer;font-size:10.5px;padding:0 4px;transition:background .2s,color .2s}
+.B .t svg.ic{width:17px;height:17px}
+.B .t:hover{background:rgba(255,255,255,.08);color:#fff}
+.B .t.on{background:#3A3A3C;color:#fff}
+.B .t.on svg.ic{color:var(--c)}
+.B .face{margin-right:8px}
+/* ---- C: the island grows into the toolbar ---- */
+.C .isl{position:absolute;left:50%;top:12px;transform:translateX(-50%);display:flex;align-items:center;gap:2px;height:50px;padding:0 8px 0 16px;border-radius:25px;background:#000;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.12),0 10px 30px rgba(0,0,0,.4);
+  animation:grow .7s cubic-bezier(.34,1.2,.5,1) both;overflow:hidden;white-space:nowrap}
+@keyframes grow{0%{max-width:120px;height:34px;border-radius:17px}100%{max-width:1100px;height:50px}}
+.C .isl>*{animation:fadein .5s .25s both}
+@keyframes fadein{from{opacity:0;filter:blur(6px)}to{opacity:1;filter:none}}
+.C .t{position:relative;width:38px;height:38px;border-radius:19px;display:flex;align-items:center;justify-content:center;color:#AEAEB2;cursor:pointer;transition:background .2s,color .2s}
+.C .t:hover{background:rgba(255,255,255,.08);color:#fff}
+.C .t.on{background:var(--c);color:#fff}
+.C .t.on.light{color:#000}
+.C .drop{position:absolute;top:70px;left:50%;display:flex;align-items:center;gap:6px;padding:7px 10px;border-radius:18px;background:#000;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.12),0 8px 24px rgba(0,0,0,.4);animation:drip .45s cubic-bezier(.34,1.5,.5,1) both;transform-origin:50% 0}
+@keyframes drip{from{opacity:0;transform:translateX(-50%) translateY(-18px) scale(.5,.3)}to{opacity:1;transform:translateX(-50%)}}
+.C .face{margin-right:10px}
+.C .acts{display:flex;gap:6px;margin-left:6px}
+</style></head><body>
+<div class="row-ui"><b style="color:#111">Editor-Variante:</b>
+  <button class="v on" data-v="A">A · Kapsel unten (Blink-Spezifikation)</button>
+  <button class="v" data-v="B">B · Glas-Leiste mit Namen</button>
+  <button class="v" data-v="C">C · Insel wird zur Leiste</button>
+</div>
+<p class="desc" id="desc"></p>
+<div class="st" id="st"><div class="bg"></div><div class="dim"></div><div id="scene"></div></div>
+<p class="desc" style="margin-top:10px;color:#666">Zum Ausprobieren: Werkzeug anklicken, die Farbe und Stärke wechseln. Die Augen schauen der Maus nach. Das Bild ist ein Beispiel mit Pfeil, Rahmen und verpixeltem Passwort.</p>
+<script>
+const P={
+ pen:"M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4 M13.5 6.5l4 4",
+ marker:"M3 19h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4 M12.5 5.5l4 4 M4.5 13.5l4 4 M21 15v4h-8l4 -4z",
+ arrow:"M17 7l-10 10 M8 7l9 0l0 9",
+ rect:"M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z",
+ circle:"M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0",
+ text:"M6 4l12 0 M12 4l0 16",
+ pixel:"M4 4h6v6h-6z M14 14h6v6h-6z M14 4h6v6h-6z M4 14h6v6h-6z",
+ crop:"M8 5v10a1 1 0 0 0 1 1h10 M5 8h10a1 1 0 0 1 1 1v10",
+ read:"M4 8v-2a2 2 0 0 1 2 -2h2 M4 16v2a2 2 0 0 0 2 2h2 M16 4h2a2 2 0 0 1 2 2v2 M16 20h2a2 2 0 0 0 2 -2v-2 M12 16v-7 M9 9h6",
+ undo:"M9 14l-4 -4l4 -4 M5 10h11a4 4 0 1 1 0 8h-1",
+ redo:"M15 14l4 -4l-4 -4 M19 10h-11a4 4 0 1 0 0 8h1",
+ x:"M7 7l10 10M17 7L7 17", check:"M5 12l5 5l10 -10",
+ copy:"M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667z M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1"};
+const ic=(k,s)=>`<svg class="ic" viewBox="0 0 24 24"${s?` style="width:${s}px;height:${s}px"`:""}><path d="${P[k]}"/></svg>`;
+const TOOLS=[["pen","Stift","P"],["marker","Marker","M"],["arrow","Pfeil","A"],["rect","Rechteck","R"],["circle","Kreis","O"],["text","Text","T"],["pixel","Verpixeln","B"],["crop","Zuschneiden","C"],["read","Textmodus","K"]];
+const COLS=["#FF453A","#FFD60A","#30D158","#0A84FF","#FFFFFF","#000000"];
+const S={v:"A",tool:"arrow",col:0,size:1,pop:false};
+const DESC={
+ A:"<b>A · Kapsel unten</b> – so wie in Blinks Spezifikation (6.4): runde Symbol-Knöpfe in einer schwarzen Kapsel unter dem Bild, der Name kommt beim Darüberfahren als kleine Sprechblase. Das gewählte Werkzeug trägt einen Farbpunkt; nochmal klicken öffnet Farbe und Stärke als Popover darüber. ✕ oben links, Text · Kopieren · Fertig oben rechts. Die kleine Insel oben schaut aufs Bild.",
+ B:"<b>B · Glas-Leiste mit Namen</b> – wie die Aufnahme-Leiste von Strg + Alt + S: Glas, Knöpfe mit Symbol und Namen darunter, das gewählte Symbol in seiner Farbe. Blinks Augen sitzen vorne in der Leiste, Farben und Stärken direkt dahinter – alles mit einem Blick. ✕ oben links, Text · Kopieren · Fertig oben rechts am Bild.",
+ C:"<b>C · Insel wird zur Leiste</b> – die Blink-Insel oben klappt zur Werkzeugleiste auf (Augen vorne, Aktionen hinten). Das gewählte Werkzeug leuchtet in seiner Farbe; Farbe und Stärke tropfen als kleine zweite Insel darunter heraus (wie die zweite Aktivität). Unten bleibt der Platz ganz frei fürs Bild."};
+const picture=(top)=>`<div class="pic" style="top:${top}px"><div class="top"><i></i><i></i><i></i></div>
+ <div class="body"><h3>Neues Konto anlegen</h3>Benutzername: luca.design<br>Passwort: <span class="px"></span><br><span style="color:#0A84FF">Weiter →</span></div>
+ <svg class="ann" viewBox="0 0 560 315"><rect x="16" y="44" width="250" height="38" rx="6" fill="none" stroke="${COLS[0]}" stroke-width="4"/>
+ <path d="M420 250 L330 170" stroke="${COLS[0]}" stroke-width="5" stroke-linecap="round"/><path d="M322 162 L345 168 L333 181Z" fill="${COLS[0]}" stroke="${COLS[0]}" stroke-width="4" stroke-linejoin="round"/>
+ <text x="380" y="280" font-size="20" font-weight="600" fill="${COLS[0]}" style="paint-order:stroke" stroke="rgba(0,0,0,.25)" stroke-width="2">Hier klicken</text></svg></div>`;
+const eyes=()=>`<div class="eyes blink"><i><b></b></i><i><b></b></i></div>`;
+const swatches=()=>COLS.map((c,i)=>`<div class="sw${i==S.col?" on":""}" data-col="${i}" style="background:${c}"></div>`).join("");
+const sizes=()=>[0,1,2].map(i=>`<div class="sz${i==S.size?" on":""}" data-size="${i}"><b style="width:${4+i*3.5}px;height:${4+i*3.5}px"></b></div>`).join("");
+const acts=(cls="btn")=>`<div class="${cls} ghost" data-a>${ic("read",15)}Text kopieren</div><div class="${cls}" data-a>${ic("copy",15)}Als Kopie</div><div class="${cls} pri" data-a>${ic("check",15)}Fertig</div>`;
+function render(){
+ const sc=document.getElementById("scene"), c=COLS[S.col];
+ sc.className=S.v;
+ let h="";
+ if(S.v=="A"){
+  h+=`<div class="island">${eyes()}</div>`+picture(112);
+  h+=`<div class="x" style="position:absolute;left:calc(50% - 280px);top:66px">${ic("x",16)}</div>`;
+  h+=`<div class="acts" style="right:calc(50% - 280px);top:66px">${acts()}</div>`;
+  h+=`<div class="cap">${ic("undo")&&`<div class="t" data-undo>${ic("undo")}<span class="tip">Rückgängig<kbd>Strg Z</kbd></span></div>`}<div class="sep"></div>`+
+   TOOLS.map(([k,n,key])=>`<div class="t${k==S.tool?" on":""}" data-tool="${k}">${ic(k)}<span class="dot" style="background:${c}"></span><span class="tip">${n}<kbd>${key}</kbd></span></div>`).join("")+
+   `</div>`;
+  if(S.pop) h+=`<div class="pop" style="left:50%;bottom:118px;transform:translateX(-50%)">${swatches()}<div class="sep"></div>${sizes()}</div>`;
+ } else if(S.v=="B"){
+  h+=picture(80);
+  h+=`<div class="bar"><div class="face">${eyes()}</div>`+
+   TOOLS.map(([k,n])=>`<div class="t${k==S.tool?" on":""}" data-tool="${k}" style="--c:${c=="#000000"?"#fff":c}">${ic(k)}${n}</div>`).join("")+
+   `<div class="sep"></div><div style="display:flex;gap:6px;padding:0 4px">${swatches()}</div><div class="sep"></div>${sizes()}<div class="sep"></div>`+
+   `<div class="t" data-undo>${ic("undo")}Zurück</div></div>`;
+  h+=`<div class="x" style="position:absolute;left:calc(50% - 280px);top:34px">${ic("x",16)}</div>`;
+  h+=`<div style="position:absolute;right:calc(50% - 280px);top:34px;display:flex;gap:8px">${acts()}</div>`;
+ } else {
+  h+=picture(150);
+  const light=["#FFFFFF","#FFD60A","#30D158"].includes(c);
+  h+=`<div class="isl"><div class="face">${eyes()}</div>`+
+   TOOLS.map(([k,n,key])=>`<div class="t${k==S.tool?" on":""}${light?" light":""}" data-tool="${k}" style="--c:${c=="#000000"?"#3A3A3C":c}" title="${n} (${key})">${ic(k)}</div>`).join("")+
+   `<div class="sep"></div><div class="t" data-undo title="Rückgängig">${ic("undo")}</div><div class="t" title="Wiederholen">${ic("redo")}</div><div class="sep"></div>`+
+   `<div class="acts">${acts()}</div><div class="x" style="margin-left:6px;width:30px;height:30px">${ic("x",15)}</div></div>`;
+  h+=`<div class="drop" id="drop">${swatches()}<div class="sep"></div>${sizes()}</div>`;
+ }
+ sc.innerHTML=h;
+ document.getElementById("desc").innerHTML=DESC[S.v];
+}
+document.querySelectorAll("button.v").forEach(b=>b.onclick=()=>{document.querySelectorAll("button.v").forEach(x=>x.classList.toggle("on",x==b));S.v=b.dataset.v;S.pop=false;render();});
+document.getElementById("scene").addEventListener("click",e=>{
+ const t=e.target.closest("[data-tool]"),c=e.target.closest("[data-col]"),z=e.target.closest("[data-size]");
+ if(t){const k=t.dataset.tool; S.pop=(S.v=="A"&&k==S.tool)?!S.pop:false; S.tool=k; render();}
+ else if(c){S.col=+c.dataset.col;render();}
+ else if(z){S.size=+z.dataset.size;render();}
+});
+// eyes follow the pointer (per eye, like Blink 4.1)
+document.getElementById("st").addEventListener("mousemove",e=>{
+ document.querySelectorAll(".eyes i").forEach(i=>{const r=i.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
+  i.firstChild.style.transform=`translate(${(dx/(Math.abs(dx)+8)*1.1).toFixed(2)}px,${(dy/(Math.abs(dy)+8)*2.2).toFixed(2)}px)`;});
+});
+render();
+</script></body></html>

@@ -1,0 +1,13 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><title>BlinkClip · Bühne</title><link rel="stylesheet" href="stage.css"></head>
+<body><div id="stage"></div>
+<script src="icons.js"></script><script src="kit.js"></script><script src="szenen.js"></script>
+<script>
+// buehne.html?s=verlauf spielt eine Szene in Schleife; mit &still wartet sie auf seek(t)
+const arg = new URLSearchParams(location.search), scene = SC[arg.get('s')] || SC.film;
+const draw = scene.build(document.getElementById('stage'));
+// &uhr blendet die Szenenzeit ein, zum Prüfen fertiger Videos
+const uhr = arg.has('uhr') && el(document.getElementById('stage'), 'abs num', { right: 20, top: 20, zIndex: 999, background: '#000', fontSize: 70, padding: '0 20px' });
+const seek = t => { draw(t); if (uhr) uhr.textContent = t.toFixed(3); };
+window.dur = scene.dur; seek(0);
+if (!arg.has('still')) { const t0 = performance.now(); (function f() { seek((performance.now() - t0) / 1000 % scene.dur); requestAnimationFrame(f); })(); }
+</script></body></html>

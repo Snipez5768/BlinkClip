@@ -1,0 +1,295 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><title>BlinkClip · neues Win+V-Fenster</title>
+<style>
+:root{--text-secondary:#666}
+body{font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;margin:16px;max-width:1100px}
+button{font:inherit;font-size:12px;padding:5px 10px;border-radius:8px;border:1px solid #ccc;background:#fff;cursor:pointer}
+button.on{outline:2px solid #0A84FF;outline-offset:-2px}
+.row-ui{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 8px;font-size:12px;color:var(--text-secondary)}
+.desc{font-size:12.5px;color:#444;margin:0 0 8px;min-height:34px;line-height:1.45}
+.keys{font-size:12px;color:var(--text-secondary);margin:-2px 0 8px}
+.keys kbd{font:inherit;font-size:11px;background:#eee;border:1px solid #ccc;border-radius:4px;padding:0 4px}
+.sum{font-size:12px;color:var(--text-secondary);margin-top:8px}
+/* ---- the scene: a desktop with a document ---- */
+.st{position:relative;height:680px;border-radius:12px;overflow:hidden;background:linear-gradient(135deg,#3E5A8C,#7D6AA8 55%,#C48C8C);user-select:none;outline:none}
+.doc{position:absolute;left:28px;top:24px;width:440px;min-height:96px;background:#fff;border-radius:12px;padding:14px 16px;box-sizing:border-box;font-size:14px;line-height:1.6;color:#111;box-shadow:0 8px 30px rgba(0,0,0,.2)}
+.doc img,.doc .pic{display:inline-block;width:64px;height:40px;border-radius:5px;vertical-align:middle;margin:2px}
+.car{display:inline-block;width:1.5px;height:17px;background:#0A84FF;vertical-align:-3px;animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+.ins{background:#0A84FF22;border-radius:3px;transition:background 1.4s}
+/* ---- the window ---- */
+.pop{position:absolute;background:#000;color:#fff;font-size:12.5px;border-radius:22px;overflow:hidden;box-shadow:0 0 0 .5px rgba(255,255,255,.14),0 10px 30px rgba(0,0,0,.35);
+  transform-origin:24px 0;animation:pop .45s cubic-bezier(.3,1.35,.5,1) both}
+@keyframes pop{from{opacity:0;transform:scale(.6);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+.eyes{display:flex;gap:4px;flex:none}
+.eyes i{position:relative;display:block;width:7px;height:12.4px;border-radius:3.6px;background:#fff;overflow:hidden}
+.eyes i b{position:absolute;left:1.2px;top:2.2px;width:4.5px;height:7.8px;border-radius:2.4px;background:#1C1C1E;transition:transform .3s cubic-bezier(.3,1.3,.5,1)}
+.hd{display:flex;align-items:center;gap:8px;padding:12px 12px 0}
+.srch{display:flex;align-items:center;gap:7px;height:30px;border-radius:15px;background:#1C1C1E;padding:0 12px;color:#8E8E93;flex:1;min-width:0}
+.srch .q{color:#fff;white-space:nowrap;overflow:hidden}
+.ib{width:30px;height:30px;border-radius:15px;background:#1C1C1E;display:flex;align-items:center;justify-content:center;color:#AEAEB2;flex:none;cursor:pointer;position:relative;transition:background .2s,color .2s}
+.ib:hover{background:#2C2C2E}
+.ib.on{background:#0A84FF;color:#fff}
+.ib .n{position:absolute;right:-3px;top:-3px;min-width:15px;height:15px;border-radius:8px;background:#fff;color:#0A84FF;font-size:9.5px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 3px;box-sizing:border-box}
+.sec{color:#8E8E93;font-size:10.5px;font-weight:600;letter-spacing:.04em;margin:10px 16px 4px}
+.list{max-height:330px;overflow-y:auto;scrollbar-width:none}
+.r{display:flex;align-items:center;gap:10px;min-height:38px;padding:0 10px;margin:0 8px 2px;border-radius:12px;cursor:pointer;transition:background .15s}
+.r.sel{background:#1C1C1E}
+.r .t{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
+.r .a{color:#8E8E93;font-size:11px;flex:none;white-space:nowrap}
+.r .act{display:none;gap:4px;flex:none}
+.r.sel .act{display:flex}.r.sel .a{display:none}
+.ic{border-radius:8px;display:flex;align-items:center;justify-content:center;flex:none}
+.mini{height:26px;min-width:26px;padding:0 8px;border-radius:13px;background:#2C2C2E;font-size:11.5px;display:flex;align-items:center;justify-content:center;gap:4px;color:#fff;box-sizing:border-box;cursor:pointer}
+.mini:hover{background:#3A3A3C}
+.mini.pri{background:#0A84FF}.mini.pri:hover{background:#2B95FF}
+.mini.red{color:#FF453A}
+.num{width:20px;height:20px;border-radius:10px;background:#0A84FF;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none;animation:pp .3s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pp{from{transform:scale(.2)}to{transform:none}}
+.chk{width:18px;height:18px;border-radius:9px;box-shadow:inset 0 0 0 1.5px #636366;flex:none;transition:box-shadow .2s}
+.pics{display:flex;gap:12px;padding:10px 16px 2px;overflow:hidden}
+.pc{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;position:relative}
+.pc .im{width:54px;height:54px;border-radius:27px;background-size:cover;background-position:center;box-shadow:0 0 0 0 #0A84FF;transition:box-shadow .2s,transform .3s cubic-bezier(.3,1.4,.5,1)}
+.pc.sel .im{box-shadow:0 0 0 2.5px #000,0 0 0 4.5px #0A84FF;transform:scale(1.04)}
+.pc small{color:#8E8E93;font-size:10px}
+.pc .num{position:absolute;right:-4px;top:-4px}
+.picbar{display:flex;align-items:center;gap:6px;margin:6px 16px 0;padding:8px 10px;border-radius:12px;background:#1C1C1E}
+.picbar .t{flex:1;font-size:12px}
+.foot{display:flex;gap:12px;padding:8px 14px 12px;justify-content:flex-end;color:#8E8E93;font-size:10.5px;align-items:center}
+.foot kbd{display:inline-flex;align-items:center;justify-content:center;min-width:16px;height:16px;padding:0 4px;border-radius:4px;background:#2C2C2E;color:#AEAEB2;font:inherit;font-size:10px;margin-right:3px;box-sizing:border-box}
+.stackbar{display:flex;align-items:center;gap:8px;margin:6px 8px 10px;padding:6px 6px 6px 14px;border-radius:16px;background:#0A84FF;animation:up .35s cubic-bezier(.34,1.3,.5,1)}
+@keyframes up{from{transform:translateY(20px);opacity:0}to{transform:none;opacity:1}}
+.stackbar .t{flex:1;font-size:12.5px;font-weight:600}
+.stackbar .mini{background:rgba(255,255,255,.2)}
+.stackbar .mini.w{background:#fff;color:#0A84FF;font-weight:600}
+.fab{position:absolute;right:14px;bottom:14px;height:40px;padding:0 16px 0 12px;border-radius:20px;background:#0A84FF;display:flex;align-items:center;gap:8px;font-weight:600;font-size:13px;box-shadow:0 6px 18px rgba(10,132,255,.45);cursor:pointer;animation:pp .35s cubic-bezier(.3,1.6,.5,1)}
+/* two panes */
+.pane{display:flex}
+.pv{flex:1;border-left:.5px solid #2C2C2E;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.pv .big{flex:1;border-radius:14px;background:#1C1C1E;padding:12px;font-size:13px;line-height:1.45;overflow:hidden;white-space:pre-wrap;word-break:break-word}
+.pv .meta{color:#8E8E93;font-size:11px}
+/* settings */
+.set{padding:0 14px 14px;overflow:auto;scrollbar-width:none}
+.grp{color:#8E8E93;font-size:10.5px;font-weight:600;letter-spacing:.04em;margin:14px 4px 6px}
+.card{background:#1C1C1E;border-radius:14px;overflow:hidden}
+.li{display:flex;align-items:center;gap:10px;min-height:42px;padding:0 12px;border-top:.5px solid #2C2C2E;font-size:13px}
+.li:first-child{border-top:0}
+.li .t{flex:1}
+.li .s{color:#8E8E93;font-size:11px;display:block}
+.tg{width:40px;height:24px;border-radius:12px;background:#3A3A3C;position:relative;cursor:pointer;transition:background .25s;flex:none}
+.tg::after{content:"";position:absolute;left:2px;top:2px;width:20px;height:20px;border-radius:10px;background:#fff;transition:transform .3s cubic-bezier(.3,1.4,.5,1);box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.tg.on{background:#30D158}.tg.on::after{transform:translateX(16px)}
+.seg{display:flex;background:#2C2C2E;border-radius:9px;padding:2px;gap:2px}
+.seg span{padding:4px 10px;border-radius:7px;font-size:11.5px;color:#AEAEB2;cursor:pointer}
+.seg span.on{background:#636366;color:#fff}
+.stp{display:flex;align-items:center;gap:0;background:#2C2C2E;border-radius:9px;overflow:hidden}
+.stp span{width:28px;height:26px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff}
+.stp b{min-width:34px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
+.kc{display:flex;gap:3px}
+.kc kbd{font:inherit;font-size:11px;min-width:22px;height:24px;padding:0 7px;border-radius:6px;background:#2C2C2E;box-shadow:inset 0 -1px 0 #48484A;display:flex;align-items:center;justify-content:center;box-sizing:border-box;cursor:pointer}
+.kc.rec kbd{background:#0A84FF33;color:#64B5FF;box-shadow:inset 0 0 0 1px #0A84FF}
+.side{display:flex;height:100%}
+.nav{width:150px;padding:12px 8px;border-right:.5px solid #2C2C2E;display:flex;flex-direction:column;gap:2px}
+.nav div{display:flex;align-items:center;gap:8px;height:32px;padding:0 10px;border-radius:9px;color:#AEAEB2;cursor:pointer;font-size:12.5px}
+.nav div.on{background:#1C1C1E;color:#fff}
+/* paste stack (sequence) */
+.isl{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:#000;color:#fff;border-radius:20px;display:flex;align-items:center;gap:10px;padding:0 12px 0 14px;height:40px;font-size:12.5px;box-shadow:0 6px 20px rgba(0,0,0,.3);transition:width .45s cubic-bezier(.32,1.25,.5,1)}
+.cards{position:relative;width:34px;height:26px;flex:none}
+.cards i{position:absolute;left:0;top:0;width:30px;height:22px;border-radius:6px;background:#2C2C2E;box-shadow:0 0 0 1px #000;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:9px;color:#AEAEB2;transition:transform .35s cubic-bezier(.3,1.4,.5,1),opacity .3s}
+.cursorstack{position:absolute;pointer-events:none;transition:left .3s,top .3s}
+.cursorstack .c{position:absolute;width:150px;height:30px;border-radius:9px;background:#000;color:#fff;font-size:11.5px;display:flex;align-items:center;gap:6px;padding:0 9px;box-sizing:border-box;box-shadow:0 4px 12px rgba(0,0,0,.3);white-space:nowrap;overflow:hidden;transition:transform .35s cubic-bezier(.3,1.4,.5,1),opacity .3s}
+.ctl{position:absolute;right:14px;bottom:14px;display:flex;gap:6px}
+.ctl button{background:rgba(0,0,0,.55);color:#fff;border:0;border-radius:10px;padding:8px 12px}
+.toast{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:rgba(0,0,0,.7);color:#fff;font-size:12px;padding:6px 12px;border-radius:12px;opacity:0;transition:opacity .3s}
+</style></head><body>
+<h2 style="margin:0 0 10px;font-size:17px">BlinkClip · neues Win+V-Fenster</h2>
+<div class="row-ui" id="secs"></div>
+<div class="row-ui" id="vars"></div>
+<div class="desc" id="desc"></div>
+<div class="keys" id="keys"></div>
+<div class="st" id="st" tabindex="0"></div>
+<div class="sum" id="sum"></div>
+<script>
+const $=id=>document.getElementById(id);
+const st=$('st');
+/* ---------------- icons (Tabler, MIT) ---------------- */
+const P={search:'M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0M21 21l-6 -6',stack:'M12 4l-8 4l8 4l8 -4l-8 -4M4 12l8 4l8 -4M4 16l8 4l8 -4',
+text:'M4 6l16 0M4 12l10 0M4 18l14 0',link:'M9 15l6 -6M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463',
+code:'M7 8l-4 4l4 4M17 8l4 4l-4 4M14 4l-4 16',image:'M15 8h.01M3 6a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v12a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3v-12M3 16l5 -5c.928 -.893 2.072 -.893 3 0l5 5M14 14l1 -1c.928 -.893 2.072 -.893 3 0l3 3',
+color:'M12 21a9 9 0 0 1 0 -18c4.97 0 9 3.582 9 8c0 1.06 -.474 2.078 -1.318 2.828c-.844 .75 -1.989 1.172 -3.182 1.172h-2.5a2 2 0 0 0 -1 3.75a1.3 1.3 0 0 1 -1 2.25M7.5 10.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M11.5 7.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M15.5 10.5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0',
+address:'M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0',
+file:'M14 3v4a1 1 0 0 0 1 1h4M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2',
+pin:'M9 3.5h6l-1 5 3 3v2H7v-2l3-3zM12 13.5V20',copy:'M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667zM4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1',
+trash:'M4 7l16 0M10 11l0 6M14 11l0 6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3',
+gear:'M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065zM9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0',
+back:'M15 6l-6 6l6 6',x:'M18 6l-12 12M6 6l12 12',enter:'M18 6v6a3 3 0 0 1 -3 3h-10l4 -4m0 8l-4 -4',check:'M5 12l5 5l10 -10',
+history:'M12 8l0 4l2 2M3.05 11a9 9 0 1 1 .5 4m-.5 5v-5h5',camera:'M5 7h1a2 2 0 0 0 2 -2a1 1 0 0 1 1 -1h6a1 1 0 0 1 1 1a2 2 0 0 0 2 2h1a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-9a2 2 0 0 1 2 -2M9 13a3 3 0 1 0 6 0a3 3 0 0 0 -6 0',
+keyboard:'M2 8a2 2 0 0 1 2 -2h16a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2zM6 10l0 .01M10 10l0 .01M14 10l0 .01M18 10l0 .01M6 14l0 .01M18 14l0 .01M10 14l4 .01',
+home:'M5 12l-2 0l9 -9l9 9l-2 0M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7'};
+const I=(n,s=14,c='currentColor',w=2)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block"><path d="${P[n]}"/></svg>`;
+const KC={text:'#8E8E93',link:'#0A84FF',code:'#BF5AF2',image:'#FF9F0A',color:'#30D158',address:'#FF453A',file:'#40C8E0'};
+const ico=(d,s=26)=>d.k==='color'?`<span class="ic" style="width:${s}px;height:${s}px;background:${d.c}"></span>`:`<span class="ic" style="width:${s}px;height:${s}px;background:${KC[d.k]}26;color:${KC[d.k]}">${I(d.k,s*.5)}</span>`;
+/* ---------------- data ---------------- */
+const G=['linear-gradient(135deg,#1d2b64,#f8cdda)','linear-gradient(135deg,#0F2027,#2C5364 55%,#FF9F0A)','linear-gradient(135deg,#355C7D,#6C5B7B 50%,#C06C84)'];
+const D0=[
+ {k:'image',c:'Screenshot',w:1280,h:720,app:'BlinkClip',ago:'jetzt',day:'Heute',g:G[0]},
+ {k:'link',c:'https://github.com/blink-island/releases',app:'Chrome',ago:'2 Min.',day:'Heute'},
+ {k:'text',c:'Treffen wir uns um 18 Uhr am Hauptbahnhof?',app:'WhatsApp',ago:'5 Min.',day:'Heute'},
+ {k:'code',c:'const isl = new Island({ eyes: true });',app:'VS Code',ago:'12 Min.',day:'Heute'},
+ {k:'image',c:'Bild',w:856,h:553,app:'Chrome',ago:'20 Min.',day:'Heute',g:G[1]},
+ {k:'color',c:'#0A84FF',app:'Figma',ago:'1 Std.',day:'Heute'},
+ {k:'address',c:'Alexanderplatz 1, 10178 Berlin',app:'Maps',ago:'gestern',day:'Gestern',pin:true},
+ {k:'text',c:'Danke dir, das passt perfekt so! Ich schicke dir die Unterlagen morgen früh.',app:'Mail',ago:'gestern',day:'Gestern'},
+ {k:'image',c:'Screenshot',w:1920,h:1080,app:'BlinkClip',ago:'gestern',day:'Gestern',g:G[2]},
+ {k:'file',c:'Bericht_Q4.pdf',app:'Explorer',ago:'3 T.',day:'Früher'},
+];
+let D=D0.map((d,i)=>({...d,id:i}));
+const line=d=>d.k==='image'?`${d.c} ${d.w} × ${d.h}`:d.c;
+/* ---------------- state ---------------- */
+const S={sec:0,v:[0,0,0,0],pick:[null,null,null,null],q:'',sel:0,marked:[],stackMode:false,page:'list',setNav:0,rec:-1,doc:[]};
+const set={start:true,winv:true,keep:80,pics:30,secret:true,mode:0,island:true,flash:true,keys:[['Win','V'],['Strg','Alt','S'],['Strg','Alt','V']]};
+/* ---------------- document ---------------- */
+function docHtml(){return `<div class="doc" id="doc">Hallo Tom,<br>hier ist alles von heute: ${S.doc.map(x=>x).join('')}<span class="car"></span></div>`;}
+function insert(d,stack){const h=d.k==='image'?`<span class="pic ins" style="background:${d.g};background-size:cover"></span>`:`<span class="ins">${d.k==='color'?d.c:esc(d.c)}</span>${stack?'<br>':' '}`;S.doc.push(h);}
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+/* ---------------- visible order ---------------- */
+function vis(){const q=S.q.toLowerCase();return D.filter(d=>!q||line(d).toLowerCase().includes(q)||d.app.toLowerCase().includes(q)||(d.k==='image'&&'bild screenshot'.includes(q)));}
+/* variant A: pictures in a row first, then rows by section; nav order follows that */
+function orderA(){const v=vis();const pics=v.filter(d=>d.k==='image');const rows=v.filter(d=>d.k!=='image');const pin=rows.filter(d=>d.pin),rest=rows.filter(d=>!d.pin);return {pics,pin,rest,flat:[...pics,...pin,...rest]};}
+function flat(){return S.v[0]===0?orderA().flat:vis();}
+/* ---------------- window parts ---------------- */
+function eyes(){const dy=Math.min(2,.4+S.sel*.25);return `<div class="eyes"><i><b style="transform:translate(.3px,${dy}px)"></b></i><i><b style="transform:translate(.3px,${dy}px)"></b></i></div>`;}
+function head(){const n=S.marked.length;return `<div class="hd">${eyes()}<div class="srch">${I('search',13)}${S.q?`<span class="q">${esc(S.q)}</span><span class="car" style="height:13px;background:#fff"></span>`:'<span>Tippen zum Suchen</span>'}</div>
+<div class="ib${S.stackMode||n?' on':''}" data-a="stack" title="Stapel-Einfügen">${I('stack',15)}${n?`<span class="n">${n}</span>`:''}</div><div class="ib" data-a="gear" title="Einstellungen">${I('gear',15)}</div></div>`;}
+function markOf(d){const i=S.marked.indexOf(d.id);return i<0?0:i+1;}
+function lead(d){const m=markOf(d);if(S.v[1]===1&&(S.stackMode||S.marked.length))return m?`<span class="num">${m}</span>`:'<span class="chk"></span>';return '';}
+function acts(d){return `<span class="act"><span class="mini" data-a="pin" title="Anheften">${I('pin',13)}</span><span class="mini" data-a="copy" title="Kopieren">${I('copy',13)}</span><span class="mini red" data-a="del" title="Löschen">${I('trash',13)}</span><span class="mini pri" data-a="paste">Einfügen</span></span>`;}
+function rowA(d,fi){const m=markOf(d),on=fi===S.sel;const meta=S.v[1]===0&&m?`<span class="num">${m}</span>`:`<span class="a">${d.app} · ${d.ago}</span>`;
+ const t=d.k==='code'?`<span style="font-family:Consolas,monospace;color:#D7B4FF;font-size:12px">${esc(d.c)}</span>`:d.k==='link'?`<span style="color:#64B5FF">${esc(d.c)}</span>`:esc(line(d));
+ return `<div class="r${on?' sel':''}" data-i="${fi}">${lead(d)}${ico(d)}<div class="t">${t}</div>${meta}${S.v[1]===0&&m&&on?'':acts(d)}</div>`;}
+function foot(){const n=S.marked.length;return `<div class="foot"><span><kbd>↵</kbd>${n?n+' einfügen':'einfügen'}</span><span><kbd>tab</kbd>${n?'markieren':'Stapel'}</span><span><kbd>⇧</kbd><kbd>↵</kbd>reiner Text</span><span><kbd>esc</kbd></span></div>`;}
+function bottom(){return S.marked.length?(S.v[1]===0?stackUi():'<div style="height:62px"></div>'+stackUi()):foot();}
+function stackUi(){const n=S.marked.length;if(!n)return '';
+ if(S.v[1]===0)return `<div class="stackbar"><span class="t">${n} markiert</span><span class="mini" data-a="unmark">Aufheben</span><span class="mini w" data-a="pastemany">${I('enter',13)} Alle einfügen</span></div>`;
+ return `<div class="fab" data-a="pastemany">${I('stack',16)} ${n} einfügen</div>`;}
+/* A · große Liste */
+function winA(){const o=orderA();let fi=0;let h=head();
+ if(o.pics.length){h+=`<div class="pics">${o.pics.map(d=>{const i=fi++;const m=markOf(d);return `<div class="pc${i===S.sel?' sel':''}" data-i="${i}"><div class="im" style="background-image:${d.g}"></div><small>${d.ago}</small>${m?`<span class="num">${m}</span>`:''}</div>`;}).join('')}</div>`;
+  const s=o.flat[S.sel];if(s&&s.k==='image')h+=`<div class="picbar"><span class="t">${s.c} · ${s.w} × ${s.h} <span style="color:#8E8E93">· ${s.app}</span></span><span class="mini" data-a="copy">${I('copy',13)}</span><span class="mini red" data-a="del">${I('trash',13)}</span><span class="mini pri" data-a="paste">Einfügen</span></div>`;}
+ h+='<div class="list">';
+ if(o.pin.length){h+='<div class="sec">ANGEHEFTET</div>'+o.pin.map(d=>rowA(d,fi++)).join('');}
+ let day='';o.rest.forEach(d=>{if(d.day!==day){day=d.day;h+=`<div class="sec">${day.toUpperCase()}</div>`;}h+=rowA(d,fi++);});
+ if(!o.flat.length)h+='<div style="text-align:center;color:#8E8E93;padding:24px">Nichts gefunden</div>';
+ h+='</div>'+bottom();
+ return {w:430,h};}
+/* B · Liste + Vorschau */
+function winB(){const v=vis();const s=v[S.sel];let list=v.map((d,i)=>{const m=markOf(d);return `<div class="r${i===S.sel?' sel':''}" data-i="${i}" style="min-height:36px">${lead(d)}${d.k==='image'?`<span class="ic" style="width:34px;height:24px;border-radius:6px;background:${d.g}"></span>`:ico(d,24)}<div class="t" style="font-size:12.5px">${esc(line(d))}</div>${S.v[1]===0&&m?`<span class="num">${m}</span>`:`<span class="a">${d.ago}</span>`}</div>`;}).join('');
+ let pv='';if(s){const big=s.k==='image'?`<div style="flex:1;border-radius:10px;background:${s.g};min-height:140px"></div>`:s.k==='color'?`<div style="height:120px;border-radius:10px;background:${s.c}"></div><div style="margin-top:8px;font-size:15px;font-weight:600">${s.c}</div>`:esc(s.c);
+  pv=`<div class="pv"><div class="meta">${ico(s,18).replace('class="ic"','class="ic" style="display:inline-flex;vertical-align:middle;margin-right:6px"')}${s.app} · ${s.ago}${s.k==='image'?` · ${s.w} × ${s.h}`:''}</div><div class="big">${big}</div><div style="display:flex;gap:6px;justify-content:flex-end"><span class="mini" data-a="pin">${I('pin',13)}</span><span class="mini" data-a="copy">${I('copy',13)}</span><span class="mini red" data-a="del">${I('trash',13)}</span><span class="mini pri" data-a="paste">${I('enter',13)} Einfügen</span></div></div>`;}
+ const h=head()+`<div class="pane" style="height:380px;margin-top:10px"><div style="width:270px;overflow:hidden;padding-top:2px">${list}</div>${pv}</div>`+bottom();
+ return {w:640,h};}
+/* C · Mini-Liste, größer */
+function winC(){const v=vis();let h=head()+'<div style="padding:8px 0 2px">';
+ v.slice(0,8).forEach((d,i)=>{const on=i===S.sel,m=markOf(d);const pic=d.k==='image';
+  h+=`<div class="r${on?' sel':''}" data-i="${i}" style="${on?'background:#0A84FF;':''}${pic&&on?'min-height:96px;':''}">${lead(d)}${pic?`<span class="ic" style="width:${on?120:36}px;height:${on?76:24}px;border-radius:${on?10:6}px;background:${d.g};transition:all .3s"></span>`:ico(d,24)}<div class="t">${esc(line(d))}</div>${S.v[1]===0&&m?`<span class="num" style="${on?'background:#fff;color:#0A84FF':''}">${m}</span>`:`<span class="a" style="${on?'color:#E6F1FB':''}">${on?'↵':d.ago}</span>`}</div>`;});
+ h+='</div>'+bottom();
+ return {w:390,h};}
+/* ---------------- settings ---------------- */
+const tg=(k)=>`<span class="tg${set[k]?' on':''}" data-t="${k}"></span>`;
+const stp=(k,step)=>`<span class="stp"><span data-s="${k}" data-d="${-step}">−</span><b>${set[k]}</b><span data-s="${k}" data-d="${step}">+</span></span>`;
+const kc=(i)=>`<span class="kc${S.rec===i?' rec':''}" data-k="${i}">${S.rec===i?'<kbd>Tasten drücken …</kbd>':set.keys[i].map(k=>`<kbd>${k}</kbd>`).join('')}</span>`;
+const GROUPS=[['Allgemein','home',()=>`<div class="card"><div class="li"><span class="t">Mit Windows starten</span>${tg('start')}</div><div class="li"><span class="t">Win + V übernehmen<span class="s">aus = Windows' eigene Liste</span></span>${tg('winv')}</div><div class="li"><span class="t" style="color:#FF453A;cursor:pointer" data-a="clear">Verlauf leeren</span></div></div>`],
+ ['Verlauf','history',()=>`<div class="card"><div class="li"><span class="t">Einträge behalten</span>${stp('keep',10)}</div><div class="li"><span class="t">Davon Bilder<span class="s">Bilder liegen nur im Arbeitsspeicher</span></span>${stp('pics',5)}</div><div class="li"><span class="t">Passwörter nach 1 Minute löschen</span>${tg('secret')}</div></div>`],
+ ['Screenshot','camera',()=>`<div class="card"><div class="li"><span class="t">Startet mit</span><span class="seg">${['Bereich','Fenster','Ganz'].map((x,i)=>`<span data-m="${i}" class="${set.mode===i?'on':''}">${x}</span>`).join('')}</span></div><div class="li"><span class="t">Vorschau-Insel<span class="s">zeigt das Bild kurz oben an</span></span>${tg('island')}</div><div class="li"><span class="t">Blitz beim Auslösen</span>${tg('flash')}</div></div>`],
+ ['Tastenkürzel','keyboard',()=>`<div class="card"><div class="li"><span class="t">Liste öffnen</span>${kc(0)}</div><div class="li"><span class="t">Screenshot</span>${kc(1)}</div><div class="li"><span class="t">Kopier-Stapel an/aus</span>${kc(2)}</div></div><div style="color:#8E8E93;font-size:11px;margin:8px 4px">Klick auf ein Kürzel, dann die neuen Tasten drücken. Esc bricht ab.</div>`]];
+function setPage(){return `<div class="hd"><div class="ib" data-a="back">${I('back',15)}</div><div style="flex:1;font-size:14px;font-weight:600;padding-left:2px">Einstellungen</div>${eyes()}</div><div class="set" style="max-height:470px">${GROUPS.map(g=>`<div class="grp">${g[0].toUpperCase()}</div>${g[2]()}`).join('')}</div>`;}
+function setSide(){return `<div class="side" style="height:440px"><div class="nav"><div style="color:#fff;font-weight:600;cursor:default;margin-bottom:6px">${eyes()}&nbsp;BlinkClip</div>${GROUPS.map((g,i)=>`<div class="${S.setNav===i?'on':''}" data-n="${i}">${I(g[1],15)}${g[0]}</div>`).join('')}</div><div class="set" style="flex:1;padding-top:6px"><div class="grp" style="font-size:13px;color:#fff;letter-spacing:0;margin-top:12px">${GROUPS[S.setNav][0]}</div>${GROUPS[S.setNav][2]()}</div></div>`;}
+/* ---------------- copy stack (Strg+V der Reihe nach) ---------------- */
+const CS={items:[],out:0,on:false};
+function csScene(){const v=S.v[2];const left=CS.items.length-CS.out;
+ let h=docHtml();
+ if(v===0){const nx=CS.items[CS.out];h+=`<div class="isl">${eyes()}${CS.on?`<div class="cards">${CS.items.slice(CS.out).slice(0,3).reverse().map((d,i,a)=>`<i style="transform:translate(${(a.length-1-i)*3}px,${-(a.length-1-i)*3}px)">${d.k==='image'?'▣':'T'}</i>`).join('')}</div><span style="font-weight:600">Stapel</span><span style="color:#8E8E93">${left?`${left} übrig · nächstes: ${esc(line(nx)).slice(0,26)}`:'leer'}</span>`:'<span style="color:#8E8E93">Kopier-Stapel aus</span>'}</div>`;}
+ else{h+=`<div class="cursorstack" style="left:${300}px;top:${70+Math.min(4,S.doc.length)*0}px">${CS.on?CS.items.slice(CS.out).slice(0,3).map((d,i)=>`<div class="c" style="transform:translate(${i*5}px,${i*6}px) scale(${1-i*.04});opacity:${1-i*.25};z-index:${10-i}">${ico(d,16)}<span style="overflow:hidden;text-overflow:ellipsis">${esc(line(d))}</span>${i===0?`<span style="margin-left:auto;color:#8E8E93">${left}</span>`:''}</div>`).join(''):''}</div>`;}
+ h+=`<div class="ctl"><button data-c="on">${CS.on?'Stapel beenden':'Kopier-Stapel starten (Strg+Alt+V)'}</button><button data-c="copy" ${CS.on?'':'disabled'}>Strg+C: etwas kopieren</button><button data-c="paste" ${CS.on?'':'disabled'}>Strg+V</button></div><div class="toast" id="toast"></div>`;
+ return h;}
+const SAMPLES=[D0[2],D0[1],D0[0],D0[3]];
+function toast(t){const e=$('toast');if(!e)return;e.textContent=t;e.style.opacity=1;clearTimeout(e._t);e._t=setTimeout(()=>e.style.opacity=0,1500);}
+/* ---------------- sections ---------------- */
+const SEC=[
+ {k:'Fenster',v:[['A','Große Liste','Wie Blinks Clipboard-Seite (Design A): 430 px breit. Bilder stehen oben als runde Vorschauen in einer Reihe, darunter die Abschnitte Angeheftet, Heute, Gestern, Früher mit Art-Symbol, Text, App und Alter. Die gewählte Zeile zeigt ihre Knöpfe: Anheften, Kopieren, Löschen, Einfügen.'],
+  ['B','Liste + Vorschau','640 px breit, zweigeteilt: links die Liste, rechts der gewählte Eintrag groß (ganzer Text, Bild, Farbe) mit App, Alter und den Knöpfen darunter. Gut für lange Texte und Screenshots.'],
+  ['C','Mini-Liste, größer','Der heutige Aufbau, aber 390 px breit, größere Zeilen und Schrift, bis zu 8 Einträge. Die gewählte Zeile ist blau; ein gewähltes Bild klappt groß auf.']]},
+ {k:'Stapel markieren',v:[['A','Nummern + Leiste','Tab oder Strg + Klick markiert, die Einträge bekommen blaue Nummern (Reihenfolge = Einfüge-Reihenfolge). Unten erscheint eine blaue Leiste „3 markiert · Aufheben · Alle einfügen“. Klick auf „Alle einfügen“ oder Enter fügt ein.'],
+  ['B','Kreise + Knopf','Der Stapel-Knopf oben schaltet in den Auswahl-Modus: vor jeder Zeile ein Kreis, Klick füllt ihn mit der Nummer. Ein schwebender blauer Knopf „3 einfügen“ unten rechts fügt alle ein.']]},
+ {k:'Kopier-Stapel',v:[['A','Insel oben','Kopier-Stapel starten (Strg + Alt + V oder im Fenster): Alles, was du jetzt kopierst, kommt auf den Stapel. Jedes Strg + V fügt den nächsten Eintrag in der Kopier-Reihenfolge ein. Oben zeigt eine kleine Insel mit Augen, wie viele noch übrig sind und was als Nächstes kommt.'],
+  ['B','Kärtchen am Cursor','Wie A, aber statt der Insel schweben die nächsten Einträge als kleiner Kartenstapel neben der Schreibstelle; jedes Strg + V nimmt die oberste Karte weg.']]},
+ {k:'Einstellungen',v:[['A','Seite im Fenster','Das Zahnrad oben im Fenster schiebt die Einstellungen als eigene Seite herein (Zurück-Pfeil oben links). Gruppen wie in iOS: Allgemein, Verlauf, Screenshot, Tastenkürzel.'],
+  ['B','Eigenes Fenster','Das Zahnrad öffnet ein größeres Einstellungsfenster in der Bildschirmmitte, links die Bereiche, rechts die Einstellungen des Bereichs.']]},
+];
+const KEYS=['<kbd>↑</kbd> <kbd>↓</kbd> wählen · tippen = suchen · <kbd>Enter</kbd> einfügen · <kbd>Tab</kbd> markieren · <kbd>Esc</kbd> zurück. Die Maus geht auch: Zeilen anklicken, Knöpfe benutzen.',
+ '<kbd>Tab</kbd> oder <kbd>Strg</kbd> + Klick markiert; im Modus B einfach anklicken. Probier „Alle einfügen“: die Einträge landen der Reihe nach im Dokument.',
+ 'Knöpfe unten rechts: Stapel starten, ein paar Dinge kopieren, dann mehrmals Strg + V.',
+ 'Schalter, Zahlen und Kürzel sind anklickbar.'];
+/* ---------------- render ---------------- */
+function ui(){$('secs').innerHTML=SEC.map((s,i)=>`<button data-sec="${i}" class="${i===S.sec?'on':''}">${i+1} · ${s.k}${S.pick[i]!==null?' ✓':''}</button>`).join('');
+ const s=SEC[S.sec];$('vars').innerHTML=s.v.map((v,i)=>`<button data-var="${i}" class="${i===S.v[S.sec]?'on':''}">${v[0]} · ${v[1]}</button>`).join('')+`<button id="take" style="margin-left:auto">${S.pick[S.sec]===S.v[S.sec]?'✓ Gewählt':'Diese nehmen'}</button>`;
+ $('desc').textContent=s.v[S.v[S.sec]][2];$('keys').innerHTML=KEYS[S.sec];
+ $('sum').innerHTML='<b>Deine Auswahl:</b> '+SEC.map((x,i)=>`${x.k} ${S.pick[i]===null?'–':x.v[S.pick[i]][0]+' · '+x.v[S.pick[i]][1]}`).join(' &nbsp;|&nbsp; ')+' &nbsp;— schreib mir die Auswahl einfach in den Chat.';
+ document.querySelectorAll('[data-sec]').forEach(b=>b.onclick=()=>{S.sec=+b.dataset.sec;reset();ui();draw(true);});
+ document.querySelectorAll('[data-var]').forEach(b=>b.onclick=()=>{S.v[S.sec]=+b.dataset.var;reset();ui();draw(true);});
+ $('take').onclick=()=>{S.pick[S.sec]=S.v[S.sec];if(S.sec<SEC.length-1&&S.pick[S.sec+1]===null){S.sec++;reset();}ui();draw(true);};}
+function reset(){S.q='';S.sel=0;S.marked=[];S.stackMode=S.sec===1&&S.v[1]===1;S.page=S.sec===3?'set':'list';S.rec=-1;S.doc=[];CS.items=[];CS.out=0;CS.on=false;D=D0.map((d,i)=>({...d,id:i}));
+ if(S.sec===1&&S.v[1]===0){S.marked=[2,1];}}
+function draw(anim){
+ if(S.sec===2){st.innerHTML=csScene();const cs=st.querySelector('.cursorstack');if(cs){const c=st.querySelector('.doc .car').getBoundingClientRect(),b=st.getBoundingClientRect();cs.style.left=(c.left-b.left+6)+'px';cs.style.top=(c.bottom-b.top+8)+'px';}return;}
+ let w,h,x=40,y=128;
+ if(S.page==='set'&&S.sec===3&&S.v[3]===1){w=600;h=setSide();x=Math.round((st.clientWidth-600)/2);y=70;}
+ else if(S.page==='set'){w=S.v[0]===1?640:S.v[0]===2?390:430;h=setPage();}
+ else{const r=[winA,winB,winC][S.v[0]]();w=r.w;h=r.h;}
+ st.innerHTML=docHtml()+`<div class="pop" id="pop" style="left:${x}px;top:${y}px;width:${w}px;${anim?'':'animation:none'}">${h}</div>`;}
+/* ---------------- actions ---------------- */
+function cur(){return flat()[S.sel];}
+function toggleMark(d){const i=S.marked.indexOf(d.id);if(i<0)S.marked.push(d.id);else S.marked.splice(i,1);}
+function paste(d){insert(d,false);draw(false);flashIns();}
+async function pasteMany(){const list=S.marked.map(id=>D.find(d=>d.id===id)).filter(Boolean);S.marked=[];S.stackMode=S.sec===1&&S.v[1]===1;
+ for(const d of list){insert(d,list.every(x=>x.k!=='image'));draw(false);flashIns();await new Promise(r=>setTimeout(r,320));}}
+function flashIns(){setTimeout(()=>document.querySelectorAll('.ins').forEach(e=>e.style.background='transparent'),80);}
+st.addEventListener('click',e=>{const t=e.target;st.focus();
+ const c=t.closest('[data-c]');if(c){const k=c.dataset.c;if(k==='on'){CS.on=!CS.on;CS.items=[];CS.out=0;}
+  if(k==='copy'&&CS.on){const d=SAMPLES[CS.items.length%SAMPLES.length];CS.items.push(d);draw();toast('kopiert: '+line(d));return;}
+  if(k==='paste'&&CS.on){const d=CS.items[CS.out];if(d){CS.out++;insert(d,false);draw();flashIns();if(CS.out>=CS.items.length)toast('Stapel leer, Strg + V fügt wieder normal ein');return;}}
+  draw();return;}
+ const a=t.closest('[data-a]')?.dataset.a;
+ const tgl=t.closest('[data-t]');if(tgl){set[tgl.dataset.t]=!set[tgl.dataset.t];draw(false);return;}
+ const sp=t.closest('[data-s]');if(sp){const k=sp.dataset.s;set[k]=Math.max(5,Math.min(200,set[k]+ +sp.dataset.d));draw(false);return;}
+ const sm=t.closest('[data-m]');if(sm){set.mode=+sm.dataset.m;draw(false);return;}
+ const kk=t.closest('[data-k]');if(kk){S.rec=+kk.dataset.k;draw(false);return;}
+ const nv=t.closest('[data-n]');if(nv){S.setNav=+nv.dataset.n;draw(false);return;}
+ if(a==='gear'){S.page='set';draw(true);return;}
+ if(a==='back'){S.page='list';draw(true);return;}
+ if(a==='clear'){D=[];S.page='list';draw(false);return;}
+ if(a==='stack'){S.stackMode=!S.stackMode;if(!S.stackMode&&S.v[1]===1)S.marked=[];draw(false);return;}
+ if(a==='unmark'){S.marked=[];draw(false);return;}
+ if(a==='pastemany'){pasteMany();return;}
+ const it=t.closest('[data-i]');if(!it)return;const i=+it.dataset.i;S.sel=i;const d=cur();
+ if(a==='paste'){paste(d);return;}
+ if(a==='copy'){return;}
+ if(a==='del'){D=D.filter(x=>x.id!==d.id);S.marked=S.marked.filter(x=>x!==d.id);draw(false);return;}
+ if(a==='pin'){d.pin=!d.pin;draw(false);return;}
+ if(e.ctrlKey||S.stackMode&&S.v[1]===1||(S.sec===1&&S.v[1]===1)){toggleMark(d);draw(false);return;}
+ draw(false);});
+st.addEventListener('dblclick',e=>{const it=e.target.closest('[data-i]');if(it&&!e.target.closest('[data-a]')){S.sel=+it.dataset.i;paste(cur());}});
+st.addEventListener('keydown',e=>{
+ if(S.rec>=0){e.preventDefault();if(e.key==='Escape'){S.rec=-1;draw(false);return;}if(['Control','Alt','Shift','Meta'].includes(e.key))return;
+  const k=[];if(e.ctrlKey)k.push('Strg');if(e.altKey)k.push('Alt');if(e.shiftKey)k.push('Umschalt');if(e.metaKey)k.push('Win');k.push(e.key.length===1?e.key.toUpperCase():e.key);set.keys[S.rec]=k;S.rec=-1;draw(false);return;}
+ if(S.sec===2||S.page==='set'){if(e.key==='Escape'&&S.page==='set'&&S.sec!==3){S.page='list';draw(true);}return;}
+ const n=flat().length;
+ if(e.key==='ArrowDown'||e.key==='ArrowRight'){e.preventDefault();S.sel=Math.min(n-1,S.sel+1);draw(false);}
+ else if(e.key==='ArrowUp'||e.key==='ArrowLeft'){e.preventDefault();S.sel=Math.max(0,S.sel-1);draw(false);}
+ else if(e.key==='Tab'){e.preventDefault();const d=cur();if(d){toggleMark(d);if(S.sel<n-1)S.sel++;}draw(false);}
+ else if(e.key==='Enter'){e.preventDefault();if(S.marked.length)pasteMany();else if(cur())paste(cur());}
+ else if(e.key==='Escape'){if(S.marked.length){S.marked=[];draw(false);}else{S.q='';draw(false);}}
+ else if(e.key==='Backspace'){S.q=S.q.slice(0,-1);S.sel=0;draw(false);}
+ else if(e.key.length===1&&!e.ctrlKey){S.q+=e.key;S.sel=0;draw(false);}});
+reset();ui();draw(true);st.focus();
+</script>
+</body></html>

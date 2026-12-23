@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Screenshot-Insel aufklappen – drei Varianten</title>
+<style>
+  body { margin: 0; background: #0d0d0f; color: #fff; font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+  header { padding: 18px 24px 4px; }
+  h1 { font-size: 18px; margin: 0 0 4px; font-weight: 600; }
+  p.sub { margin: 0; color: #8E8E93; font-size: 13px; }
+  .bar { display: flex; gap: 8px; padding: 12px 24px; align-items: center; flex-wrap: wrap; }
+  .tab { background: #1C1C1E; border: 0; color: #fff; border-radius: 12px; padding: 8px 14px; font: inherit; font-size: 13px; cursor: pointer; text-align: left; font-weight: 600; }
+  .tab small { display: block; color: #AEAEB2; font-size: 11px; font-weight: 400; }
+  .tab.on { background: #0A84FF; }
+  .tab.on small { color: #dce9ff; }
+  .ctl { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+  .btn { background: #2C2C2E; border: 0; color: #fff; border-radius: 10px; padding: 7px 12px; font: inherit; font-size: 12.5px; cursor: pointer; }
+  .btn.on { background: #3A3A3C; box-shadow: inset 0 0 0 1px #636366; }
+  #clock { font-variant-numeric: tabular-nums; color: #8E8E93; font-size: 12px; width: 70px; text-align: right; }
+  #holder { margin: 4px 24px 10px; }
+  #stage { position: relative; width: 1100px; height: 600px; border-radius: 14px; overflow: hidden; transform-origin: 0 0;
+    background: radial-gradient(120% 90% at 80% 110%, #c48c6c 0%, #5a6f9c 45%, #1d2b4a 100%); }
+  .win { position: absolute; left: 230px; top: 150px; width: 640px; height: 400px; background: #1f1f22; border-radius: 10px; box-shadow: 0 20px 50px rgba(0,0,0,.35); overflow: hidden; }
+  .win .tb { height: 34px; background: #2a2a2e; display: flex; align-items: center; padding: 0 14px; font-size: 12px; color: #c7c7cc; gap: 8px; }
+  .win .ln { position: absolute; left: 24px; height: 8px; border-radius: 4px; background: #3a3a3f; }
+  #card { position: absolute; left: 380px; top: 250px; width: 300px; height: 170px; background-size: 100% 100%; }
+  #sel { position: absolute; left: 380px; top: 250px; width: 300px; height: 170px; box-shadow: 0 0 0 1.5px #fff, 0 0 0 2.5px rgba(0,0,0,.25), 0 0 0 9999px rgba(0,0,0,.28); }
+  #sel .size { position: absolute; left: 50%; top: 182px; transform: translateX(-50%); background: rgba(0,0,0,.78); border-radius: 9px; padding: 3px 9px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+  #sel i { position: absolute; width: 8px; height: 8px; border-radius: 4px; background: #fff; }
+  #crop { position: absolute; left: 380px; top: 250px; width: 300px; height: 170px; background-size: 100% 100%; box-shadow: 0 8px 26px rgba(0,0,0,.35); transform-origin: 50% 50%; z-index: 7; }
+  #flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 4; }
+  #pill { position: absolute; overflow: hidden; z-index: 6; }
+  .eye { position: absolute; width: 9px; height: 16px; border-radius: 4.5px; background: #fff; overflow: hidden; }
+  .pup { position: absolute; left: 1.4px; top: 3px; width: 6.2px; height: 10px; border-radius: 3px; background: #101014; }
+  .lt, .lb { position: absolute; left: -1px; width: 11px; }
+  .lt { top: 0; border-radius: 0 0 5.5px 5.5px; }
+  .lb { bottom: 0; border-radius: 5.5px 5.5px 0 0; }
+  #pv { position: absolute; left: 12px; top: 12px; width: 406px; display: grid; grid-template-columns: auto 1fr auto; align-items: center; }
+  #thumb { width: 104px; height: 59px; border-radius: 8px; background-size: 100% 100%; transform-origin: 50% 50%; }
+  #texts { margin: 0 8px 0 12px; min-width: 0; }
+  #texts div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #t1 { font-size: 13.5px; font-weight: 600; }
+  #t2 { font-size: 11.5px; color: #AEAEB2; margin-top: 2px; }
+  #t3 { font-size: 11px; color: #8E8E93; margin-top: 4px; }
+  #x { align-self: start; width: 22px; height: 22px; border-radius: 11px; background: rgba(255,255,255,.14); display: grid; place-items: center; }
+  .desc { margin: 0 24px 30px; max-width: 1100px; color: #C7C7CC; font-size: 13.5px; line-height: 1.55; }
+  .desc b { color: #fff; }
+  .desc ol { margin: 6px 0 0; padding-left: 20px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Screenshot-Insel: wie sie aufklappt</h1>
+  <p class="sub">Drei Varianten. Läuft endlos; mit Zeitlupe sieht man jede Phase. Sag mir einfach den Buchstaben.</p>
+</header>
+<div class="bar">
+  <button class="tab on" data-v="A">A · Jetzt<small>schlucken, warten, dann Vorschau</small></button>
+  <button class="tab" data-v="B">B · Bild landet in der Vorschau<small>ohne Blitz – so ist es eingebaut</small></button>
+  <button class="tab" data-v="C">C · Schlucken &amp; ausspucken<small>verspielt, Insel klappt mit Schwung auf</small></button>
+  <div class="ctl">
+    <span id="clock">t = 0.00 s</span>
+    <button class="btn on" data-s="1">1×</button>
+    <button class="btn" data-s=".5">½×</button>
+    <button class="btn" data-s=".2">⅕×</button>
+    <button class="btn" id="again">↻ Nochmal</button>
+  </div>
+</div>
+<div id="holder">
+  <div id="stage">
+    <div class="win">
+      <div class="tb">● ● ●&nbsp;&nbsp; Bericht – Dezember</div>
+      <div class="ln" style="top:58px;width:220px;background:#55555c"></div>
+      <div class="ln" style="top:80px;width:540px"></div>
+      <div class="ln" style="top:96px;width:500px"></div>
+      <div class="ln" style="top:112px;width:420px"></div>
+      <div class="ln" style="top:290px;width:110px"></div>
+      <div class="ln" style="top:306px;width:90px"></div>
+      <div class="ln" style="top:322px;width:120px"></div>
+    </div>
+    <div id="card"></div>
+    <div id="sel"><i style="left:-4px;top:-4px"></i><i style="right:-4px;top:-4px"></i><i style="left:-4px;bottom:-4px"></i><i style="right:-4px;bottom:-4px"></i><div class="size">300 × 170</div></div>
+    <div id="flash"></div>
+    <div id="crop"></div>
+    <div id="pill">
+      <div class="eye" id="e0"><div class="pup"></div><div class="lt"></div><div class="lb"></div></div>
+      <div class="eye" id="e1"><div class="pup"></div><div class="lt"></div><div class="lb"></div></div>
+      <div id="pv">
+        <div id="thumb"></div>
+        <div id="texts"><div id="t1">Screenshot</div><div id="t2">300 × 170 · schon in der Zwischenablage</div><div id="t3">Win + V: alle Einträge und Stapel</div></div>
+        <div id="x"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#EBEBF5" stroke-width="2.6" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="desc" id="desc"></div>
+
+<script>
+// ---------------------------------------------------------------- the picture that is "shot"
+const bars = [38, 52, 44, 70, 62, 84, 76, 98, 90, 112].map((h, i) =>
+  `<rect x='${18 + i * 27}' y='${152 - h}' width='17' height='${h}' rx='3' fill='${i > 6 ? '#30D158' : '#0A84FF'}' opacity='${.55 + i * .045}'/>`).join('');
+const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='300' height='170' viewBox='0 0 300 170'><rect width='300' height='170' fill='#262a33'/>` +
+  `<text x='16' y='27' font-family='Segoe UI,sans-serif' font-size='14' font-weight='600' fill='#fff'>Umsatz Dezember</text>` +
+  `<text x='16' y='44' font-family='Segoe UI,sans-serif' font-size='11' fill='#9aa0aa'>+18 % zum Vormonat</text>${bars}</svg>`;
+const url = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+for (const id of ['card', 'crop', 'thumb']) document.getElementById(id).style.backgroundImage = url;
+
+// ---------------------------------------------------------------- the design's curves (same as BlinkClip's Curve)
+const Cl = x => Math.min(1, Math.max(0, x));
+const Sm = x => { x = Cl(x); return x * x * (3 - 2 * x); };
+const Seg = (u, a, b) => Sm((u - a) / (b - a));
+const Hold = (u, a, b, c, d) => Seg(u, a, b) * (1 - Seg(u, c, d));
+const Bump = (u, c, d) => u >= c && u <= c + d ? Math.sin(Math.PI * (u - c) / d) : 0;
+const Osc = (u, a, amp, f, d) => u >= a ? amp * Math.exp(-(u - a) * d) * Math.cos((u - a) * f) : 0;
+const Lerp = (a, b, t) => a + (b - a) * t;
+function Bez(x1, y1, x2, y2, t) {
+  if (t <= 0) return 0; if (t >= 1) return 1;
+  const B = (a, b, s) => 3 * a * (1 - s) * (1 - s) * s + 3 * b * (1 - s) * s * s + s * s * s;
+  let lo = 0, hi = 1, s = t;
+  for (let i = 0; i < 24; i++) { const x = B(x1, x2, s); if (Math.abs(x - t) < 1e-5) break; if (x < t) lo = s; else hi = s; s = (lo + hi) / 2; }
+  return B(y1, y2, s);
+}
+class Spring {
+  constructor(r, d, x) { this.k = (2 * Math.PI / r) ** 2; this.c = 4 * Math.PI * d / r; this.x = x; this.v = 0; this.target = x; }
+  step(dt) {
+    dt = Math.min(dt, .25); const n = Math.max(1, Math.ceil(dt * 240)), h = dt / n;
+    for (let i = 0; i < n; i++) { const a = -this.k * (this.x - this.target) - this.c * this.v; this.v += a * h; this.x += this.v * h; }
+    return this.x;
+  }
+}
+
+// ---------------------------------------------------------------- stage geometry
+const W = 1100, G = 12, PW = 430, TW = 104, TH = 59, PH = Math.max(70, 24 + TH);
+const C0 = { x: 380, y: 250, w: 300, h: 170 };
+const $ = id => document.getElementById(id);
+const pill = $('pill'), crop = $('crop'), sel = $('sel'), flashEl = $('flash');
+const eyes = [$('e0'), $('e1')].map(e => ({ root: e, pup: e.children[0], lt: e.children[1], lb: e.children[2] }));
+const thumb = $('thumb'), texts = [$('t1'), $('t2'), $('t3')], xBtn = $('x');
+
+let P = { x: 0, y: 0, w: 120, h: 34 }; // where the pill is now (for the flying picture's target)
+
+function drawPill(w, h, r, poy, op, flash) {
+  const left = (W - w) / 2, top = G + poy;
+  P = { x: left, y: top, w, h };
+  const g = Math.round(232 * flash), b = Math.round(236 * flash);
+  pill.style.cssText = `left:${left}px;top:${top}px;width:${w}px;height:${h}px;border-radius:${Math.min(r, h / 2)}px;opacity:${op};background:rgb(${g},${g},${b})`;
+  return `rgb(${g},${g},${b})`;
+}
+function drawEyes(cx, cy, p, ink, op, scale = 1) {
+  eyes.forEach((e, i) => {
+    const x = cx + (i ? 7.25 : -7.25) * scale;
+    e.root.style.left = (x - 4.5) + 'px';
+    e.root.style.top = (cy - 8 + (p.eoy || 0)) + 'px';
+    e.root.style.transform = `scale(${p.sx * scale},${p.sy * scale})`;
+    e.root.style.opacity = op;
+    e.root.style.display = op <= 0 ? 'none' : '';
+    e.pup.style.transform = `translate(${Math.max(-.9, Math.min(.9, p.px || 0))}px,${Math.max(-2.5, Math.min(2.5, p.py || 0))}px) scale(${p.pup})`;
+    e.lt.style.background = e.lb.style.background = ink;
+    e.lt.style.height = 17 * Cl(p.lt || 0) + 'px';
+    e.lb.style.height = 17 * Cl(p.lb || 0) + 'px';
+  });
+}
+function shotScene(t) {
+  // selection until the shutter; then the still goes and only the cut-out stays
+  sel.style.display = t < .6 ? '' : 'none';
+  sel.style.opacity = 1;
+  flashEl.style.opacity = .55 * Seg(t, .59, .62) * (1 - Seg(t, .62, .97));
+}
+/** the cut-out flies along an arc that passes 30 px above the middle; k = its size, op = opacity, rad = corners */
+function flyTo(q, tx, ty, k, op, rad = 2) {
+  const fx = C0.x + C0.w / 2, fy = C0.y + C0.h / 2;
+  const mx = (fx + tx) / 2, my = (fy + ty) / 2 - 30;
+  const cx = 2 * mx - (fx + tx) / 2, cy = 2 * my - (fy + ty) / 2;
+  const a = 1 - q;
+  const x = a * a * fx + 2 * a * q * cx + q * q * tx, y = a * a * fy + 2 * a * q * cy + q * q * ty;
+  crop.style.display = '';
+  crop.style.transform = `translate(${x - fx}px,${y - fy}px) scale(${k})`;
+  crop.style.opacity = op;
+  crop.style.borderRadius = rad / k + 'px';
+  return { x, y };
+}
+function cropRest(t) { // after the shutter it lies there for a moment, lifted
+  crop.style.display = t >= .6 ? '' : 'none';
+  crop.style.transform = 'none'; crop.style.opacity = 1; crop.style.borderRadius = '2px';
+}
+function stagger(el, t, a, dist = 10) {
+  const p = Seg(t, a, a + .28);
+  el.style.opacity = p;
+  el.style.transform = `translateX(${dist * (1 - p)}px)`;
+  el.style.filter = p >= 1 ? 'none' : `blur(${4 * (1 - p)}px)`;
+}
+function pvAll(v, blur) {
+  for (const el of [thumb, ...texts, xBtn]) { el.style.opacity = v; el.style.transform = 'none'; el.style.filter = v >= 1 ? 'none' : `blur(${blur * (1 - v)}px)`; }
+}
+const look = (from, to, k) => Math.max(-1, Math.min(1, (to - from) / k));
+
+// ---------------------------------------------------------------- A · how it is now (BlinkClip 1.0, design 6.2/6.3)
+const A = {
+  end: 5.4,
+  init() { this.w = new Spring(.5, .78, 70); this.h = new Spring(.5, .78, 22); this.r = new Spring(.5, .78, 11); },
+  frame(t, dt) {
+    let tw, th, tr;
+    if (t < .95) { tw = 120; th = 34; tr = 17; } else if (t < 3) { tw = 210; th = 74; tr = 40; } else { tw = PW; th = PH; tr = 26; }
+    this.w.target = tw; this.h.target = th; this.r.target = tr;
+    this.w.step(dt); this.h.step(dt); this.r.step(dt);
+    const sq = Hold(t, .28, .35, .55, .62);
+    const dw = 8 * Bump(t, 0, .3) - 28 * sq + Osc(t, .62, 8, 20, 6) - 10 * Bump(t, 1.57, .26) - .6 * Osc(t, 1.83, 7, 18, 5);
+    const dh = 3 * Bump(t, 0, .3) - 9 * sq + Osc(t, .62, 3, 22, 6) + 10 * Bump(t, 1.57, .26) + Osc(t, 1.83, 7, 18, 5);
+    const pre = t < 3 ? 1 : 0;
+    const w = Math.max(20, this.w.x + dw * pre), h = Math.max(12, this.h.x + dh * pre);
+    const ink = drawPill(w, h, this.r.x, -5 * Bump(t, 2.35, .4), Seg(t, 0, .12), Bump(t, .59, .16));
+    const open = Seg(t, .95, 1.25) * (1 - Seg(t, 2.9, 3.1));
+    drawEyes(w / 2, h / 2, {
+      sx: 1 + .15 * sq + .08 * open, sy: 1 - .2 * sq + .18 * open, pup: 1 - .15 * open,
+      lt: Hold(t, .28, .35, .55, .63), lb: .55 * Hold(t, 1.57, 1.75, 2.7, 2.95),
+      py: 2.4 * (1 - Seg(t, 0, .25)) + 1.8 * Seg(t, 1, 1.15) * (1 - Seg(t, 1.15, 1.6)),
+      px: .8 * Math.sin(t * 9) * Hold(t, 1.1, 1.2, 1.5, 1.6) + 2 * Math.sin(18 * t) * Hold(t, 2.35, 2.45, 2.75, 2.9),
+      eoy: -1.5 * Bump(t, 2.35, .4),
+    }, ink, 1 - Seg(t, 2.9, 3.1));
+    shotScene(t);
+    if (t < 1.1) cropRest(t);
+    else if (t < 1.6) {
+      const q = Bez(.45, 0, .3, 1, (t - 1.1) / .5);
+      const k = q < .55 ? Lerp(1, .45, q / .55) : Lerp(.45, .15, (q - .55) / .45);
+      flyTo(q, W / 2, G + 37, k, 1 - .4 * Cl((q - .55) / .45));
+    } else crop.style.display = 'none';
+    pvAll(Seg(t, 3.15, 3.45), 3);
+  },
+  text: `<b>So ist es jetzt.</b> Auslöser-Quetschen und Blitz, dann öffnet die Insel ein rundes Maul (210 × 74), das Bild fliegt
+    hinein und wird geschluckt, die Augen lächeln und hüpfen. <b>Erst nach 3 s</b> blenden die Augen aus, die leere Insel wird breit
+    und die Vorschau taucht aus der Unschärfe auf. Das Vorschaubild ist ein neues Bild, nicht das, was hineingeflogen ist.`,
+};
+
+// ---------------------------------------------------------------- B · the picture lands in its place in the preview
+const B = {
+  end: 2.2,
+  init() { this.w = new Spring(.42, .74, 70); this.h = new Spring(.4, .8, 22); this.r = new Spring(.42, .8, 11); },
+  frame(t, dt) {
+    const TOpen = .2, TFly = .16, land = .78;
+    this.w.target = t < TOpen ? 120 : PW;
+    this.h.target = t < TOpen + .1 ? 34 : PH;
+    this.r.target = t < TOpen ? 17 : 26;
+    this.w.step(dt); this.h.step(dt); this.r.step(dt);
+    const dw = -9 * Bump(t, land - .02, .22) + Osc(t, land + .2, -3, 18, 6);
+    const dh = 6 * Bump(t, land - .02, .22);
+    const w = Math.max(20, this.w.x + dw), h = Math.max(12, this.h.x + dh);
+    const ink = drawPill(w, h, this.r.x, 0, Seg(t, 0, .12), 0);
+    // no flash: the dimming and the frame melt away, the cut-out lifts with a growing shadow
+    sel.style.display = '';
+    sel.style.opacity = 1 - Seg(t, 0, .18);
+    flashEl.style.opacity = 0;
+
+    const sx = P.x + 12 + TW / 2, sy = P.y + 12 + TH / 2;
+    let f = { x: C0.x + C0.w / 2, y: C0.y + C0.h / 2 };
+    if (t < TFly) { cropRest(0.6); crop.style.boxShadow = `0 8px 26px rgba(0,0,0,${.35 * Seg(t, 0, .15)})`; }
+    else if (t < land) {
+      const p = (t - TFly) / (land - TFly);
+      const q = Bez(.4, 0, .2, 1, p);
+      const k = Lerp(1, TW / C0.w, Bez(.5, 0, .3, 1, p));
+      crop.style.boxShadow = '';
+      f = flyTo(q, sx, sy, k, 1, Lerp(2, 8, q));
+    } else crop.style.display = 'none';
+
+    const cx = w / 2, cy = h / 2;
+    const open = Seg(t, TOpen, TOpen + .2);
+    const follow = Hold(t, TFly, TFly + .08, land - .1, land);
+    const shut = Seg(t, land - .14, land - .02);
+    drawEyes(cx, cy, {
+      sx: 1 + .08 * open, sy: 1 + .18 * open, pup: 1 - .15 * open, lt: shut, lb: .4 * shut,
+      px: look(P.x + cx, f.x, 60) * follow, py: 2.4 * (1 - Seg(t, 0, .25)) + 2.2 * look(P.y + cy, f.y, 30) * follow,
+    }, ink, 1 - Seg(t, land - .02, land + .08));
+
+    thumb.style.opacity = t >= land ? 1 : 0;
+    thumb.style.filter = 'none';
+    thumb.style.transform = `scale(${1 + Osc(t, land, .06, 24, 8)})`;
+    stagger(texts[0], t, land - .04);
+    stagger(texts[1], t, land + .03);
+    stagger(texts[2], t, land + .1);
+    stagger(xBtn, t, land + .16, 0);
+  },
+  text: `<b>So ist es jetzt eingebaut – ohne Blitz.</b> Loslassen: Die Abdunklung und der Rahmen schmelzen weg, der Ausschnitt
+    hebt sich mit einem Schatten ab. Die Insel erscheint und klappt <b>sofort</b> zur Vorschau auf (erst die Breite, die Höhe einen
+    Hauch später). Das Bild fliegt im Bogen <b>genau an seinen Platz</b> und wird selbst zum Vorschaubild. Die Augen verfolgen es
+    und zwinkern, wenn es landet; die Insel gibt kurz nach, die Texte gleiten nacheinander herein. <b>Fertig nach ~1,2 s.</b>`,
+};
+
+// ---------------------------------------------------------------- C · swallow, then open with a swing and spit the picture out
+const C = {
+  end: 4.1,
+  init() { this.w = new Spring(.4, .66, 70); this.h = new Spring(.42, .72, 22); this.r = new Spring(.4, .8, 11); },
+  frame(t, dt) {
+    const unfold = 1.72;
+    this.w.target = t < .8 ? 120 : t < unfold ? 210 : PW;
+    this.h.target = t < .8 ? 34 : t < unfold + .1 ? 74 : PH;
+    this.r.target = t < .8 ? 17 : t < unfold ? 40 : 26;
+    this.w.step(dt); this.h.step(dt); this.r.step(dt);
+    const sq = Hold(t, .28, .35, .55, .62), before = 1 - Seg(t, unfold, unfold + .15);
+    const sw = 1.37;
+    const dw = (8 * Bump(t, 0, .3) - 28 * sq + Osc(t, .62, 8, 20, 6) - 10 * Bump(t, sw, .26) - .6 * Osc(t, sw + .26, 7, 18, 5)) * before
+      + 14 * Bump(t, unfold - .12, .14); // gathers itself sideways before it swings open
+    const dh = (3 * Bump(t, 0, .3) - 9 * sq + Osc(t, .62, 3, 22, 6) + 10 * Bump(t, sw, .26) + Osc(t, sw + .26, 7, 18, 5)) * before
+      - 8 * Bump(t, unfold - .12, .14);
+    const w = Math.max(20, this.w.x + dw), h = Math.max(12, this.h.x + dh);
+    const ink = drawPill(w, h, this.r.x, 0, Seg(t, 0, .12), Bump(t, .59, .16));
+    shotScene(t);
+
+    let f = { x: 0, y: 0 };
+    if (t < .9) cropRest(t);
+    else if (t < 1.4) {
+      const q = Bez(.45, 0, .3, 1, (t - .9) / .5);
+      const k = q < .55 ? Lerp(1, .45, q / .55) : Lerp(.45, .15, (q - .55) / .45);
+      f = flyTo(q, W / 2, G + 37, k, 1 - .4 * Cl((q - .55) / .45));
+    } else crop.style.display = 'none';
+
+    // eyes: wide open to receive, smile after swallowing, then squeeze shut and shrink into the picture that pops out
+    const cx = w / 2, cy = h / 2;
+    const open = Seg(t, .8, 1.05), shrink = 1 - Seg(t, unfold, unfold + .18);
+    const follow = Hold(t, .9, 1, 1.3, 1.4);
+    drawEyes(cx, cy, {
+      sx: 1 + .15 * sq + .08 * open, sy: 1 - .2 * sq + .18 * open, pup: 1 - .15 * open,
+      lt: Hold(t, .28, .35, .55, .63) + .5 * Seg(t, unfold - .1, unfold + .05),
+      lb: .55 * Seg(t, sw, sw + .18),
+      px: look(P.x + cx, f.x, 60) * follow, py: 2.4 * (1 - Seg(t, 0, .25)) + 2 * look(P.y + cy, f.y, 30) * follow,
+      eoy: -1.2 * Bump(t, sw + .3, .3),
+    }, ink, shrink > 0 ? 1 : 0, Math.max(.01, shrink));
+
+    // the picture pops back out of the middle (where the eyes were) and travels to its place
+    const t0 = unfold + .1;
+    const m = Bez(.32, 1.18, .5, 1, Cl((t - t0) / .48));
+    const s = Bez(.3, 1.6, .5, 1, Cl((t - t0) / .36));
+    const dx = (w / 2 - (12 + TW / 2)) * (1 - m), dy = (h / 2 - (12 + TH / 2)) * (1 - m);
+    thumb.style.opacity = Seg(t, t0, t0 + .05);
+    thumb.style.filter = 'none';
+    thumb.style.transform = `translate(${dx}px,${dy}px) scale(${Math.max(.001, s)})`;
+    stagger(texts[0], t, t0 + .14, -12);
+    stagger(texts[1], t, t0 + .21, -12);
+    stagger(texts[2], t, t0 + .28, -12);
+    stagger(xBtn, t, t0 + .32, 0);
+  },
+  text: `<b>Verspielt, aber zügig.</b> Wie jetzt: Auslöser, Maul auf, Bild fliegt hinein, wird geschluckt, die Augen lächeln –
+    nur straffer. Dann sammelt sich die Insel kurz (wird schmaler und höher) und <b>klappt mit Schwung auf</b>: Die Augen kneifen
+    zu und schrumpfen, und genau dort <b>ploppt das Bild wieder heraus</b> und gleitet an seinen Platz. Die Texte kommen von links
+    nach. <b>Vorschau fertig nach ~2,3 s.</b>`,
+};
+
+// ---------------------------------------------------------------- player
+const V = { A, B, C };
+let cur = 'A', speed = 1, t = -.6, last = performance.now();
+function restart() { t = -.6; crop.style.boxShadow = ''; V[cur].init(); }
+function show(v) {
+  cur = v;
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  $('desc').innerHTML = V[v].text;
+  restart();
+}
+document.querySelectorAll('.tab').forEach(b => b.onclick = () => show(b.dataset.v));
+document.querySelectorAll('[data-s]').forEach(b => b.onclick = () => {
+  speed = +b.dataset.s;
+  document.querySelectorAll('[data-s]').forEach(x => x.classList.toggle('on', x === b));
+});
+$('again').onclick = restart;
+
+function loop(now) {
+  const dt = Math.min(.05, (now - last) / 1000) * speed;
+  last = now;
+  t += dt;
+  const v = V[cur];
+  if (t > v.end + 1.6) restart();
+  const tt = Math.max(0, t);
+  if (t < 0) {
+    pill.style.opacity = 0; crop.style.display = 'none'; sel.style.display = ''; sel.style.opacity = 1; flashEl.style.opacity = 0;
+    for (const el of [thumb, ...texts, xBtn]) el.style.opacity = 0;
+  } else v.frame(tt, t - dt < 0 ? tt : dt);
+  $('clock').textContent = `t = ${Math.max(0, Math.min(t, v.end)).toFixed(2)} s`;
+  requestAnimationFrame(loop);
+}
+function fit() {
+  const k = Math.min(1, (innerWidth - 48) / 1100);
+  $('stage').style.transform = `scale(${k})`;
+  $('holder').style.height = 600 * k + 'px';
+}
+addEventListener('resize', fit);
+fit();
+show('A');
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

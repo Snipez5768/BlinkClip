@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>BlinkClip · Einstellungen öffnen</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f5f7;color:#1c1c1e;font:13.5px/1.45 "Segoe UI Variable Text","Segoe UI",sans-serif}
+main{max-width:1120px;margin:0 auto;padding:18px 16px 60px}
+h1{font-size:22px;margin:4px 0 2px}
+p.lead{margin:0 0 14px;color:#55555a;max-width:76ch}
+button{font:inherit}
+.bar{position:sticky;top:0;z-index:50;background:#f5f5f7;border-bottom:1px solid #dcdce0;padding:8px 16px}
+.bar>div{max-width:1120px;margin:0 auto;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
+.seg{display:inline-flex;align-items:center}.seg>span{font-size:12px;color:#55555a;margin-right:6px}
+.seg button,.pb{border:1px solid #c9c9ce;background:#fff;color:#1c1c1e;padding:3px 10px;font-size:12.5px;cursor:pointer}
+.seg button{margin-left:-1px}.pb{border-radius:8px}.pb:hover{background:#ededf0}
+.seg button:first-of-type{border-radius:7px 0 0 7px}.seg button:last-of-type{border-radius:0 7px 7px 0}
+.seg button.on{background:#1c1c1e;color:#fff;border-color:#1c1c1e}
+button:focus-visible{outline:2px solid #0A84FF;outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:12px}
+.card{border-radius:16px;color:#fff;padding:12px;min-width:0;background:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.5)),linear-gradient(120deg,#3E5A8C,#C48C8C)}
+.card h2{font-size:15px;margin:0;font-weight:650}.card p{margin:2px 0 10px;font-size:12.5px;color:#d9d9de;min-height:54px}
+.card .go{border:0;border-radius:15px;height:30px;padding:0 14px;font-size:12.5px;font-weight:600;cursor:pointer;background:rgba(255,255,255,.18);color:#fff}
+.card .go:hover{background:rgba(255,255,255,.28)}
+.st{height:476px;margin-top:12px;display:flex;justify-content:center}
+/* the menu, in its real measures; zoomed to fit three beside each other */
+.panel{zoom:.76;width:430px;height:350px;background:#000;border-radius:24px;position:relative;overflow:hidden;box-shadow:0 8px 18px rgba(0,0,0,.32);flex:none;align-self:flex-start;font-size:12.5px;line-height:1.35}
+.pg{position:absolute;left:0;right:0;top:0;background:#000}
+.pg.off{visibility:hidden}
+.head{height:46px;padding:14px 12px 0 54px;display:flex;gap:6px;align-items:center}
+.search{flex:1;height:32px;border-radius:15px;background:#1C1C1E;color:#8E8E93;display:flex;align-items:center;gap:8px;padding:0 12px}
+svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.rb{all:unset;width:30px;height:30px;border-radius:15px;background:#1C1C1E;color:#AEAEB2;display:grid;place-items:center;cursor:pointer}.rb:hover{color:#fff}.rb:focus-visible{outline:2px solid #0A84FF}
+.lbl{font-size:10.5px;font-weight:600;color:#8E8E93;padding:12px 18px 5px}
+.pics{display:flex;gap:16px;padding:4px 20px 2px}.pics i{width:94px;height:72px;border-radius:13px}
+.row{height:52px;margin:0 8px;border-radius:14px;display:flex;align-items:center;gap:11px;padding:0 9px}
+.row.sel{background:#1C1C1E}
+.row .ic{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;flex:none}
+.row b{font-weight:400;font-size:13px;display:block}.row small,.li small{display:block;font-size:11px;color:#8E8E93}
+.row .ins{margin-left:auto;background:#0A84FF;border-radius:15px;height:30px;padding:0 13px;font-size:12px;font-weight:600;display:flex;align-items:center}
+.hints{display:flex;justify-content:center;gap:6px;padding:9px 0 12px;color:#8E8E93;font-size:10.5px}.hints span{background:#111113;border-radius:10px;padding:3px 9px}
+.title{font-size:14px;font-weight:600}
+.grp{padding:0 14px}.grp .lbl{padding:13px 4px 6px}
+.box{background:#1C1C1E;border-radius:14px;padding:2px 12px}
+.li{min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px}
+.sw{width:40px;height:24px;border-radius:12px;background:#30D158;position:relative;flex:none}.sw::after{content:"";position:absolute;right:2px;top:2px;width:20px;height:20px;border-radius:10px;background:#fff}
+.sw.no{background:#3A3A3C}.sw.no::after{right:18px}
+.num{background:#2C2C2E;border-radius:8px;height:26px;display:flex;align-items:center;gap:14px;padding:0 11px;font-weight:600}
+/* what slides is cut off below the head, so nothing runs through the eyes */
+.cut{clip-path:inset(0 0 -2000px 0)}
+/* the eyes: one pair over both pages */
+.face{all:unset;position:absolute;left:14px;top:14px;width:32px;height:32px;border-radius:16px;z-index:9;cursor:pointer;transition:background .15s}
+.face:focus-visible{outline:2px solid #0A84FF}
+.face i{position:absolute;background:#fff;width:7.6px;height:13.5px;top:9.25px;border-radius:3.8px;transition:all .32s cubic-bezier(.34,1.4,.5,1)}
+.face i:nth-child(1){left:6.4px}.face i:nth-child(2){left:18px}
+.face i::after{content:"";position:absolute;left:1.4px;top:2.6px;width:4.8px;height:8.3px;border-radius:2.4px;background:#1C1C1E;transition:opacity .12s}
+.face.x,.face.b{background:#2C2C2E}.face.x i::after,.face.b i::after{opacity:0}
+.face.x i,.face.b i{width:2.4px;border-radius:1.2px}
+.face.x i{left:14.8px;height:16px;top:8px}.face.b i{left:14.3px;height:10.5px}
+.face.x i:nth-child(1),.face.b i:nth-child(1){transform:rotate(45deg)}.face.x i:nth-child(2),.face.b i:nth-child(2){transform:rotate(-45deg)}
+.face.b i:nth-child(1){top:7.9px}.face.b i:nth-child(2){top:13.6px}
+</style></head><body>
+<div class="bar"><div>
+ <button class="pb" id="all">Alle abspielen</button>
+ <div class="seg" id="slow"><span>Tempo</span><button data-v="1" class="on">normal</button><button data-v="4">Zeitlupe</button></div>
+ <div class="seg" id="len"><span>Liste</span><button data-v="short" class="on">kurz</button><button data-v="long">lang</button></div>
+</div></div>
+<main>
+<h1>Einstellungen öffnen – von unten</h1>
+<p class="lead">Klick im Menü auf das Zahnrad. Zurück geht es über die Augen links, die beim Darüberfahren zum &lt; werden. Die Augen bleiben in allen Varianten stehen. Zurück läuft immer nach unten.</p>
+<div class="grid" id="grid"></div>
+</main>
+<script>
+const IC={search:"M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0 M21 21l-6 -6",stack:"M12 4l-8 4l8 4l8 -4l-8 -4 M4 12l8 4l8 -4 M4 16l8 4l8 -4",
+ gear:"M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065z M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0",
+ text:"M4 6h16 M4 12h10 M4 18h14",link:"M9 15l6 -6 M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464 M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463",code:"M7 8l-4 4l4 4 M17 8l4 4l-4 4 M14 4l-4 16"};
+const ic=n=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[n]}"/></svg>`;
+const row=(k,bg,c,t,s,sel)=>`<div class="row${sel?" sel":""}"><span class="ic" style="background:${bg};color:${c}">${ic(k)}</span><span><b>${t}</b><small>${s}</small></span>${sel?'<span class="ins">Einfügen</span>':""}</div>`;
+const listHtml=long=>`<div class="head"><div class="search">${ic("search")}Tippen zum Suchen</div><span class="rb">${ic("stack")}</span><button class="rb gear" aria-label="Einstellungen">${ic("gear")}</button></div><div class="cut"><div class="body">
+ <div class="lbl">BILDER</div><div class="pics"><i style="background:linear-gradient(120deg,#1d2b64,#f8cdda)"></i><i style="background:linear-gradient(120deg,#232526,#ff9f0a 70%)"></i><i style="background:linear-gradient(120deg,#355c7d,#c06c84)"></i></div>
+ <div class="lbl">HEUTE</div>${row("link","#001E36","#0A84FF","https://example.com/blink","Chrome · 2 Min.",1)}${row("text","#1C1C1E","#AEAEB2","Treffen wir uns um 18 Uhr am Bahnhof?","WhatsApp · 5 Min.")}
+ ${long?row("code","#26103A","#BF5AF2","const isl = new Island();","VSCodium · 12 Min.")+'<div class="lbl">GESTERN</div>'+row("text","#1C1C1E","#AEAEB2","Danke dir, das passt perfekt so!","Mail · 1 T.")+row("link","#001E36","#0A84FF","https://example.com/releases","Chrome · 1 T.")+row("text","#1C1C1E","#AEAEB2","Alexanderplatz 1, 10178 Berlin","Maps · 1 T."):""}
+ <div class="hints"><span>↵ einfügen</span><span>tab markieren</span><span>esc zu</span></div></div></div>`;
+const li=(t,s,r)=>`<div class="li"><span>${t}${s?`<small>${s}</small>`:""}</span>${r||""}</div>`, on='<span class="sw"></span>',no='<span class="sw no"></span>';
+const setHtml=`<div class="head part"><span class="title">Einstellungen</span></div><div class="cut"><div class="body">
+ <div class="grp part"><div class="lbl">ALLGEMEIN</div><div class="box">${li("Mit Windows starten","",on)}${li("Win + V übernehmen","aus = Windows' eigene Zwischenablage",on)}${li('<span style="color:#FF453A">Verlauf leeren</span>',"Angeheftetes bleibt")}${li("BlinkClip beenden")}</div></div>
+ <div class="grp part"><div class="lbl">VERLAUF</div><div class="box">${li("Einträge behalten","Angeheftetes zählt nicht mit",'<span class="num">− <span>80</span> +</span>')}${li("Davon Bilder","liegen nur im Arbeitsspeicher",'<span class="num">− <span>30</span> +</span>')}${li("Passwörter nach 1 Minute löschen","erkannte Passwörter und Schlüssel",on)}</div></div>
+ <div class="grp part"><div class="lbl">SCREENSHOT</div><div class="box">${li("Vorschau in der Ecke","unten rechts zum Anschauen",on)}${li("Form auf Rand und Füllung","",no)}</div></div></div></div>`;
+const TALL=514, CALM="cubic-bezier(.34,1,.5,1)", FEEL="cubic-bezier(.34,1.45,.5,1)", SOFT="cubic-bezier(.25,.1,.25,1)";
+let slow=1, long=false;
+
+const KINDS=[
+ {name:"4 · Streifen mit Nachfedern",text:"Mischung aus 1 und 3: Die Liste schiebt nach oben hinaus und zieht die Einstellungen hinter sich her. Die Gruppen kommen nacheinander an und federn leicht ein.",
+  // the strip moves as in 1; on top of it every group hangs back a little further than the one before and springs into place
+  run(m,open,a){const d=m.hl-46,b=x=>x.querySelector(".body"),h=x=>x.querySelector(".head"),o={duration:open?440:400,easing:CALM},g=m.parts.slice(1);
+   a(b(m.list),[{transform:"none"},{transform:`translateY(${-d}px)`}],o);a(b(m.set),[{transform:`translateY(${d}px)`},{transform:"none"}],o);
+   a(h(m.list),[{opacity:1},{opacity:0}],{duration:130,delay:open?0:170,easing:SOFT});
+   a(h(m.set),[{opacity:0},{opacity:1}],{duration:open?200:110,delay:open?110:0,easing:SOFT});
+   a(h(m.set),[{transform:"translateY(9px)"},{transform:"none"}],{duration:open?400:200,delay:open?110:0,easing:open?FEEL:SOFT});
+   g.forEach((x,i)=>{const t=open?60+i*60:(g.length-1-i)*25;
+    a(x,[{transform:`translateY(${44+i*46}px)`},{transform:"none"}],{duration:open?460:260,delay:t,easing:open?FEEL:SOFT});
+    a(x,[{opacity:0},{opacity:1}],{duration:open?200:220,delay:open?t-40:t,easing:SOFT});});}},
+ {name:"1 · Nachschieben",text:"Wie ein langer Streifen: Die Liste schiebt nach oben hinaus, die Einstellungen hängen direkt darunter. Oben wechselt nur die Suche zur Überschrift.",
+  run(m,open,a){const d=m.hl-46,o={duration:460,easing:CALM},b=x=>x.querySelector(".body"),h=x=>x.querySelector(".head");
+   a(b(m.list),[{transform:"none"},{transform:`translateY(${-d}px)`}],o);a(b(m.set),[{transform:`translateY(${d}px)`},{transform:"none"}],o);
+   a(h(m.list),[{opacity:1},{opacity:0}],{duration:140,delay:open?0:140,easing:SOFT});a(h(m.set),[{opacity:0},{opacity:1}],{duration:140,delay:open?140:0,easing:SOFT});}},
+ {name:"2 · Blatt",text:"Die Einstellungen fahren als Blatt von unten über die Liste. Die Liste wird dahinter etwas kleiner und dunkler.",
+  run(m,open,a){const o={duration:open?480:340,easing:open?"cubic-bezier(.3,1.12,.5,1)":"cubic-bezier(.5,0,.75,.6)"};
+   a(m.list,[{transform:"none",opacity:1},{transform:"scale(.93)",opacity:.3}],{duration:o.duration,easing:CALM});
+   a(m.set,[{transform:`translateY(${TALL+20}px)`},{transform:"none"}],o);}},
+ {name:"3 · Nacheinander",text:"Die Liste blendet schnell aus, dann steigen Überschrift und Gruppen kurz nacheinander von unten auf und federn leicht ein.",
+  run(m,open,a){a(m.list,[{transform:"none",opacity:1},{transform:"translateY(-14px)",opacity:0}],{duration:open?150:240,delay:open?0:190,easing:SOFT});
+   m.parts.forEach((p,i)=>{const n=open?i:m.parts.length-1-i;a(p,[{transform:"translateY(90px)"},{transform:"none"}],{duration:open?440:240,delay:n*(open?55:25),easing:open?FEEL:"cubic-bezier(.5,0,.8,.6)"});
+    a(p,[{opacity:0},{opacity:1}],{duration:open?220:120,delay:n*(open?55:25),easing:SOFT});});}}];
+
+const menus=KINDS.map(k=>{
+ const c=document.createElement("section");c.className="card";
+ c.innerHTML=`<h2>${k.name}</h2><p>${k.text}</p><button class="go">Öffnen</button><div class="st"><div class="panel"><div class="pg list"></div><div class="pg set off">${setHtml}</div><button class="face" aria-label="Schließen"><i></i><i></i></button></div></div>`;
+ document.getElementById("grid").append(c);
+ const q=s=>c.querySelector(s),m={k,panel:q(".panel"),list:q(".list"),set:q(".set"),face:q(".face"),go:q(".go"),open:false,busy:[],over:false};
+ m.parts=[...m.set.querySelectorAll(".part")];
+ m.set.style.minHeight=TALL+60+"px";
+ if(k.name[0]=="2"){m.set.style.borderRadius="22px";m.set.style.boxShadow="0 0 0 1px rgba(255,255,255,.12),0 -14px 34px rgba(0,0,0,.7)";}
+ if(k.name[0]!="2")m.set.style.background="none";
+ const look=()=>{m.face.className="face"+(m.over&&!m.busy.length?(m.open?" b":" x"):"");m.face.setAttribute("aria-label",m.open?"Zurück":"Schließen");};
+ m.fill=()=>{m.list.innerHTML=listHtml(long);m.hl=m.list.offsetHeight;m.panel.style.height=(m.open?TALL:m.hl)+"px";q(".gear").onclick=()=>m.to(true);};
+ m.to=async open=>{
+  if(open===m.open)return;
+  m.busy.forEach(a=>a.cancel());m.busy=[];
+  m.open=open;m.go.textContent=open?"Zurück":"Öffnen";
+  m.list.classList.remove("off");m.set.classList.remove("off");
+  // every move is written for opening; going back plays it from the other end
+  const mine=[],anim=(e,f,o)=>{const x=e.animate(open?f:[...f].reverse(),{...o,duration:o.duration*slow,delay:(o.delay||0)*slow,fill:"both"});mine.push(x);};
+  anim(m.panel,[{height:m.hl+"px"},{height:TALL+"px"}],{duration:m.k.name[0]=="2"&&!open?360:440,easing:CALM});
+  m.k.run(m,open,anim);
+  m.busy=mine;look();
+  try{await Promise.all(mine.map(x=>x.finished));}catch{return;}
+  if(m.busy!==mine)return;
+  m.panel.style.height=(open?TALL:m.hl)+"px";
+  (open?m.list:m.set).classList.add("off");
+  mine.forEach(x=>x.cancel());m.busy=[];look();
+ };
+ m.go.onclick=()=>m.to(!m.open);
+ m.face.onmouseenter=()=>{m.over=true;look();};m.face.onmouseleave=()=>{m.over=false;look();};
+ m.face.onclick=()=>{if(m.open&&!m.busy.length)m.to(false);};
+ m.fill();return m;});
+
+const seg=(id,f)=>document.querySelectorAll("#"+id+" button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#"+id+" button").forEach(x=>x.classList.toggle("on",x===b));f(b.dataset.v);});
+seg("slow",v=>slow=+v);
+seg("len",v=>{long=v=="long";menus.forEach(m=>{m.busy.forEach(a=>a.cancel());m.busy=[];m.open=false;m.go.textContent="Öffnen";m.set.classList.add("off");m.list.classList.remove("off");m.fill();});});
+let turn=0;
+document.getElementById("all").onclick=async()=>{const t=++turn,go=o=>Promise.all(menus.map(m=>m.to(o)));
+ await go(false);await go(true);await new Promise(r=>setTimeout(r,900));if(t==turn)await go(false);};
+</script></body></html>

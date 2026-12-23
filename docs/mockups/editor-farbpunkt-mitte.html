@@ -1,0 +1,239 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>BlinkClip · Farbpunkt mit zentrierter Leiste</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;margin:0;background:#fff;color:#111}
+.ctl{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid #e3e3e6;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-size:12.5px}
+button{font:inherit;font-size:12.5px;padding:6px 12px;border-radius:9px;border:1px solid #c9c9ce;background:#fff;color:#111;cursor:pointer}
+button:hover{background:#f2f2f5}
+button.main{background:#0A84FF;border-color:#0A84FF;color:#fff;font-weight:600}
+button.main:hover{background:#2b95ff}
+label{display:inline-flex;gap:7px;align-items:center;cursor:pointer}
+input{width:16px;height:16px;accent-color:#0A84FF;margin:0}
+main{padding:4px 16px 24px;max-width:1120px}
+.v{margin-top:14px}
+.h{display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.h p{margin:0;font-size:13px;line-height:1.45;flex:1 1 420px;color:#444}
+.h b{color:#111;font-size:14px}
+.stage{position:relative;height:88px;border-radius:14px;overflow:hidden;background:linear-gradient(100deg,#2a3346,#4a4250 55%,#54423f);user-select:none}
+.mover{position:absolute;inset:0}
+.roll{position:absolute;left:50%;top:44px;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:6px;opacity:0;pointer-events:none}
+.cur{position:absolute;left:0;top:0;width:18px;height:18px;margin:-2px 0 0 -4px;opacity:0;pointer-events:none;z-index:20;transition:opacity .2s}
+.cur svg{fill:#fff;stroke:#111;stroke-width:1.6;width:20px;height:20px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
+.mid{position:absolute;left:50%;top:0;bottom:0;width:0;border-left:1px dashed rgba(255,255,255,.28)}
+.seg{display:inline-flex;gap:6px;flex-wrap:wrap}
+.seg button.on{outline:2px solid #0A84FF;outline-offset:-2px;font-weight:600}
+#dz{flex:1 1 100%;margin:0;font-size:12.5px;line-height:1.45;color:#444}
+.bar{position:absolute;top:18px;height:52px;border-radius:26px;background:#000;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.16),0 12px 28px rgba(0,0,0,.4)}
+.layer{position:absolute;inset:0}
+.it{position:absolute;left:50%;top:44px;width:0;height:0;display:flex;align-items:center;justify-content:center}
+.it>*{flex:none}
+.tb{position:relative;width:40px;height:40px;border-radius:20px;display:flex;align-items:center;justify-content:center;color:#AEAEB2;cursor:pointer;transition:background .15s,color .15s}
+.tb:hover{background:rgba(255,255,255,.08);color:#fff}
+.tb.on{background:#3A3A3C;color:#fff}
+.tb.dim{opacity:.35}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
+.dots{position:absolute;bottom:4px;left:0;right:0;display:flex;gap:3px;justify-content:center;opacity:0;transition:opacity .2s}
+.on .dots{opacity:1}
+.dots i{width:5px;height:5px;border-radius:3px}
+.dots i.o{width:6px;height:6px;border:1.6px solid}
+.sep{width:1px;height:22px;background:rgba(255,255,255,.16)}
+.pill{height:34px;border-radius:17px;background:#1C1C1E;padding:3px;display:flex;align-items:center;overflow:hidden;transition:width .28s cubic-bezier(.2,0,0,1)}
+.part{position:relative;height:28px;border-radius:14px;padding:0 11px 0 7px;display:flex;align-items:center;gap:6px;color:#fff;font-size:12px;cursor:pointer;overflow:hidden;white-space:nowrap;flex:none}
+.part:hover{background:#2C2C2E}
+.part.act{background:#3A3A3C}
+.part .fill{position:absolute;left:0;top:0;bottom:0;background:rgba(255,255,255,.15)}
+.part>*{position:relative}
+.part .pct{color:#AEAEB2;font-size:11px;width:34px;text-align:right;margin-left:-2px}
+.ico{width:16px;height:16px;border-radius:8px;overflow:hidden;flex:none}
+.ico.sq{border-radius:3.5px}
+.swap{width:24px;height:24px;margin:0 1px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#8E8E93;cursor:pointer;flex:none}
+.swap:hover{background:#2C2C2E;color:#fff}
+.swap svg{width:14px;height:14px}
+.c{width:20px;height:20px;border-radius:10px;cursor:pointer;border:.5px solid rgba(255,255,255,.25)}
+.c.sel{border:2.5px solid #fff}
+.none{background:linear-gradient(135deg,transparent calc(50% - 1.4px),#FF453A calc(50% - 1.4px) calc(50% + 1.4px),transparent calc(50% + 1.4px)),#1C1C1E}
+.z{width:28px;height:28px;border-radius:14px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.z.sel{background:#3A3A3C}
+.z i{border-radius:50%;background:#fff}
+</style></head><body>
+<div class="ctl">
+ <button class="main" id="all">▶ Alle nacheinander</button>
+ <label><input type="checkbox" id="slow"> Zeitlupe (4× langsamer)</label>
+ <span>Leiste in die Mitte:</span>
+ <span class="seg" id="z"><button data-z="1" class="on">Z1 · sofort beim Öffnen</button><button data-z="2">Z2 · direkt danach</button><button data-z="3">Z3 · wenn die Maus weg ist</button></span>
+ <p id="dz"></p>
+</div>
+<main id="m"></main>
+<script>
+const P={undo:"M9 14l-4 -4l4 -4 M5 10h11a4 4 0 1 1 0 8h-1",redo:"M15 14l4 -4l-4 -4 M19 10h-11a4 4 0 1 0 0 8h1",pen:"M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4 M13.5 6.5l4 4",marker:"M3 19h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4 M12.5 5.5l4 4 M4.5 13.5l4 4 M21 15v4h-8l4 -4z",arrow:"M17 7l-10 10 M8 7l9 0l0 9",rect:"M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z",ellipse:"M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0",text:"M6 4l12 0 M12 4l0 16",pixel:"M4 4h6v6h-6z M14 14h6v6h-6z M14 4h6v6h-6z M4 14h6v6h-6z",crop:"M8 5v10a1 1 0 0 0 1 1h10 M5 8h10a1 1 0 0 1 1 1v10",read:"M4 8v-2a2 2 0 0 1 2 -2h2 M4 16v2a2 2 0 0 0 2 2h2 M16 4h2a2 2 0 0 1 2 2v2 M16 20h2a2 2 0 0 0 2 -2v-2 M9 9h6 M12 9v6",swap:"M7 10h14l-4 -4 M17 14h-14l4 4"};
+const NAME={pen:"Stift",marker:"Marker",arrow:"Pfeil",rect:"Rechteck",ellipse:"Kreis",text:"Text",pixel:"Verpixeln",crop:"Zuschneiden",read:"Textmodus",undo:"Rückgängig",redo:"Wiederholen"};
+const svg=k=>`<svg viewBox="0 0 24 24"><path d="${P[k]}"/></svg>`;
+const TOOLS=["pen","marker","arrow","rect","ellipse","text","pixel","crop","read"];
+const COL=["#FF453A","#FFD60A","#30D158","#0A84FF","#FFFFFF","#000000"];
+const isShape=t=>t=="rect"||t=="ellipse", hasCol=t=>TOOLS.indexOf(t)<6;
+const CALM="cubic-bezier(.2,0,0,1)", SPR="cubic-bezier(.34,1.45,.5,1)", SOFT="cubic-bezier(.3,1.15,.45,1)", NOW="cubic-bezier(.34,1.2,.5,1)";
+
+/* a bezier curve: at which time is the value y reached? (the rolling dot wakes each colour as it passes) */
+const bez=(a,b,t)=>3*a*t*(1-t)**2+3*b*t*t*(1-t)+t**3;
+const ROLL=[.35,.2,.5,1],when=y=>{let lo=0,hi=1;for(let i=0;i<24;i++){const m=(lo+hi)/2;bez(ROLL[1],ROLL[3],m)<y?lo=m:hi=m;}return bez(ROLL[0],ROLL[2],lo);};
+/* what all four share: the tools shrink to dots and come back in place, the colours are drawn back into the button */
+const isTool=id=>!!P[id]||id=="s0";
+const leave=c=>isTool(c.id)?{x:c.x0,s:.2,dur:160,ease:"cubic-bezier(.4,0,1,1)",o:140}:c.id=="pill"?{x:c.t1,y:14,s:.08,dur:230,ease:"cubic-bezier(.4,0,.6,1)",o:220}:{x:c.p0+(c.x0-c.p0)*.35,s:.2,dur:180,ease:"cubic-bezier(.4,0,1,1)",o:170};
+const back=c=>({x:c.x1,s:.3,dur:280,ease:CALM,delay:70+c.i*10,o:130});
+const Z=()=>document.querySelector("#z .on").dataset.z;
+const pillUp=(c,o)=>({x:c.t0,y:14,s:.08,dur:320,ease:SOFT,delay:40,o:60,...o});
+const V=[
+ {id:"a",name:"A · Perlen",text:"der Punkt wächst zum Knopf, daraus springen die Farben eine nach der anderen heraus (wie Nummer 3 eben).",bar:{dur:400,ease:SOFT,delay:50},
+  enter:c=>c.id=="pill"?pillUp(c):{x:c.p1,s:.2,dur:380,ease:SPR,delay:120+c.i*26,o:90}},
+ {id:"b",name:"B · Rollen",text:"der Punkt rollt durch die Leiste, zieht sie hinter sich auf und lässt an jeder Stelle eine Farbe aufgehen.",bar:{dur:430,ease:`cubic-bezier(${ROLL})`,delay:60},roll:true,
+  enter:c=>c.id=="pill"?pillUp(c,{delay:60}):{x:c.x1-6,s:.12,dur:260,ease:SPR,delay:60+430*when(Math.max(0,Math.min(1,(c.x1-c.r0)/(c.r1-c.r0)))),o:60}},
+ {id:"c",name:"C · Blüte",text:"der Punkt wird zum Knopf, und alle Farben gehen fast gleichzeitig daraus auf. Die schnellste, mit leichtem Federn am Ende.",bar:{dur:340,ease:SOFT,delay:40},
+  enter:c=>c.id=="pill"?pillUp(c,{dur:260,delay:20}):{x:c.p1+(c.x1-c.p1)*.15,s:.15,dur:360,ease:"cubic-bezier(.3,1.3,.45,1)",delay:90+c.i*5,o:90}},
+ {id:"d",name:"D · Hüpfer",text:"der Punkt hüpft unter dem Werkzeug hervor und wird beim Landen zum Knopf, die Farben hüpfen in kleinen Bögen hinterher.",bar:{dur:420,ease:CALM,delay:60},hop:true,
+  enter:c=>c.id=="pill"?{x:c.x1-34,s:.25,dur:300,ease:SPR,delay:225,o:50}:{x:c.p1+20,y:0,s:.25,dur:320,delay:(c.hop?290:60)+c.i*20,o:70,mid:[{x:c.p1+20+(c.x1-c.p1-20)*.6,y:-13,s:.8,offset:.45,ease:"cubic-bezier(.5,0,.8,.6)"},{x:c.x1,y:2.5,s:1.06,offset:.8,ease:CALM}]}},
+];
+V.forEach(v=>v.el=c=>c.kind=="move"?{dur:c.closing?280:320,ease:CALM,delay:c.closing?40:30}:c.kind=="leave"?leave(c):isTool(c.id)?back(c):v.enter(c));
+
+const tiles={};
+function shapeW(st){return !isShape(st.tool)?113:st.act==0||(st.act==2&&st.fill<0)?178:216;}
+/* every state is a list of things with a place; x counts from the middle of the stage */
+function layout(T,st){
+ const a=[];const full=st.open&&st.act;
+ const tail=()=>{a.push(["pill",shapeW(st)+6]);if(!st.act)return;a.push(["sA",11]);if(st.act==2)a.push(["cn",28]);for(let i=0;i<6;i++)a.push(["c"+i,28]);if(st.act==1){a.push(["sB",11]);for(let i=0;i<3;i++)a.push(["z"+i,30]);}};
+ if(full){a.push([st.tool,42]);tail();}
+ else{a.push(["undo",42],["redo",42],["s0",11]);TOOLS.forEach(t=>{a.push([t,42]);if(st.open&&t==st.tool)tail();});}
+ const W=a.reduce((s,e)=>s+e[1],12),closed=a=>6+42+42+11+TOOLS.indexOf(st.tool)*42+21-485/2;
+ let off=6,toolOff=0;for(const e of a){if(e[0]==st.tool)toolOff=off+21;off+=e[1];}
+ let left=-W/2;
+ if(Z()!="1")left=closed()-toolOff; // the tool keeps its place, the mover glides to the middle later
+ const pos={};off=left+6;for(const [id,w] of a){pos[id]=off+w/2;off+=w;}
+ return{pos,left,W,order:a.map(e=>e[0])};
+}
+function build(v){
+ const d=document.createElement("section");d.className="v v-"+v.id;
+ d.innerHTML=`<div class="h"><p><b>${v.name}</b> – ${v.text}</p><button data-p="arrow">▶ Pfeil</button><button data-p="rect">▶ Rechteck</button></div><div class="stage"><div class="mid"></div><div class="mover"><div class="bar"></div><div class="layer"></div><div class="roll"></div></div><div class="cur"><svg viewBox="0 0 24 24"><path d="M5 3l14 8l-6.5 1.6l-3.4 6z"/></svg></div></div>`;
+ document.getElementById("m").appendChild(d);
+ const T={v,root:d,stage:d.querySelector(".stage"),bar:d.querySelector(".bar"),layer:d.querySelector(".layer"),mover:d.querySelector(".mover"),rollEl:d.querySelector(".roll"),cur:d.querySelector(".cur"),shift:0,els:{},st:{tool:"arrow",open:false,act:0,color:0,fill:-1,size:1},run:0};
+ const ids=["undo","redo","s0",...TOOLS,"sA","cn",...COL.map((_,i)=>"c"+i),"sB","z0","z1","z2","pill"];
+ ids.forEach(id=>{const e=document.createElement("div");e.className="it";e.dataset.id=id;
+  e.innerHTML=P[id]?`<div class="tb${id=="redo"||id=="undo"?" dim":""}" title="${NAME[id]}">${svg(id)}<span class="dots"></span></div>`:id[0]=="s"?`<div class="sep"></div>`:id=="cn"?`<div class="c none" title="keine Füllung"></div>`:id[0]=="c"?`<div class="c" style="background:${COL[+id[1]]}"></div>`:id[0]=="z"?`<div class="z"><i style="width:${4+id[1]*3.5}px;height:${4+id[1]*3.5}px"></i></div>`:`<div class="pill"></div>`;
+  e.style.zIndex=id=="pill"?2:1;T.layer.appendChild(e);T.els[id]=e;});
+ T.layer.onclick=e=>{T.run++;T.playing=false;T.cur.style.opacity=0;const it=e.target.closest(".it");if(!it)return;press(T,it.dataset.id,e.target.closest("[data-k]")?.dataset.k);};
+ // Z3: once the mouse has left the bar for a moment it glides to the middle
+ T.stage.addEventListener("pointermove",e=>{const b=T.bar.getBoundingClientRect(),inn=e.clientX>b.left-6&&e.clientX<b.right+6&&e.clientY>b.top-6&&e.clientY<b.bottom+6;if(inn){clearTimeout(T.out);T.out=0;}else away(T);});
+ T.stage.addEventListener("pointerleave",()=>away(T));
+ d.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{stopAll();play(T,b.dataset.p);});
+ tiles[v.id]=T;T.lay=layout(T,T.st);place(T);paint(T);
+}
+/* what a click does (same rules as in the app) */
+function press(T,id,k){
+ const s={...T.st};
+ if(TOOLS.includes(id)){if(id==s.tool&&hasCol(id)){s.open=!s.open;s.act=s.open&&!isShape(id)?1:0;}else{s.tool=id;s.open=false;s.act=0;}}
+ else if(id=="pill"){if(k=="swap"){const c=s.color;s.color=s.fill>=0?s.fill:4;s.fill=c;}else if(!isShape(s.tool)){s.open=false;s.act=0;}else s.act=s.act==+k?0:+k;}
+ else if(id=="cn")s.fill=-1;else if(id[0]=="c"){if(s.act==2)s.fill=+id[1];else s.color=+id[1];}
+ else if(id[0]=="z")s.size=+id[1];else return;
+ go(T,s);
+}
+function paint(T){
+ const s=T.st;
+ TOOLS.forEach(t=>{const b=T.els[t].firstChild;b.classList.toggle("on",t==s.tool);T.els[t].style.zIndex=t==s.tool?3:0;
+  b.querySelector(".dots").innerHTML=!hasCol(t)?"":isShape(t)?`<i class="o" style="border-color:${COL[s.color]}"></i><i class="${s.fill<0?"none":""}" style="width:6px;height:6px;${s.fill<0?"":"background:"+COL[s.fill]}"></i>`:`<i style="background:${COL[s.color]}"></i>`;});
+ for(let i=0;i<6;i++)T.els["c"+i].firstChild.classList.toggle("sel",i==(s.act==2?s.fill:s.color));
+ T.els.cn.firstChild.classList.toggle("sel",s.fill<0);
+ for(let i=0;i<3;i++)T.els["z"+i].firstChild.classList.toggle("sel",i==s.size);
+ if(!s.open)return; // while it closes the button keeps its face
+ const sq=s.tool=="rect"?" sq":"",pct=(on,a)=>on?`<span class="pct">${a} %</span>`:"",bar=(on,a)=>on?`<span class="fill" style="width:${a}%;position:absolute"></span>`:"";
+ const p=T.els.pill.firstChild;p.style.width=shapeW(s)+"px";
+ p.innerHTML=isShape(s.tool)?
+  `<div class="part${s.act==1?" act":""}" data-k="1">${bar(s.act==1,100)}<span class="ico${sq}" style="border:3.2px solid ${COL[s.color]}"></span>Rand${pct(s.act==1,100)}</div><div class="swap" data-k="swap" title="tauschen">${svg("swap")}</div><div class="part${s.act==2?" act":""}" data-k="2">${bar(s.act==2&&s.fill>=0,50)}<span class="ico${sq}${s.fill<0?" none":""}" style="${s.fill<0?"":"opacity:.6;background:"+COL[s.fill]}"></span><span>Füllung</span>${pct(s.act==2&&s.fill>=0,50)}</div>`
+  :`<div class="part act" data-k="1">${bar(1,100)}<span class="ico" style="background:${COL[s.color]}"></span><span>Farbe</span>${pct(1,100)}</div>`;
+}
+/* ---------- back to the middle ---------- */
+function away(T){if(Z()!="3"||!T.st.open||T.out||T.playing)return;T.out=setTimeout(()=>{T.out=0;if(T.st.open)glide(T);},260);}
+function glide(T,delay=0,dur=420){shift(T,-(T.lay.left+T.lay.W/2),delay,dur);}
+function shift(T,x,delay,dur){const c=getComputedStyle(T.mover).translate,from=c=="none"?0:parseFloat(c);T.mover.getAnimations().forEach(a=>a.cancel());T.shift=x;T.mover.style.translate=x+"px";if(Math.abs(from-x)>.5)anim(T.mover,[{translate:from+"px"},{translate:x+"px"}],{duration:dur,delay,easing:"cubic-bezier(.45,0,.15,1)"});}
+/* ---------- engine: from whatever is on screen now to the new places ---------- */
+const now=e=>{const c=getComputedStyle(e),t=c.translate=="none"?[0,0]:c.translate.split(" ").map(parseFloat);return{x:t[0],y:t[1]||0,s:c.scale=="none"?1:parseFloat(c.scale),o:+c.opacity,b:c.filter=="none"?0:parseFloat(c.filter.slice(5))};};
+const kf=p=>({translate:`${p.x}px ${p.y||0}px`,scale:String(p.s??1),filter:`blur(${p.b||0}px)`});
+const rest=(e,p,on)=>{e.style.translate=`${p.x}px ${p.y||0}px`;e.style.scale=String(p.s??1);e.style.filter="none";e.style.opacity=on?1:0;e.style.pointerEvents=on?"auto":"none";};
+const box=(T,l,w)=>{const c=T.stage.clientWidth/2;return{left:c+l,w,clip:`inset(18px ${T.stage.clientWidth-(c+l+w)}px 18px ${c+l}px round 26px)`};};
+function setBar(T,b){T.bar.style.left=b.left+"px";T.bar.style.width=b.w+"px";T.layer.style.clipPath=b.clip;}
+function place(T){setBar(T,box(T,T.lay.left,T.lay.W));for(const id in T.els){const on=id in T.lay.pos;rest(T.els[id],{x:on?T.lay.pos[id]:0},on);}}
+function anim(e,frames,o){const m=document.getElementById("slow").checked?4:1;return e.animate(frames,{fill:"backwards",...o,duration:o.duration*m,delay:(o.delay||0)*m});}
+var go=function(T,st){
+ const A=T.lay,old=T.st,B=layout(T,st),v=T.v,tool=st.tool;T.st=st;T.lay=B;
+ const poses={};for(const id in T.els)poses[id]=now(T.els[id]);
+ const c=T.stage.clientWidth/2,r=T.bar.getBoundingClientRect(),sr=T.mover.getBoundingClientRect(),curL=r.left-sr.left-c,curW=r.width;
+ for(const id in T.els)T.els[id].getAnimations().forEach(a=>a.cancel());T.bar.getAnimations().forEach(a=>a.cancel());T.layer.getAnimations().forEach(a=>a.cancel());T.rollEl.getAnimations().forEach(a=>a.cancel());
+ paint(T);
+ const leave=A.order.filter(i=>!(i in B.pos)),enter=B.order.filter(i=>!(i in A.pos));
+ const t0=poses[tool].o>.05?poses[tool].x:A.pos[tool]??B.pos[tool],t1=B.pos[tool],pinch=!!v.bar.pinch&&(leave.length>4||enter.length>4);
+ const closing=old.open&&!st.open,r0=t0,r1=B.left+B.W-20;
+ const b0=box(T,curL,curW),b1=box(T,B.left,B.W);setBar(T,b1);
+ if(leave.length||enter.length||Math.abs(b0.w-b1.w)>.5||Math.abs(b0.left-b1.left)>.5){
+  const f=(b,e)=>[{left:b.left+"px",width:b.w+"px",...e},{clipPath:b.clip,...e}];
+  const mid=box(T,(t0+t1)/2-26,52),seq=pinch?[f(b0,{easing:"cubic-bezier(.5,0,.6,1)"}),f(mid,{offset:v.bar.pinch,easing:"cubic-bezier(.3,1.18,.45,1)"}),f(b1,{})]:[f(b0,{}),f(b1,{})];
+  const o=closing||B.W>A.W&&!st.act?{duration:320,easing:CALM,delay:30}:{duration:v.bar.dur,easing:v.bar.ease,delay:v.bar.delay};
+  anim(T.bar,seq.map(x=>x[0]),o);anim(T.layer,seq.map(x=>x[1]),o);
+ }
+ const mates=leave.filter(i=>i[0]!="s"||P[i]);
+ for(const id in T.els){
+  const e=T.els[id],p=poses[id],kind=leave.includes(id)?"leave":enter.includes(id)?"enter":id in B.pos?"move":null;
+  if(!kind){rest(e,{x:0},false);continue;}
+  const list=kind=="leave"?leave:enter,i=list.indexOf(id),x1=B.pos[id];
+  const q=v.el({id,tool,kind,i,n:list.length,x0:A.pos[id],x1,t0,t1,p0:A.pos.pill??t0,hop:enter.includes("pill"),p1:B.pos.pill??A.pos.pill??t1,r0,r1,closing,pinch,mate:kind=="enter"&&mates.length?A.pos[mates[Math.round(i*(mates.length-1)/Math.max(1,enter.length-1))]]:undefined});
+  if(kind=="move"){rest(e,{x:x1},true);
+   if(Math.abs(p.x-x1)<.5&&p.o>.99&&!q.via)continue;
+   if(q.via)anim(e,[{...kf(p),easing:"cubic-bezier(.5,0,.6,1)"},{...kf({x:(t0+t1)/2}),offset:v.bar.pinch,easing:"cubic-bezier(.3,1.18,.45,1)"},kf({x:x1})],{duration:q.dur});
+   else anim(e,[kf(p),kf({x:x1})],{duration:q.dur,delay:q.delay,easing:q.ease});
+   if(p.o<.99)anim(e,[{opacity:p.o},{opacity:1}],{duration:120});continue;}
+  const pose={x:q.x,y:q.y||0,s:q.s??1,b:q.b||0};
+  if(kind=="leave"){rest(e,pose,false);anim(e,[kf(p),kf(pose)],{duration:q.dur,delay:q.delay,easing:q.ease});anim(e,[{opacity:p.o},{opacity:0}],{duration:q.o,delay:q.delay});}
+  else{const from=p.o>.05?p:{...pose,o:0};rest(e,{x:x1},true);anim(e,q.mid&&p.o<=.05?[{...kf(from),easing:"cubic-bezier(.2,.5,.5,1)"},...q.mid.map(m=>({...kf(m),offset:m.offset,easing:m.ease})),kf({x:x1})]:[kf(from),kf({x:x1})],{duration:q.dur,delay:q.delay,easing:q.mid?"linear":q.ease||CALM});anim(e,[{opacity:from.o},{opacity:1}],{duration:q.o,delay:q.delay});}
+ }
+};
+const go0=go;
+go=function(T,st){
+ const was=T.st,wasL=T.lay;go0(T,st);
+ const opens=st.act&&!was.act;
+ if(T.v.roll&&opens){const a=wasL.pos.pill??wasL.pos[st.tool],b=T.lay.left+T.lay.W-20,d=T.v.bar;T.rollEl.style.background=st.act==2&&st.fill>=0?COL[st.fill]:COL[st.color];
+  anim(T.rollEl,[{translate:a+"px 14px",opacity:1,easing:`cubic-bezier(${ROLL})`},{translate:b+"px 0px",opacity:1,offset:.86},{translate:b+"px 0px",scale:"0",opacity:0}],{duration:d.dur/.86,delay:d.delay});}
+ if(T.v.hop&&st.open&&!was.open){const a=wasL.pos[st.tool],b=T.lay.pos.pill-shapeW(st)/2+18;T.rollEl.style.background=COL[st.color];
+  anim(T.rollEl,[{translate:a+"px 14px",opacity:1,scale:".6",easing:"cubic-bezier(.2,.6,.5,1)"},{translate:(a+b)/2+"px -16px",opacity:1,scale:"1",offset:.45,easing:"cubic-bezier(.5,0,.8,.5)"},{translate:b+"px 0px",opacity:1,scale:"1.1",offset:.88},{translate:b+"px 0px",opacity:0,scale:"1.3"}],{duration:285,delay:15});}
+ const z=Z();clearTimeout(T.out);T.out=0;
+ if(z=="1"||!st.open)shift(T,0,40,300);
+ else if(z=="2")glide(T,T.shift&&was.open?0:st.act?360:260,420);
+ else if(T.shift)glide(T,0,300); // already in the middle: stay there when the width changes
+};
+/* ---------- showing it ---------- */
+let show=0;
+const wait=ms=>new Promise(r=>setTimeout(r,ms*(document.getElementById("slow").checked?2.6:1)));
+function stopAll(){show++;for(const k in tiles){const T=tiles[k];T.run++;T.playing=false;T.cur.style.opacity=0;}}
+function tap(T,id){T.els[id].firstChild.animate([{scale:1},{scale:.86,offset:.35},{scale:1}],{duration:240});}
+/* the shown mouse: clicks the tool, goes to a colour, clicks it, leaves the bar, comes back to close */
+const mid=(T,e)=>{const r=e.getBoundingClientRect(),s=T.stage.getBoundingClientRect();return[r.left+r.width/2-s.left,r.top+r.height/2-s.top];};
+async function mouse(T,to,ms){const c=getComputedStyle(T.cur).translate,f=c=="none"?"0px":c;T.cur.getAnimations().forEach(a=>a.cancel());const t=to[0]+"px "+to[1]+"px";T.cur.style.translate=t;T.cur.style.opacity=1;if(ms){anim(T.cur,[{translate:f},{translate:t}],{duration:ms,easing:"cubic-bezier(.4,0,.2,1)"});await wait2(ms);}}
+const wait2=ms=>new Promise(r=>setTimeout(r,ms*(document.getElementById("slow").checked?4:1)));
+async function play(T,tool){
+ const my=++T.run,ok=()=>T.run==my,end=()=>{T.cur.style.opacity=0;T.playing=false;};
+ const step=async ms=>{await wait(ms);return ok();};
+ const face=id=>T.els[id].firstChild;
+ T.playing=true;
+ if(T.st.open||T.st.tool!=tool){go(T,{...T.st,tool,open:false,act:0});if(!await step(550))return;}
+ const home=mid(T,face(tool));await mouse(T,[home[0]+30,home[1]+60],0);if(!await step(150))return;
+ await mouse(T,home,260);if(!ok())return;tap(T,tool);if(!await step(80))return;press(T,tool);if(!await step(1000))return;
+ if(isShape(tool)){const k=()=>T.els.pill.querySelector("[data-k='2']");await mouse(T,mid(T,k()),300);if(!ok())return;press(T,"pill","2");if(!await step(1000))return;}
+ const col=T.st.color==2||T.st.act==2&&T.st.fill==2?"c3":"c2";
+ await mouse(T,mid(T,face(col)),340);if(!ok())return;tap(T,col);press(T,col);if(!await step(450))return;
+ const m=mid(T,face(col));await mouse(T,[m[0]+16,m[1]+62],300);if(!ok())return;if(Z()=="3")glide(T,120);if(!await step(900))return;
+ await mouse(T,mid(T,face(tool)),360);if(!ok())return;tap(T,tool);if(!await step(80))return;press(T,tool);if(!await step(700))return;end();
+}
+async function playAll(){stopAll();const my=show;for(const v of V){const T=tiles[v.id];T.root.scrollIntoView({block:"nearest",behavior:"smooth"});await play(T,"arrow");if(show!=my)return;}}
+document.getElementById("all").onclick=playAll;
+V.forEach(build);
+const DZ={1:"Das Werkzeug gleitet beim Öffnen nach links, die Leiste ist sofort mittig. Danach bewegt sich nichts mehr, aber das Werkzeug liegt nicht mehr unter der Maus.",2:"Erst geht alles neben dem Werkzeug auf, dann gleitet die ganze Leiste in die Mitte. Wer schnell zu einer Farbe will, zielt dabei auf etwas, das sich bewegt.",3:"Das Werkzeug bleibt unter der Maus, solange du auswählst. Erst wenn die Maus die Leiste verlässt, gleitet sie in die Mitte. So rutscht nie etwas unter der Maus weg."};
+const dz=()=>document.getElementById("dz").textContent=DZ[Z()];dz();
+document.querySelectorAll("#z button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#z button").forEach(x=>x.classList.toggle("on",x==b));dz();stopAll();for(const k in tiles){const T=tiles[k];document.getAnimations().forEach(a=>T.root.contains(a.effect.target)&&a.cancel());T.st={...T.st,open:false,act:0};T.shift=0;T.mover.style.translate="0px";T.lay=layout(T,T.st);place(T);paint(T);}playAll();});
+addEventListener("resize",()=>{for(const k in tiles){const T=tiles[k];T.lay=layout(T,T.st);place(T);if(T.shift){T.shift=-(T.lay.left+T.lay.W/2);T.mover.style.translate=T.shift+"px";}}});
+setTimeout(()=>{if(!show)playAll();},700);
+</script></body></html>

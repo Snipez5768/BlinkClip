@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BlinkClip</title><meta name="description" content="Zwischenablage und Screenshots für Windows, in einem kleinen Programm.">
+<meta property="og:title" content="BlinkClip"><meta property="og:image" content="https://snipez5768.github.io/BlinkClip/media/cover.png">
+<style>
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:#0A0A0F;color:#fff;font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;font-size:18px;line-height:1.55}
+.w{width:min(1120px,100% - 40px);margin:auto}
+header{padding:72px 0 40px}
+.logo{display:inline-flex;align-items:center;gap:7px;background:#000;border-radius:34px;height:68px;padding:0 30px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.eye{width:17px;height:30px;border-radius:9px;background:#fff;position:relative;overflow:hidden;animation:b 5s infinite}
+.eye+.eye{margin-left:4px}
+.eye i{position:absolute;left:2.5px;top:5.5px;width:12px;height:19px;border-radius:6px;background:#1C1C1E}
+@keyframes b{0%,94%,100%{transform:none}97%{transform:scaleY(.08)}}
+h1{font-size:clamp(38px,6.4vw,70px);line-height:1.06;letter-spacing:-.03em;margin:34px 0 18px;max-width:15ch;text-wrap:balance}
+p{color:#B9B9C2;max-width:58ch}
+video,img{display:block;width:100%;height:auto;border-radius:22px;background:#17171C}
+section{padding:64px 0 0}
+h2{font-size:clamp(27px,3.6vw,40px);line-height:1.15;letter-spacing:-.02em;margin-bottom:8px}
+section p{margin-bottom:24px}
+kbd{font:600 .84em "Segoe UI Variable Text","Segoe UI",sans-serif;background:#2C2C2E;color:#fff;border-radius:7px;padding:3px 9px;white-space:nowrap}
+ul{list-style:none;padding:0;margin-top:20px}
+li{display:flex;flex-wrap:wrap;gap:6px 18px;padding:13px 0;border-top:1px solid #26262C;color:#D6D6DC}
+li kbd{min-width:142px;text-align:center}
+a{color:#64ABFF}a:focus-visible,video:focus-visible{outline:3px solid #0A84FF;outline-offset:3px}
+footer{padding:72px 0 56px;font-size:15px;color:#8E8E93}
+@media(prefers-reduced-motion:reduce){.eye{animation:none}html{scroll-behavior:auto}}
+</style></head><body>
+<header class="w"><div class="logo" aria-hidden="true"><span class="eye"><i></i></span><span class="eye"><i></i></span></div>
+<h1>Kopiert ist nicht mehr weg.</h1>
+<p>BlinkClip merkt sich, was du kopierst, und macht Screenshots. Ein kleines Programm für Windows 10 und 11, direkt am Text-Cursor.</p></header>
+<main class="w">
+<video controls playsinline preload="none" poster="media/cover.png" src="media/film.mp4" aria-label="Der ganze Film, 1:14 Minuten, ohne Ton"></video>
+<section><h2>Win + V, direkt am Cursor</h2><p>Texte, Links, Bilder, Farben und Code in einer Liste. Wichtiges heftest du oben an.</p><video data-loop muted loop playsinline preload="none" poster="media/verlauf.png" src="media/verlauf.mp4"></video></section>
+<section><h2>Einfach lostippen</h2><p>Die Suche findet auch Wörter, die auf Bildern stehen.</p><video data-loop muted loop playsinline preload="none" poster="media/suche.png" src="media/suche.mp4"></video></section>
+<section><h2>Ein Stapel statt Hin und Her</h2><p>Mehreres anhaken, dann fügt jedes <kbd>Strg + V</kbd> den nächsten Eintrag ein.</p><video data-loop muted loop playsinline preload="none" poster="media/stapel.png" src="media/stapel.mp4"></video></section>
+<section><h2>Screenshot ohne Dateimüll</h2><p>Aufziehen, loslassen. Das Bild wartet in der Ecke, bis du es brauchst.</p><video data-loop muted loop playsinline preload="none" poster="media/screenshot.png" src="media/screenshot.mp4"></video></section>
+<section><h2>Zeigen, was gemeint ist</h2><p>Pfeile, Formen, Nummern und Text. Was niemand sehen soll, wird verpixelt.</p><video data-loop muted loop playsinline preload="none" poster="media/editor.png" src="media/editor.mp4"></video></section>
+<section><h2>Text aus jedem Bild</h2><p>Bereich aufziehen, einfügen. Die Erkennung läuft auf deinem PC.</p><video data-loop muted loop playsinline preload="none" poster="media/text.png" src="media/text.mp4"></video></section>
+<section><h2>Kompakt oder breit</h2><p><kbd>Strg + B</kbd> holt die große Vorschau dazu. Hinter dem Zahnrad steckt der Rest.</p><video data-loop muted loop playsinline preload="none" poster="media/breit.png" src="media/ansichten.mp4"></video></section>
+<section><h2>Fünf Kürzel</h2><ul>
+<li><kbd>Win + V</kbd>Verlauf öffnen</li><li><kbd>Strg + Alt + S</kbd>Screenshot</li><li><kbd>Strg + Alt + R</kbd>denselben Bereich noch einmal</li><li><kbd>Strg + Alt + T</kbd>Text vom Bildschirm</li><li><kbd>Strg + Alt + V</kbd>Kopier-Stapel</li></ul></section>
+<section><h2>Bleibt bei dir</h2><p>Verlauf und Screenshots liegen nur im Arbeitsspeicher und sind nach dem Beenden weg. Ins Internet geht nur etwas, wenn du selbst einen Link oder eine Adresse öffnest.</p></section>
+</main>
+<footer class="w"><a href="https://github.com/Snipez5768/BlinkClip">BlinkClip auf GitHub</a><br>Bilder und Videos sind nachgebaute Mockups mit erfundenen Beispielen.</footer>
+<script>
+// Schleifen laufen nur, solange sie zu sehen sind
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+document.querySelectorAll('video[data-loop]').forEach(v => {
+  if (calm) { v.controls = true; return; }
+  new IntersectionObserver(([e]) => e.isIntersecting ? v.play().catch(() => v.controls = true) : v.pause(), { threshold: .35 }).observe(v);
+});
+</script></body></html>

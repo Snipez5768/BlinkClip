@@ -1,0 +1,39 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><title>BlinkClip · Überblick</title><link rel="stylesheet" href="stage.css">
+<style>
+body{background:#0A0A0F}
+#t{position:relative;width:1600px;height:2020px}
+.k{position:absolute;border-radius:36px;overflow:hidden;background:linear-gradient(140deg,#2C4676,#5F5D9E 62%,#A27894)}
+.k h2{position:absolute;left:32px;top:24px;font-size:27px;font-weight:700;letter-spacing:-.4px;z-index:200;white-space:nowrap}
+.k h2 small{display:block;font-size:16px;font-weight:400;letter-spacing:0;color:rgba(255,255,255,.82);margin-top:3px}
+.v{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0}
+.v .cap,.v .desk,.v .hinten{display:none!important}
+.nowin .win{display:none!important}
+.f{position:absolute;top:1840px;width:240px;height:140px;border-radius:28px;background:#17171C;padding:24px 22px}
+.f b{display:block;font-size:19px;margin-bottom:6px}.f span{font-size:14.5px;line-height:20px;color:#A9A9B2;display:block}
+.s{display:inline-flex;gap:6px;align-items:center;margin-right:26px;font-size:16px}
+.s kbd{font:600 14px "Segoe UI Variable Text","Segoe UI";background:rgba(0,0,0,.55);border-radius:8px;padding:5px 10px}
+</style></head><body><div id="t"></div>
+<script src="icons.js"></script><script src="kit.js"></script><script src="szenen.js"></script>
+<script>
+const T = document.getElementById('t');
+// jede Karte zeigt einen Ausschnitt einer Szene zu einer festen Zeit
+function karte(x, y, w, h, titel, text, szene, t, vx, vy, z, cls = '') {
+  const k = el(T, 'k', { left: x, top: y, width: w, height: h });
+  el(k, '', {}).outerHTML = `<h2>${titel}<small>${text}</small></h2>`;
+  if (szene) { const v = el(k, 'v ' + cls); SC[szene].build(v)(t); v.style.transform = `translate(${vx}px,${vy}px) scale(${z})`; }
+  return k;
+}
+karte(40, 40, 620, 860, 'Verlauf', 'Win + V, direkt am Text-Cursor', 'verlauf', 3.95, -412, 102, 1.02, 'nowin');
+const b = el(T, 'k', { left: 680, top: 40, width: 880, height: 240, background: '#000', boxShadow: 'inset 0 0 0 1px rgba(255,255,255,.12)' });
+eyes(b, 82, 84, 2.7).draw({ px: -.6, py: .8 });
+el(b, 'abs', { left: 142, top: 48, fontSize: 52, fontWeight: 700, letterSpacing: '-1.5px', lineHeight: '66px' }, 'BlinkClip');
+el(b, 'abs', { left: 430, top: 58, fontSize: 19, lineHeight: '26px', color: '#C4C4CC' }, 'Zwischenablage und Screenshots für Windows,<br>mit zwei Augen, die mitschauen.');
+el(b, 'abs', { left: 40, top: 165, whiteSpace: 'nowrap' }, [['Win + V', 'Verlauf'], ['Strg + Alt + S', 'Screenshot'], ['+ T', 'Text'], ['+ R', 'nochmal'], ['+ V', 'Stapel']].map(([k, n]) => `<span class="s"><kbd style="background:#26262B">${k}</kbd>${n}</span>`).join(''));
+karte(680, 300, 880, 600, 'Kopier-Stapel', 'Mehreres anhaken, dann fügt jedes Strg + V das Nächste ein', 'stapel', 2.95, -741, 62, 1.26, 'nowin');
+karte(40, 920, 760, 480, 'Screenshot', 'Bereich, Fenster oder ganzer Bildschirm', 'screenshot', 3.45,  14, 44, .62);
+karte(820, 920, 740, 480, 'Editor', 'Pfeile, Formen, Nummern, Text, Verpixeln', 'editor', 9.1, -1, 70, .58, 'nowin').style.background = 'linear-gradient(140deg,#191D2E,#2A2130)';
+karte(40, 1420, 500, 400, 'Suche', 'findet auch Wörter auf Bildern', 'suche', 5.6,  7, 78, .4);
+karte(560, 1420, 500, 400, 'Text vom Bildschirm', 'aus Bild wird Text', 'text', 2.98, -74, 92, .53);
+karte(1080, 1420, 480, 400, 'Breite Ansicht', 'mit großer Vorschau', 'ansichten', 3, -225, 94, .56);
+[['Anheften', 'Wichtiges bleibt oben stehen.'], ['Strg + 1 bis 9', 'Fügt sofort ein, ohne Maus.'], ['Nur der Text', 'Umschalt + Enter lässt die Formatierung weg.'], ['Rückgängig', 'Gelöscht? Strg + Z holt es zurück.'], ['Herausziehen', 'Einträge in andere Programme ziehen.'], ['Bleibt bei dir', 'Verlauf nur im Arbeits&shy;speicher.']].forEach(([a, c], i) => el(T, 'f', { left: 40 + 256 * i }, `<b>${a}</b><span>${c}</span>`));
+</script></body></html>

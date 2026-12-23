@@ -1,0 +1,250 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>BlinkClip · Knöpfe</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f5f7;color:#1c1c1e;font:13.5px/1.45 "Segoe UI Variable Text","Segoe UI",sans-serif}
+main{max-width:1080px;margin:0 auto;padding:18px 16px 60px}
+h2{font-size:19px;margin:38px 0 2px;font-weight:650;display:flex;gap:10px;align-items:center;flex-wrap:wrap}h2:first-child{margin-top:6px}h2{scroll-margin-top:90px}
+main>p{margin:0 0 12px;color:#55555a;max-width:74ch}
+button{font:inherit}
+.pb{border:1px solid #c9c9ce;background:#fff;border-radius:8px;padding:4px 10px;font-size:12.5px;cursor:pointer}.pb:hover{background:#ededf0}
+.pb:focus-visible,.seg button:focus-visible,.card:focus-visible{outline:2px solid #0A84FF;outline-offset:2px}
+.bar{position:sticky;top:0;z-index:50;background:rgba(245,245,247,.96);border-bottom:1px solid #dcdce0;padding:8px 16px}
+.bar>div{max-width:1080px;margin:0 auto;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
+.seg{display:inline-flex;gap:0;align-items:center}.seg>span{font-size:12px;color:#55555a;margin-right:6px}
+.seg button{border:1px solid #c9c9ce;background:#fff;padding:3px 9px;font-size:12.5px;cursor:pointer;margin-left:-1px}
+.seg button:first-of-type{border-radius:7px 0 0 7px}.seg button:last-of-type{border-radius:0 7px 7px 0}
+.seg button.on{background:#1c1c1e;color:#fff;border-color:#1c1c1e}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:12px}
+.dim{background:linear-gradient(rgba(0,0,0,.62),rgba(0,0,0,.62)),linear-gradient(120deg,#3E5A8C,#C48C8C)}
+.card{border-radius:14px;color:#fff;padding:14px;cursor:pointer;border:0;display:block;text-align:left;position:relative;min-width:0}
+.card.sel{outline:3px solid #0A84FF;outline-offset:2px}
+.card .big{height:82px;display:flex;align-items:center;justify-content:center}
+.card .three{display:flex;justify-content:space-between;gap:6px;margin:2px 0 10px}.card .three>div{text-align:center;font-size:11px;color:#c7c7cc;flex:1;min-width:0}
+.card .three .btn{transform-origin:50% 50%;pointer-events:none;margin-bottom:5px;font-size:11.5px;padding:0 9px 0 7px;gap:4px;--sz:27px}.card .three .btn svg{width:13px;height:13px}.card .three .btn.t{gap:4px}
+.card b{font-size:13.5px}.card p{margin:2px 0 0;font-size:12px;color:#d1d1d6;line-height:1.4}
+.stage{border-radius:16px;padding:22px;color:#fff;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.col{display:flex;flex-direction:column;gap:4px}.hd{font-size:13px;margin:12px 0 5px}.hd span{color:#55555a}
+
+/* ------------------------------------------------ the button */
+.btn{--c:#fff;--f:#48484A;--on:#fff;--rest:#2C2C2E;--ron:#fff;--t:#D1D1D6;--sz:36px;--e:cubic-bezier(.34,1.5,.5,1);
+ position:relative;display:inline-flex;align-items:center;justify-content:center;height:var(--sz);min-width:var(--sz);border-radius:calc(var(--sz)/2);border:0;padding:0 15px 0 12px;gap:7px;
+ color:var(--ron);background:var(--rest);font:600 13px/1 "Segoe UI Variable Text","Segoe UI",sans-serif;cursor:pointer;isolation:isolate;white-space:nowrap;user-select:none;flex:none;
+ transition:color .16s,background-color .2s,box-shadow .25s,transform .32s var(--e)}
+.btn::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--f);opacity:0;z-index:-1;transition:opacity .18s,clip-path .34s cubic-bezier(.3,0,.2,1)}
+.btn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none;overflow:visible}
+.btn svg path{transform-box:view-box;transform-origin:12px 12px}
+.btn.r{padding:0;gap:0;transform-origin:calc(var(--sz)/2) 50%}.btn.r>svg{margin:0 calc((var(--sz) - 17px)/2)}
+.btn .lb{display:block;line-height:1.5;width:0;overflow:hidden;opacity:0;transition:width .34s cubic-bezier(.3,1.15,.4,1),opacity .18s}
+.btn.long .lb{width:var(--lw);opacity:1;transition-delay:0s,.07s}
+.btn.t .lb{width:auto;opacity:1;overflow:visible}
+.btn.q{font-weight:500}
+.btn .ring{position:absolute;inset:-3px;width:auto;height:auto;stroke-width:2;opacity:0;transform:rotate(-90deg);stroke:var(--c);margin:0!important}
+.btn .ring circle{stroke-dasharray:100;stroke-dashoffset:100}
+
+/* tools without a surface while resting */
+.btn.n{--rest:transparent;--ron:#AEAEB2}
+.btn.on{--rest:#3A3A3C;--ron:#fff}
+
+/* S1 flat: as it is */
+/* S2 a breath of its colour */
+.s2 .btn:not(.n){background:color-mix(in srgb,var(--c) 20%,#19191b);color:color-mix(in srgb,var(--c) 72%,#fff)}
+.s2 .btn.n{color:color-mix(in srgb,var(--c) 45%,#AEAEB2)}
+/* S3 glass (without blur: the app cannot blur what is behind) */
+.s3 .btn:not(.n){background:linear-gradient(rgba(255,255,255,.26),rgba(255,255,255,.10));box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 0 0 1px rgba(255,255,255,.14),0 4px 14px rgba(0,0,0,.25)}
+.s3 .btn.m:not(.n){background:linear-gradient(rgba(255,255,255,.30),rgba(255,255,255,.02)),color-mix(in srgb,var(--rest) 72%,transparent)}
+.s3 .btn::before{background:linear-gradient(rgba(255,255,255,.34),rgba(255,255,255,0) 60%),color-mix(in srgb,var(--f) 84%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
+/* S4 raised */
+.s4 .btn:not(.n){background:linear-gradient(rgba(255,255,255,.17),rgba(255,255,255,0) 55%,rgba(0,0,0,.16)),var(--rest);box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(0,0,0,.35),0 2px 0 rgba(0,0,0,.55),0 5px 10px rgba(0,0,0,.35)}
+.s4 .btn::before{background:linear-gradient(rgba(255,255,255,.28),rgba(255,255,255,0) 55%,rgba(0,0,0,.16)),var(--f);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(0,0,0,.25)}
+.s4 .btn.d:not(.n){transform:translateY(2px)!important;box-shadow:inset 0 2px 4px rgba(0,0,0,.5),0 0 0 rgba(0,0,0,.5)}
+/* S5 outline */
+.s5 .btn:not(.n){background:rgba(0,0,0,.28);color:color-mix(in srgb,var(--c) 62%,#fff);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 62%,rgba(255,255,255,.1))}
+/* S6 gradient */
+.s6 .btn:not(.n){background:linear-gradient(135deg,#4a4a4f,#222225)}
+.s6 .btn.m:not(.n){background:linear-gradient(135deg,color-mix(in srgb,var(--rest) 78%,#fff),color-mix(in srgb,var(--rest) 82%,#2a12c8))}
+.s6 .btn::before{background:linear-gradient(135deg,color-mix(in srgb,var(--f) 72%,#fff),color-mix(in srgb,var(--f) 84%,#000))}
+/* S7 coin: the symbol sits in a coloured coin that fills the button */
+.s7 .btn:not(.n){background:#2C2C2E;color:#fff}
+.s7 .btn:not(.n)::before{opacity:1;clip-path:circle(calc(var(--sz)/2 - 5px) at calc(var(--sz)/2) 50%)}
+.s7 .btn:not(.n)>svg:first-child{color:var(--on)}
+.s7 .btn.t{padding-left:calc((var(--sz) - 17px)/2);gap:14px;justify-content:flex-start}.s7 .btn.t .lb{flex:1;text-align:center}
+/* S8 island: black with a fine light edge */
+.s8 .btn:not(.n){background:#000;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2),0 4px 12px rgba(0,0,0,.35)}
+.s8 .btn.m:not(.n)>svg:first-child{color:var(--c)}
+
+/* ------------------------------------------------ mouse over it: H1 fills, H2 glows, H3 both */
+.h1 .btn.h,.h3 .btn.h{color:var(--on)!important}
+.h1 .btn.h::before,.h3 .btn.h::before{opacity:1;clip-path:circle(150% at calc(var(--sz)/2) 50%)!important}
+.h1 .btn.h>svg:first-child,.h3 .btn.h>svg:first-child{color:var(--on)!important}
+.h2 .btn.h{color:color-mix(in srgb,var(--c) 78%,#fff)!important;background-color:color-mix(in srgb,var(--c) 16%,#1c1c1e);box-shadow:inset 0 0 0 1.2px color-mix(in srgb,var(--c) 75%,transparent),0 0 20px 2px color-mix(in srgb,var(--c) 50%,transparent)!important}
+.h2 .btn.m.h{background-image:none!important}
+.h2.s7 .btn.h{color:#fff!important}.h2.s8 .btn.h{background-color:#000!important}
+.h3 .btn.h{box-shadow:0 0 22px 3px color-mix(in srgb,var(--c) 52%,transparent)!important}
+.h3 .btn.h.w,.h2 .btn.h.w{box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),0 0 15px 1px rgba(255,255,255,.2)!important}
+.grow .btn.h{transform:scale(1.07)}
+.btn.d{transform:scale(.93)!important;transition-duration:.16s,.2s,.2s,.1s}
+.btn.d::before{filter:brightness(.86)}
+
+/* ------------------------------------------------ the symbols play their action */
+.ic .btn.h svg path,.ic .btn.h svg{animation-duration:.55s;animation-timing-function:cubic-bezier(.34,1.3,.5,1);animation-fill-mode:both}
+.ic .btn[data-i=X] svg:first-child{transition:transform .4s cubic-bezier(.34,1.5,.5,1)}.ic .btn[data-i=X].h svg:first-child{transform:rotate(90deg)}
+@keyframes draw{0%{stroke-dashoffset:1}100%{stroke-dashoffset:0}}
+.ic .btn[data-i=Check].h path,.ic .btn[data-i=Square].h path,.ic .btn[data-i=Circle].h path{stroke-dasharray:1.001;animation-name:draw;animation-timing-function:cubic-bezier(.4,0,.2,1);animation-duration:.45s}
+.ic .btn[data-i=Trash] .p0,.ic .btn[data-i=Trash] .p4{transform-origin:20px 7px;transition:transform .3s cubic-bezier(.34,1.5,.5,1)}
+.ic .btn[data-i=Trash].h .p0,.ic .btn[data-i=Trash].h .p4{transform:translateY(-1.6px) rotate(20deg)}
+@keyframes drop{0%{transform:none}35%{transform:translateY(-4px)}70%{transform:translateY(1.6px)}100%{transform:none}}
+.ic .btn[data-i=Download].h .p1,.ic .btn[data-i=Download].h .p2{animation-name:drop}
+@keyframes cp{0%{transform:none}45%{transform:translate(3px,3px)}100%{transform:none}}.ic .btn[data-i=Copy].h .p0{animation-name:cp}
+@keyframes wr{0%,100%{transform:none}25%{transform:translate(-2px,1.5px) rotate(-9deg)}55%{transform:translate(2px,-.5px) rotate(7deg)}80%{transform:translate(-1px,1px) rotate(-4deg)}}
+.ic .btn[data-i=Pencil].h svg:first-child,.ic .btn[data-i=Highlight].h svg:first-child{animation-name:wr;animation-duration:.6s}
+@keyframes blink{0%,100%{transform:none}45%{transform:scaleY(.08)}}.ic .btn[data-i=Eye].h svg:first-child{animation-name:blink;animation-duration:.36s;animation-timing-function:ease-in-out}
+@keyframes pin{0%{transform:none}40%{transform:translate(2px,-3.5px) rotate(12deg)}75%{transform:translate(-.6px,1.2px)}100%{transform:none}}.ic .btn[data-i=Pin].h svg:first-child{animation-name:pin}
+@keyframes ul{0%,100%{transform:none}45%{transform:translateX(-3px) rotate(-16deg)}}@keyframes ur{0%,100%{transform:none}45%{transform:translateX(3px) rotate(16deg)}}
+.ic .btn[data-i=Undo].h svg:first-child{animation-name:ul}.ic .btn[data-i=Redo].h svg:first-child{animation-name:ur}
+@keyframes ent{0%,100%{transform:none}45%{transform:translateX(-3.5px)}}.ic .btn[data-i=Enter].h svg:first-child{animation-name:ent}
+@keyframes sh{0%{transform:none;opacity:1}40%{transform:translate(8px,-8px);opacity:0}41%{transform:translate(-8px,8px);opacity:0}100%{transform:none;opacity:1}}.ic .btn[data-i=ArrowUpRight].h svg:first-child{animation-name:sh;animation-timing-function:cubic-bezier(.4,0,.2,1)}
+@keyframes sc{0%,100%{transform:none}50%{transform:scale(1.18)}}.ic .btn[data-i=Scan].h svg:first-child,.ic .btn[data-i=Letter].h svg:first-child{animation-name:sc}
+@keyframes cr{0%,100%{transform:none}50%{transform:translate(-2px,-2px)}}@keyframes cr2{0%,100%{transform:none}50%{transform:translate(2px,2px)}}.ic .btn[data-i=Crop].h .p0{animation-name:cr}.ic .btn[data-i=Crop].h .p1{animation-name:cr2}
+@keyframes tw{0%{transform:none}100%{transform:rotate(90deg)}}.ic .btn[data-i=Pixels].h svg:first-child{animation-name:tw}
+@keyframes clk{0%,100%{transform:none}40%{transform:translate(-3px,-3px) scale(.86)}}.ic .btn[data-i=Pointer].h svg:first-child{animation-name:clk}
+@keyframes st{0%,100%{transform:none}45%{transform:translateY(-2.6px)}}.ic .btn[data-i=StackPlus].h .p0{animation-name:st}
+.ic .btn[data-i=Gear] svg:first-child{transition:transform .6s cubic-bezier(.3,1.2,.5,1)}.ic .btn[data-i=Gear].h svg:first-child{transform:rotate(90deg)}
+@media(prefers-reduced-motion:reduce){.btn svg,.btn svg path{animation:none!important}}
+
+/* ------------------------------------------------ waiting on the X */
+@keyframes wait{to{stroke-dashoffset:0}}
+.ringy .btn.h:not(.long) .ring{opacity:1}.ringy .btn.h .ring circle{animation:wait .6s linear both}
+.ic .btn.h svg.ring,.ic .btn.h .ring path{animation:none}
+
+/* ------------------------------------------------ in place */
+.ed{border-radius:16px;padding:16px 20px 26px;position:relative}
+.isl{width:104px;height:30px;border-radius:15px;background:#000;margin:0 auto 18px;display:flex;gap:5px;align-items:center;justify-content:center}.isl i{width:8px;height:14px;border-radius:4px;background:#fff;position:relative}.isl i::after{content:"";position:absolute;left:1.3px;bottom:1px;width:5.4px;height:9px;border-radius:3px;background:#111}
+.frame{max-width:690px;margin:0 auto}.top{display:flex;gap:8px;margin-bottom:12px;align-items:center}.top .gap{flex:1}
+.pic{height:210px;background:#f4f4f6;color:#111;border-radius:4px;padding:22px 26px;font-size:21px;line-height:1.35;position:relative;box-shadow:0 12px 40px rgba(0,0,0,.45)}
+.pic svg{position:absolute;right:38px;bottom:26px;width:230px;height:104px;fill:none;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.tools{display:flex;width:max-content;max-width:100%;margin:18px auto 0;background:#000;border-radius:26px;padding:6px;gap:2px;align-items:center;box-shadow:0 12px 30px rgba(0,0,0,.4),inset 0 0 0 .5px rgba(255,255,255,.14);flex-wrap:wrap;justify-content:center}
+.tools .btn{--sz:40px}.sep{width:1px;height:22px;background:rgba(255,255,255,.16);margin:0 5px}
+.pen{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:14px;font-size:12px;color:#d1d1d6}.pen button{width:20px;height:20px;border-radius:10px;border:1.5px solid rgba(255,255,255,.35);cursor:pointer;padding:0}.pen button.on{border:3px solid #fff}
+.menu{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start;justify-content:center;padding:24px 16px;border-radius:16px;background:linear-gradient(120deg,#3E5A8C,#C48C8C)}
+.win{background:#000;border-radius:24px;padding:16px;width:520px;max-width:100%;color:#fff;box-shadow:0 14px 40px rgba(0,0,0,.4);min-width:0}
+.sr{display:flex;gap:8px;align-items:center;margin-bottom:14px}.sr .in{flex:1;background:#1C1C1E;border-radius:18px;height:36px;line-height:36px;padding:0 14px;color:#8E8E93;min-width:0}
+.row{background:#1C1C1E;border-radius:16px;padding:11px 12px;display:flex;align-items:center;gap:2px;margin-bottom:8px}.row .tx{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;margin-right:6px}.row .tx small{display:block;color:#8E8E93}
+.row .btn,.act .btn{--sz:34px}.btn.t+.btn.t,.row .btn.t,.act .btn.t{margin-left:6px}
+.act{background:#111113;border-radius:24px;padding:6px;display:flex;align-items:center;gap:2px;margin-top:12px;flex-wrap:wrap}.act .gap{flex:1}
+.lbl{font-size:11.5px;color:#8E8E93;margin:12px 4px 6px}
+.stk{background:#000;border-radius:22px;padding:16px;width:250px;color:#fff;box-shadow:0 14px 40px rgba(0,0,0,.4)}.stk .it{background:#1C1C1E;border-radius:12px;display:flex;align-items:center;padding:5px 6px 5px 12px;margin:8px 0}.stk .it span{flex:1}.stk .it .btn{--sz:26px}
+.stk .two{display:flex;gap:8px}.stk .two .btn{flex:1;margin:0}.stk .full{width:100%;margin-top:8px!important}
+.ics{display:flex;flex-wrap:wrap;gap:12px 6px;justify-content:flex-start}.ics>div{width:82px;text-align:center;font-size:11.5px;color:#d1d1d6}.ics .btn{--sz:44px;margin-bottom:5px}.ics .btn svg:first-child{width:21px;height:21px;margin:0 11.5px}
+#pick{font-weight:600}
+</style></head><body>
+<div class="bar"><div>
+ <span class="seg" data-k="s"><span>Stil</span><button data-v="1">S1</button><button data-v="2">S2</button><button data-v="3">S3</button><button data-v="4">S4</button><button data-v="5">S5</button><button data-v="6">S6</button><button data-v="7">S7</button><button data-v="8">S8</button></span>
+ <span class="seg" data-k="h"><span>Hover</span><button data-v="1">füllt sich</button><button data-v="2">leuchtet</button><button data-v="3">beides</button></span>
+ <span class="seg" data-k="f"><span>Farben</span><button data-v="1">nur mit Bedeutung</button><button data-v="2">jede Aktion</button><button data-v="3">+ Stiftfarbe</button></span>
+ <span class="seg" data-k="g"><span title="wirkt bei S1, S3, S4 und S6">Fertig in Ruhe (S1, S3, S4, S6)</span><button data-v="b">blau</button><button data-v="d">dunkel</button><button data-v="g">grün</button></span>
+ <span class="seg" data-k="n"><span>Name klappt aus</span><button data-v="1">nur beim X</button><button data-v="2">überall</button><button data-v="0">nie</button></span>
+</div></div>
+<main>
+<h2>1 · Ein Knopf, acht Stile <button class="pb" data-play="styles">▶ Vorspielen</button></h2>
+<p>Fahr über die großen Knöpfe. Ein Klick auf eine Karte nimmt den Stil für alles darunter.</p>
+<div class="grid" id="styles"></div>
+<h2>2 · Die Farbe beim Darüberfahren <button class="pb" data-play="hov">▶ Vorspielen</button></h2>
+<p>Im gewählten Stil. Grün bedeutet fertig, Rot bedeutet weg, Blau bedeutet einfügen.</p>
+<div id="hov"></div>
+<h2>3 · Symbole, die ihre Aktion spielen <button class="pb" data-play="icons">▶ Vorspielen</button></h2>
+<p>Der Papierkorb klappt auf, der Haken zeichnet sich, das Auge blinzelt. Jede Bewegung läuft einmal und dauert etwa eine halbe Sekunde.</p>
+<div class="stage dim live" id="icons"><div class="ics"></div></div>
+<h2>4 · Länger auf dem X bleiben <button class="pb" data-play="xs">▶ Vorspielen</button></h2>
+<p>Das X klappt aus und sagt, was passiert. Klicken geht jederzeit sofort, auch vorher.</p>
+<div class="grid" id="xs"></div>
+<h2>5 · Alles zusammen im Editor <button class="pb" data-play="ed">▶ Vorspielen</button></h2>
+<p>Deine Kombination: <span id="pick"></span>. Ändere sie oben in der Leiste.</p>
+<div class="ed dim live" id="ed"></div>
+<h2>6 · Alles zusammen im Menü <button class="pb" data-play="menu">▶ Vorspielen</button></h2>
+<p>Dieselbe Kombination in der Zwischenablage: Suche, Eintrag, Knopfleiste und Stapel.</p>
+<div class="menu live" id="menu"></div>
+</main>
+<script>
+const I={"X":["M7 7l10 10M17 7L7 17"],"Pin":["M15 4.5l-4 4l-4 1.5l-1.5 1.5l7 7l1.5 -1.5l1.5 -4l4 -4","M9 15l-4.5 4.5","M14.5 4l5.5 5.5"],"Copy":["M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667z","M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1"],"Trash":["M4 7l16 0","M10 11l0 6","M14 11l0 6","M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12","M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3"],"Enter":["M18 6v6a3 3 0 0 1 -3 3h-10l4 -4m0 8l-4 -4"],"StackPlus":["M12 4l-8 4l8 4l8 -4l-8 -4","M4 12l8 4l8 -4","M4 16l8 4l3 -1.5","M19 16v6","M16 19h6"],"Eye":["M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0","M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6"],"Download":["M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2","M7 11l5 5l5 -5","M12 4l0 12"],"Scan":["M4 8v-2a2 2 0 0 1 2 -2h2","M4 16v2a2 2 0 0 0 2 2h2","M16 4h2a2 2 0 0 1 2 2v2","M16 20h2a2 2 0 0 0 2 -2v-2","M12 16v-7","M9 9h6"],"Pencil":["M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4","M13.5 6.5l4 4"],"Highlight":["M3 19h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4","M12.5 5.5l4 4","M4.5 13.5l4 4","M21 15v4h-8l4 -4z"],"ArrowUpRight":["M17 7l-10 10","M8 7l9 0l0 9"],"Square":["M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z"],"Circle":["M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"],"Letter":["M6 4l12 0","M12 4l0 16"],"Pixels":["M4 4h6v6h-6z","M14 14h6v6h-6z","M14 4h6v6h-6z","M4 14h6v6h-6z"],"Crop":["M8 5v10a1 1 0 0 0 1 1h10","M5 8h10a1 1 0 0 1 1 1v10"],"Undo":["M9 14l-4 -4l4 -4","M5 10h11a4 4 0 1 1 0 8h-1"],"Redo":["M15 14l4 -4l-4 -4","M19 10h-11a4 4 0 1 0 0 8h1"],"Check":["M5 12l5 5l10 -10"],"Pointer":["M7.904 17.563a1.2 1.2 0 0 0 2.228 .308l2.09 -3.093l4.907 4.907a1.067 1.067 0 0 0 1.509 0l1.047 -1.047a1.067 1.067 0 0 0 0 -1.509l-4.907 -4.907l3.113 -2.09a1.2 1.2 0 0 0 -.309 -2.228l-13.582 -3.904l3.904 13.563z"]};
+I.Gear=["M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065z","M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"]||["M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065z","M9 12a3 3 0 1 0 6 0a3 3 0 0 0 -6 0"];
+const S={s:"2",h:"3",f:"1",g:"b",n:"1",pen:"#FF453A"};
+const COL={green:["#30D158","#30D158","#04220c"],red:["#FF453A","#F0382D","#fff"],blue:["#0A84FF","#0A84FF","#fff"],white:["#E5E5EA","#48484A","#fff"],yellow:["#FFD60A","#FFD60A","#2b2300"],orange:["#FF9F0A","#FF9F0A","#2b1800"],teal:["#40C8E0","#40C8E0","#04242b"],purple:["#BF5AF2","#A63FDC","#fff"]};
+/* what each button means (first) and its own colour if every action has one (second) */
+const MEAN={Check:["green","green"],X:["red","red"],Trash:["red","red"],Enter:["blue","blue"],Copy:["white","blue"],Scan:["white","purple"],Pin:["white","yellow"],Pencil:["white","orange"],Download:["white","teal"],Eye:["white","green"],StackPlus:["white","green"],Undo:["white","white"],Redo:["white","white"],Gear:["white","white"],Pointer:["white","blue"],Highlight:["white","yellow"],ArrowUpRight:["white","red"],Square:["white","blue"],Circle:["white","purple"],Letter:["white","teal"],Pixels:["white","green"],Crop:["white","orange"]};
+const DRAW=["Pencil","Highlight","ArrowUpRight","Square","Circle","Letter"];
+const svg=i=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+I[i].map((d,n)=>'<path class="p'+n+'" d="'+d+'" pathLength="'+(["Check","Square","Circle"].includes(i)?1:"")+'"/>').join("").replace(/ pathLength=""/g,"")+"</svg>";
+/* o: t = with text, m = main button, n = without surface, tool, on, name */
+function btn(i,name,o={}){
+ const b=document.createElement("div");b.className="btn "+(o.t?"t":"r")+(o.m?" m":"")+(o.n?" n":"")+(o.on?" on":"")+(o.t&&!o.m?" q":"");b.dataset.i=i;b.o=o;b.setAttribute("role","button");b.setAttribute("aria-label",name);
+ b.innerHTML=svg(i)+'<span class="lb">'+(o.t?name:'<span style="padding-right:14px">'+name+"</span>")+"</span>"+(o.ring?'<svg class="ring" viewBox="0 0 42 42"><circle cx="21" cy="21" r="20" pathLength="100"/></svg>':"");
+ color(b);
+ b.onmouseenter=()=>{if(!playing)over(b);};b.onmouseleave=()=>{if(!playing)out(b);};
+ b.onmousedown=()=>b.classList.add("d");b.onmouseup=()=>b.classList.remove("d");
+ if(o.tool)b.onclick=()=>{b.parentNode.querySelectorAll(".on").forEach(x=>x.classList.remove("on"));b.classList.add("on");};
+ return b;
+}
+function color(b){
+ const i=b.dataset.i,f=S.f,o=b.o;let c=COL[o.c||MEAN[i][f=="2"?1:0]];
+ if(f=="3"&&o.tool&&DRAW.includes(i)){const p=S.pen,l=p=="#FFFFFF"||p=="#FFD60A"||p=="#30D158";c=[p=="#000000"?"#8E8E93":p,p,l?"#111":"#fff"];}
+ const st=b.style;st.setProperty("--c",c[0]);st.setProperty("--f",c[1]);st.setProperty("--on",c[2]);b.classList.toggle("w",c===COL.white);
+ if(o.m){const r=i=="Check"?{b:"#0A84FF",d:"#2C2C2E",g:"#30D158"}[S.g]:c[1];st.setProperty("--rest",r);st.setProperty("--ron",r=="#30D158"?"#04220c":"#fff");}
+}
+function over(b){
+ clearTimeout(b.tm);b.classList.add("h");
+ const long=b.o.long??(b.o.t?null:S.n=="2"?600:S.n=="1"&&b.dataset.i=="X"&&b.o.close?600:null);
+ if(long==null)return;
+ b.tm=setTimeout(()=>{b.style.setProperty("--lw",b.querySelector(".lb").scrollWidth+"px");b.classList.add("long");},long);
+}
+function out(b){clearTimeout(b.tm);b.classList.remove("h","long","d");}
+/* ---- the sections */
+const $=id=>document.getElementById(id),div=(c,h="")=>{const d=document.createElement("div");d.className=c;d.innerHTML=h;return d;};
+const ST=[["Flach","Wie jetzt, aufgeräumt. Farbe kommt erst mit der Maus."],["Zart getönt","Dunkle Fläche mit einem Hauch der eigenen Farbe, Schrift in derselben Farbe."],["Glas","Halb durchsichtig, heller Rand oben. In der App ohne Unschärfe dahinter."],["Plastisch","Erhaben mit Licht von oben, drückt sich beim Klicken hinein."],["Kontur","Nur eine feine Linie in der eigenen Farbe, füllt sich mit der Maus."],["Verlauf","Weicher Farbverlauf ohne Schatten."],["Münze","Das Symbol sitzt in einer farbigen Münze. Mit der Maus wächst sie über den ganzen Knopf."],["Insel","Schwarz mit feiner Kante, wie Blinks Insel. Nur das Symbol ist farbig."]];
+ST.forEach(([n,t],k)=>{
+ const c=div("card dim h3 ic grow s"+(k+1));c.dataset.s=k+1;c.tabIndex=0;
+ const b=div("big");const x=btn("Check","Fertig",{t:1,m:1});x.style.setProperty("--sz","44px");x.style.fontSize="15px";b.append(x);c.append(b);
+ const th=div("three");[["Ruhe",""],["Maus drauf","h"],["gedrückt","h d"]].forEach(([l,cl])=>{const q=div("");const y=btn("Check","Fertig",{t:1,m:1});cl.split(" ").forEach(z=>z&&y.classList.add(z));q.append(y,document.createElement("br"),l);th.append(q);});
+ c.append(th,div("","<b>S"+(k+1)+" · "+n+"</b><p>"+t+"</p>"));
+ c.onclick=()=>set("s",String(k+1));c.onkeydown=e=>{if(e.key=="Enter"||e.key==" "){e.preventDefault();set("s",String(k+1));}};$("styles").append(c);
+});
+[["1","H1 · Füllt sich","die ganze Fläche wird farbig"],["2","H2 · Leuchtet","der Knopf bleibt dunkel, Rand und Schein leuchten in seiner Farbe"],["3","H3 · Beides","füllt sich und strahlt nach außen"]].forEach(([v,n,t])=>{
+ $("hov").append(div("hd","<b>"+n+"</b> <span>– "+t+"</span>"));const s=div("stage dim styled grow ic");s.dataset.h=v;
+ s.append(btn("X","Abbrechen",{close:1,long:99999}),btn("Scan","Textmodus",{t:1}),btn("Copy","Als Kopie",{t:1}),btn("Check","Fertig",{t:1,m:1}),btn("Enter","Einfügen",{t:1,m:1}),btn("Trash","Löschen",{long:99999}),btn("Pin","Anheften",{long:99999}));$("hov").append(s);
+});
+[["X","Schließen"],["Check","Fertig"],["Trash","Löschen"],["Download","Speichern"],["Copy","Kopieren"],["Pencil","Bearbeiten"],["Eye","Anschauen"],["Pin","Anheften"],["StackPlus","Stapel"],["Enter","Einfügen"],["Undo","Zurück"],["Redo","Vor"],["Gear","Einstellungen"],["Scan","Textmodus"],["Pointer","Auswählen"],["Highlight","Marker"],["ArrowUpRight","Pfeil"],["Square","Rechteck"],["Circle","Kreis"],["Letter","Text"],["Pixels","Verpixeln"],["Crop","Zuschneiden"]].forEach(([i,n])=>{const d=div("");d.append(btn(i,n,{long:99999}),document.createElement("br"),n);$("icons").firstChild.append(d);});
+[["X1 · Nach kurzem Warten","Nach gut einer halben Sekunde klappt „Abbrechen“ aus.",{long:600}],["X2 · Mit Ring","Ein Ring läuft in der Wartezeit herum, dann klappt es aus. Man sieht, dass etwas kommt.",{long:600,ring:1}],["X3 · Sofort","Klappt direkt beim Darüberfahren aus, ohne Warten.",{long:60}],["X4 · Sagt, was verloren geht","Mit Änderungen im Bild steht dort „Änderungen verwerfen“ statt „Abbrechen“.",{long:600,name:"Änderungen verwerfen"}]].forEach(([n,t,o])=>{
+ const c=div("card dim styled live ic grow"+(o.ring?" ringy":""));c.style.cursor="default";const b=div("big");b.style.justifyContent="flex-start";b.append(btn("X",o.name||"Abbrechen",o));c.append(b,div("","<b>"+n+"</b><p>"+t+"</p>"));$("xs").append(c);
+});
+(function(){
+ const e=$("ed");e.append(div("isl","<i></i><i></i>"));const f=div("frame"),t=div("top");
+ t.append(btn("X","Abbrechen",{close:1}),div("gap"),btn("Scan","Textmodus",{t:1}),btn("Copy","Als Kopie",{t:1}),btn("Check","Fertig",{t:1,m:1}));
+ f.append(t,div("pic",'Neues Konto anlegen<br>Benutzername: muster<svg viewBox="0 0 230 104"><rect x="112" y="8" width="112" height="86" rx="5" stroke="#FF453A"/><path d="M6 88L92 46M74 42l18 4l-7 17" stroke="#0A84FF"/></svg>'));e.append(f);
+ const b=div("tools");b.append(btn("Undo","Rückgängig",{n:1}),btn("Redo","Wiederholen",{n:1}),div("sep"));
+ [["Pointer","Auswählen"],["Pencil","Stift"],["Highlight","Marker"],["ArrowUpRight","Pfeil"],["Square","Rechteck"],["Circle","Kreis"],["Letter","Text"],["Pixels","Verpixeln"],["Crop","Zuschneiden"],["Scan","Textmodus"]].forEach(([i,n])=>b.append(btn(i,n,{n:1,tool:1,on:i=="ArrowUpRight"})));e.append(b);
+ const p=div("pen","Stiftfarbe (für „+ Stiftfarbe“):");["#FF453A","#FFD60A","#30D158","#0A84FF","#FFFFFF","#000000"].forEach(c=>{const x=document.createElement("button");x.style.background=c;x.title=c;x.className=c==S.pen?"on":"";x.onclick=()=>{S.pen=c;p.querySelectorAll("button").forEach(y=>y.classList.toggle("on",y==x));set("f","3");};p.append(x);});e.append(p);
+ const w=div("win"),sr=div("sr");sr.append(div("in","Tippen zum Suchen"),btn("StackPlus","Stapel",{}),btn("Gear","Einstellungen",{}));w.append(sr);
+ const r=div("row");r.append(div("tx","Treffen wir uns um 18 Uhr?<small>WhatsApp · 5 Min.</small>"),btn("StackPlus","Stapel",{n:1}),btn("Pin","Anheften",{n:1}),btn("Copy","Kopieren",{n:1}),btn("Trash","Löschen",{n:1}),btn("Enter","Einfügen",{t:1,m:1}));w.append(div("lbl","Eintrag unter der Maus"),r,div("lbl","Knopfleiste unter einem Bild"));
+ const a=div("act");[["StackPlus","Stapel"],["Scan","Text kopieren"],["Eye","Anschauen"],["Pencil","Bearbeiten"],["Download","Speichern"],["Copy","Kopieren"],["Trash","Löschen"]].forEach(([i,n])=>a.append(btn(i,n,{n:1})));a.append(div("gap"),btn("Enter","Einfügen",{t:1,m:1}));w.append(a);
+ const s=div("stk","<b>Stapel · 2</b>");["example.com/blink","Danke dir, passt so!"].forEach(x=>{const i=div("it","<span>"+x+"</span>");i.append(btn("X","Raus",{n:1}));s.append(i);});
+ const two=div("two");two.append(btn("X","Aufheben",{t:1}),btn("StackPlus","Als Stapel",{t:1}));const all=btn("Enter","Alle einfügen",{t:1,m:1,c:"green"});all.classList.add("full");s.append(two,all);
+ $("menu").append(w,s);
+})();
+/* ---- settings */
+function set(k,v){S[k]=v;apply();}
+function apply(){
+ document.querySelectorAll(".seg").forEach(g=>g.querySelectorAll("button").forEach(b=>b.classList.toggle("on",S[g.dataset.k]==b.dataset.v)));
+ document.querySelectorAll("#styles .card").forEach(c=>c.classList.toggle("sel",c.dataset.s==S.s));
+ document.querySelectorAll(".styled,.live").forEach(e=>{for(let i=1;i<9;i++)e.classList.toggle("s"+i,S.s==i);const h=e.dataset.h||S.h;for(let i=1;i<4;i++)e.classList.toggle("h"+i,h==i);e.classList.add("ic","grow");});
+ document.querySelectorAll(".btn").forEach(color);
+ $("pick").textContent="S"+S.s+" "+ST[S.s-1][0]+" · "+["füllt sich","leuchtet","füllt sich und leuchtet"][S.h-1]+" · "+["Farben nur mit Bedeutung","jede Aktion eigene Farbe","Werkzeuge in Stiftfarbe"][S.f-1]+(["1","3","4","6"].includes(S.s)?" · Fertig in Ruhe "+{b:"blau",d:"dunkel",g:"grün"}[S.g]:"");
+}
+document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>set(b.parentNode.dataset.k,b.dataset.v));
+/* ---- play: the mouse visits one button after the other */
+let playing=0,run=0;const wait=ms=>new Promise(r=>setTimeout(r,ms));
+document.querySelectorAll("[data-play]").forEach(p=>p.onclick=async()=>{
+ const my=++run;playing=1;document.querySelectorAll(".btn.h").forEach(b=>{if(!b.closest(".three"))out(b);});
+ const id=p.dataset.play,list=[...$(id).querySelectorAll(".btn")].filter(b=>!b.closest(".three"));
+ for(const b of list){if(run!=my)return;over(b);const l=b.o.long&&b.o.long<9999||b.dataset.i=="X"&&b.o.close&&!b.o.long&&S.n!="0"||!b.o.t&&S.n=="2"&&!b.o.long;await wait(l?1700:620);out(b);await wait(60);}
+ if(run==my)playing=0;
+});
+apply();
+</script></body></html>

@@ -1,0 +1,201 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><title>BlinkClip · Stapel als Zeitstrahl</title>
+<style>
+body{font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;margin:16px;max-width:1180px;color:#111}
+button.v{font:inherit;font-size:12px;padding:5px 10px;border-radius:8px;border:1px solid #ccc;background:#fff;cursor:pointer}
+button.v.on{outline:2px solid #0A84FF;outline-offset:-2px}
+.row-ui{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 6px;font-size:12px;color:#666}
+.desc{font-size:12.5px;color:#444;margin:6px 0 10px;min-height:40px;line-height:1.45;max-width:980px}
+.st{position:relative;height:640px;border-radius:12px;overflow:hidden;user-select:none;color:#fff;font-size:12.5px;background:linear-gradient(135deg,#3E5A8C,#7D6AA8 55%,#C48C8C)}
+svg.ic{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.win{position:absolute;left:150px;top:30px;width:430px;background:#000;border-radius:24px;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.14),0 18px 50px rgba(0,0,0,.45);overflow:hidden}
+.eyes{display:flex;gap:4px}.eyes i{position:relative;display:block;width:7.6px;height:13.5px;border-radius:3.8px;background:#fff;overflow:hidden}
+.eyes i b{position:absolute;left:1.4px;top:2.6px;width:4.8px;height:8.3px;border-radius:2.4px;background:#1C1C1E}
+.hd{display:flex;align-items:center;gap:10px;padding:14px 12px 4px 16px}
+.srch{display:flex;align-items:center;gap:8px;height:32px;border-radius:16px;background:#1C1C1E;padding:0 12px;color:#8E8E93;flex:1}
+.sec{color:#8E8E93;font-size:10.5px;font-weight:600;letter-spacing:.05em;margin:12px 18px 4px;transition:margin .45s cubic-bezier(.34,1.3,.5,1)}
+.list{position:relative}
+.r{position:relative;display:flex;align-items:center;gap:11px;height:50px;padding:0 8px 0 10px;margin:0 8px 2px;border-radius:14px;cursor:pointer;transition:background .2s,margin .45s cubic-bezier(.34,1.3,.5,1)}
+.r:hover{background:#111113}
+.r.picked{background:rgba(10,132,255,.10)}
+.r .lines{flex:1;min-width:0}
+.r .t{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
+.r .a{display:block;color:#8E8E93;font-size:11px;margin-top:1px}
+.kind{width:28px;height:28px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex:none}
+.on .r,.on .sec{margin-left:40px}
+.on .sec{margin-left:58px}
+/* the rail */
+svg.rail{position:absolute;left:0;top:0;width:48px;height:100%;pointer-events:none;overflow:visible}
+.node{transform-box:fill-box;transform-origin:center;animation:pop .4s cubic-bezier(.3,1.7,.5,1) both}
+@keyframes pop{from{transform:scale(0)}to{transform:none}}
+.hit{position:absolute;left:6px;width:34px;height:50px;cursor:pointer;pointer-events:auto}
+.foot{display:flex;gap:6px;padding:8px 12px 12px;justify-content:center;color:#8E8E93;font-size:10.5px}
+.foot span{display:flex;align-items:center;gap:4px;background:#111113;padding:3px 8px 3px 4px;border-radius:10px}
+.foot kbd{min-width:16px;height:16px;padding:0 4px;border-radius:5px;background:#2C2C2E;color:#AEAEB2;font:inherit;font-size:10px;display:inline-flex;align-items:center;justify-content:center}
+/* the card with a timeline */
+.card{position:absolute;left:592px;top:30px;width:262px;background:#000;border-radius:22px;padding:14px 12px 12px;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.14),0 18px 50px rgba(0,0,0,.45);animation:cin .4s cubic-bezier(.34,1.4,.5,1)}
+@keyframes cin{from{opacity:0;transform:translateX(-14px) scale(.9)}to{opacity:1;transform:none}}
+.card h4{margin:0 4px 2px;font-size:12.5px;display:flex;align-items:center;gap:6px}
+.card .sub{color:#8E8E93;font-size:10.5px;margin:0 4px 10px}
+.tl{position:relative;padding-left:34px}
+.tl .line{position:absolute;left:14px;top:12px;width:3px;border-radius:2px;background:#1C1C1E}
+.tl .fill{position:absolute;left:14px;top:12px;width:3px;border-radius:2px;background:linear-gradient(#0A84FF,#5AC8FA);transition:height .55s cubic-bezier(.34,1.25,.5,1);box-shadow:0 0 10px rgba(10,132,255,.6)}
+.ti{position:relative;height:42px;margin-bottom:6px;display:flex;align-items:center;gap:8px;padding:0 6px 0 10px;border-radius:12px;background:#1C1C1E;cursor:grab;animation:slide .45s cubic-bezier(.34,1.3,.5,1) both}
+@keyframes slide{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+.ti .dot{position:absolute;left:-30px;top:10px;width:22px;height:22px;border-radius:11px;background:#0A84FF;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 4px #000;animation:pop .4s cubic-bezier(.3,1.7,.5,1) .18s both}
+.ti .tx{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}
+.ti .tm{color:#8E8E93;font-size:10px}
+.ti .x{width:22px;height:22px;border-radius:11px;display:flex;align-items:center;justify-content:center;color:#8E8E93;cursor:pointer}
+.ti .x:hover{background:rgba(255,255,255,.08);color:#fff}
+.ti.drag{opacity:.4}
+.ghost{height:42px;border-radius:12px;border:1.5px dashed #2C2C2E;display:flex;align-items:center;justify-content:center;color:#636366;font-size:11.5px}
+.ti.ghost .dot{background:#000;box-shadow:inset 0 0 0 1.8px #3A3A3C,0 0 0 4px #000;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:inset 0 0 0 1.8px #0A84FF,0 0 0 4px #000}}
+.btns{display:flex;gap:6px;margin-top:10px}
+.btn{flex:1;height:32px;border-radius:16px;background:#2C2C2E;display:flex;align-items:center;justify-content:center;gap:5px;font-size:12px;cursor:pointer}
+.btn.pri{background:#0A84FF;font-weight:600}
+.card.green .ti .dot{background:#30D158;color:#000}
+.card.green .fill{background:#30D158;box-shadow:0 0 10px rgba(48,209,88,.55)}
+.card.green .btn.pri{background:#30D158;color:#000}
+.gbar{transition:y .5s cubic-bezier(.34,1.25,.5,1),height .5s cubic-bezier(.34,1.25,.5,1)}
+.chev{animation:chev 1.4s ease-in-out infinite}
+@keyframes chev{50%{opacity:.35}}
+.ti{touch-action:none;will-change:transform}
+.ti.lift{z-index:5;background:#2C2C2E;cursor:grabbing;box-shadow:0 14px 28px rgba(0,0,0,.6),0 0 0 1.5px rgba(48,209,88,.55);transition:box-shadow .2s,background .2s}
+.ti.shift{transition:transform .34s cubic-bezier(.34,1.3,.5,1)}
+.ti.settle{z-index:5;transition:transform .36s cubic-bezier(.34,1.35,.5,1),box-shadow .3s,background .3s}
+@keyframes bump{40%{transform:scale(1.35)}}
+@keyframes hop{40%{transform:scale(1.3)}to{transform:none}}
+</style></head><body>
+<div class="row-ui"><b style="color:#111">Zeitstrahl:</b>
+  <button class="v on" data-v="Z4">Z4 · Leiste (deine Skizze)</button>
+  <button class="v" data-v="Z1">Z1 · Schiene in der Liste</button>
+  <button class="v" data-v="Z2">Z2 · Zeitstrahl in der Stapel-Karte</button>
+  <button class="v" data-v="Z3">Z3 · Beides</button>
+  <button id="demo" style="font:inherit;font-size:12px;padding:5px 12px;border-radius:8px;border:0;background:#30D158;color:#000;font-weight:600;cursor:pointer;margin-left:10px">▶ Animation vorführen</button>
+</div>
+<p class="desc" id="desc"></p>
+<div class="st" id="st"><div id="scene"></div></div>
+<p class="desc" style="color:#666">Zum Ausprobieren: auf eine Zeile klicken nummeriert sie (wie Strg + Klick), nochmal klicken nimmt sie heraus. In der Karte lassen sich die Einträge ziehen – die anderen weichen aus, die Nummern zählen mit. „Alles neu“ setzt zurück.</p>
+<script>
+const P={search:"M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0 M21 21l-6 -6",stack:"M12 4l-8 4l8 4l8 -4l-8 -4 M4 12l8 4l8 -4 M4 16l8 4l8 -4",enter:"M18 6v6a3 3 0 0 1 -3 3h-10l4 -4m0 8l-4 -4",x:"M7 7l10 10M17 7L7 17",
+text:"M4 6l16 0 M4 12l10 0 M4 18l14 0",link:"M9 15l6 -6 M11 6l.463 -.536a5 5 0 0 1 7.071 7.072l-.534 .464 M13 18l-.397 .534a5.068 5.068 0 0 1 -7.127 0a4.972 4.972 0 0 1 0 -7.071l.524 -.463",code:"M7 8l-4 4l4 4 M17 8l4 4l-4 4 M14 4l-4 16",map:"M9 11a3 3 0 1 0 6 0a3 3 0 0 0 -6 0 M17.657 16.657l-4.243 4.243a2 2 0 0 1 -2.827 0l-4.244 -4.243a8 8 0 1 1 11.314 0z"};
+const ic=(k,s)=>`<svg class="ic" viewBox="0 0 24 24"${s?` style="width:${s}px;height:${s}px"`:""}><path d="${P[k]}"/></svg>`;
+const KIND={text:["text","#8E8E93"],link:["link","#0A84FF"],code:["code","#BF5AF2"],map:["map","#FF453A"]};
+const ROWS=[{k:"map",t:"Alexanderplatz 1, 10178 Berlin",a:"Maps · 23 Std."},{k:"link",t:"https://example.com/blink-island/releases",a:"Chrome · 2 Min."},{k:"text",t:"Treffen wir uns um 18 Uhr am Hauptbahnhof?",a:"WhatsApp · 5 Min."},{k:"code",t:"const isl = new Island({ eyes: true });",a:"VSCodium · 12 Min."},{k:"text",t:"Danke dir, das passt perfekt so!",a:"Mail · 1 T."},{k:"link",t:"https://maps.app/hbf-berlin",a:"Chrome · 1 T."},{k:"text",t:"IBAN bitte per Mail schicken",a:"Notizen · 2 T."}];
+const S={v:"Z4",span:null,picked:[],last:-1};
+const DESC={
+ Z1:"<b>Z1 · Schiene in der Liste</b> – sobald der erste Eintrag markiert ist, rückt die Liste ein Stück nach rechts und links erscheint eine senkrechte Schiene. Jeder markierte Eintrag bekommt einen Knoten mit seiner Nummer auf der Schiene; vom vorigen zum neuen Knoten läuft ein blauer Strich wie eine Zündschnur (auch nach oben), dahinter bleibt die Verbindung leuchtend stehen.",
+ Z2:"<b>Z2 · Zeitstrahl in der Stapel-Karte</b> – die Karte neben dem Fenster ist ein senkrechter Zeitstrahl: links die Linie mit den Nummern-Punkten, rechts die Einträge in ihrer Reihenfolge. Mit jedem neuen Eintrag wächst die blaue Füllung federnd nach unten, der Punkt ploppt auf und der Eintrag gleitet herein. Unten wartet ein gestrichelter freier Platz für den nächsten.",
+ Z4:"<b>Z4 · Leiste</b> – sobald der Modus an ist, läuft links eine senkrechte Leiste mit einem Punkt für jeden Eintrag. Die Leiste ist blau, freie Punkte sind blaue Ringe. Markierte Punkte werden grün ausgefüllt und bekommen ihre Nummer; grün wird die Leiste nur zwischen zwei grünen Punkten, die direkt untereinander liegen – zwischen Blau und Grün bleibt sie blau. Ein neues grünes Stück wächst federnd aus dem neuen Punkt heraus, ein kleiner Pfeil darauf zeigt zur höheren Nummer. Die Karte daneben zeigt die Reihenfolge – passend in Grün.",
+ Z3:"<b>Z3 · Beides</b> – die Schiene in der Liste zeigt, <i>wo</i> die markierten Einträge stehen, der Zeitstrahl in der Karte zeigt die <i>Reihenfolge</i>. Ziehen in der Karte sortiert um, die Knoten auf der Schiene zählen sofort neu."};
+const kindIc=k=>{const [i,c]=KIND[k];return `<div class="kind" style="background:${c}22;color:${c}">${ic(i)}</div>`};
+const ROWH=52, TOP0=0;
+function rowY(i){return document.querySelector(`.r[data-r="${i}"]`)?.offsetTop+25||0;}
+function render(anim){
+ const rail=S.v!="Z2", on=rail&&S.picked.length>0;
+ let h=`<div class="win"><div class="hd"><div class="eyes"><i><b></b></i><i><b></b></i></div><div class="srch">${ic("search")}Tippen zum Suchen</div></div>
+ <div class="list${on?" on":""}" id="list"><div class="sec">HEUTE</div>${ROWS.map((r,i)=>{const n=S.picked.indexOf(i)+1;return `<div class="r${n?" picked":""}" data-r="${i}">${kindIc(r.k)}<div class="lines"><span class="t">${r.t}</span><span class="a">${r.a}</span></div></div>`}).join("")}
+ ${rail?`<svg class="rail" id="rail"></svg>`:""}</div>
+ <div class="foot"><span><kbd>↵</kbd>einfügen</span><span><kbd>Tab</kbd>markieren</span><span><kbd>Esc</kbd>zu</span><span style="cursor:pointer" id="reset"><kbd>↺</kbd>Alles neu</span></div></div>`;
+ S.anim=anim;
+ if(S.v!="Z1"&&S.picked.length)h+=card(!S.cardOn);S.cardOn=S.v!="Z1"&&S.picked.length>0;
+ document.getElementById("scene").innerHTML=h;S.anim=anim;
+ document.getElementById("desc").innerHTML=DESC[S.v];
+ if(rail)(S.v=="Z4"?drawBar:drawRail)(anim);
+ if(S.v!="Z1")drawFill(anim);
+ wire();
+}
+function drawRail(anim){
+ const svg=document.getElementById("rail");if(!svg)return;
+ const list=document.getElementById("list");const H=list.scrollHeight;svg.setAttribute("height",H);svg.style.height=H+"px";
+ if(!S.picked.length){svg.innerHTML="";return;}
+ const X=26,ys=S.picked.map(rowY),top=Math.min(...ys)-30,bot=Math.max(...ys)+30;
+ let g=`<defs><linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0A84FF"/><stop offset="1" stop-color="#5AC8FA"/></linearGradient><filter id="gl"><feGaussianBlur stdDeviation="2.2"/></filter></defs>`;
+ // the rail grows in from the top the first time
+ g+=`<line x1="${X}" y1="${rowY(0)-34}" x2="${X}" y2="${rowY(ROWS.length-1)+30}" stroke="#1C1C1E" stroke-width="3" stroke-linecap="round" style="${anim=="first"?"stroke-dasharray:2000;stroke-dashoffset:2000;animation:grow .7s cubic-bezier(.34,1.1,.5,1) forwards":""}"/>`;
+ // connections in the order they were picked: a little arc to the left, so going back up stays visible
+ for(let k=1;k<S.picked.length;k++){const a=ys[k-1],b=ys[k],bend=X-10-(k%3)*3;const d=`M${X} ${a} C ${bend} ${a}, ${bend} ${b}, ${X} ${b}`;const len=Math.abs(b-a)+30;
+  const isNew=anim=="add"&&k==S.picked.length-1;
+  g+=`<path d="${d}" fill="none" stroke="url(#gr)" stroke-width="5" opacity=".45" filter="url(#gl)" style="${isNew?`stroke-dasharray:${len};stroke-dashoffset:${len};animation:draw .55s ease-out forwards`:""}"/>`;
+  g+=`<path d="${d}" fill="none" stroke="url(#gr)" stroke-width="2.5" stroke-linecap="round" style="${isNew?`stroke-dasharray:${len};stroke-dashoffset:${len};animation:draw .55s ease-out forwards`:""}"/>`;
+  if(isNew)g+=`<circle r="4" fill="#fff"><animateMotion dur=".55s" fill="freeze" path="${d}"/><animate attributeName="opacity" values="1;1;0" dur=".7s" fill="freeze"/></circle>`;}
+ S.picked.forEach((i,k)=>{const y=ys[k],isNew=anim=="add"&&k==S.picked.length-1;
+  g+=`<g class="node" style="animation-delay:${isNew?".45s":"0s"}"><circle cx="${X}" cy="${y}" r="12" fill="#0A84FF" stroke="#000" stroke-width="3"/><text x="${X}" y="${y+4}" text-anchor="middle" font-size="11" font-weight="700" fill="#fff" font-family="Segoe UI">${k+1}</text></g>`;});
+ svg.innerHTML=g;
+}
+function drawBar(anim){
+ const svg=document.getElementById("rail");if(!svg)return;
+ const list=document.getElementById("list");const H=list.scrollHeight;svg.setAttribute("height",H);svg.style.height=H+"px";
+ if(!S.picked.length){svg.innerHTML="";S.span=null;return;}
+ const X=26,G="#30D158",ys=ROWS.map((_,i)=>rowY(i)),top=ys[0],bot=ys[ys.length-1];
+ const py=S.picked.map(i=>ys[i]),a=Math.min(...py),b=Math.max(...py);
+ let g=`<rect x="${X-2}" y="${top-26}" width="4" height="${bot-top+52}" rx="2" fill="#0A84FF" opacity=".55" style="${anim=="first"?"transform-origin:center top;transform-box:fill-box;animation:barin .5s cubic-bezier(.34,1.2,.5,1)":""}"/>`;
+ // green only between two neighbouring green dots; blue everywhere else
+ const last=S.picked[S.picked.length-1];
+ for(let r=0;r+1<ROWS.length;r++){const ka=S.picked.indexOf(r),kb=S.picked.indexOf(r+1);if(ka<0||kb<0)continue;
+  const y0=ys[r],y1=ys[r+1],grow=anim=="add"&&(r==last||r+1==last);const origin=r+1==last?"bottom":"top";
+  g+=`<rect x="${X-3}" y="${y0}" width="6" height="${y1-y0}" rx="3" fill="${G}" style="filter:drop-shadow(0 0 4px rgba(48,209,88,.7));${grow?`transform-box:fill-box;transform-origin:center ${origin};animation:barin .45s cubic-bezier(.34,1.25,.5,1) .15s both`:""}"/>`;
+  const down=kb>ka,ym=(y0+y1)/2;
+  g+=`<path class="chev" d="M${X-3.5} ${down?ym-2:ym+2} L${X} ${down?ym+1.5:ym-1.5} L${X+3.5} ${down?ym-2:ym+2}" fill="none" stroke="#003d12" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="${grow?"animation:chev 1.4s ease-in-out .6s infinite":""}"/>`;}
+ ROWS.forEach((_,i)=>{const k=S.picked.indexOf(i),y=ys[i];
+  if(k<0)g+=`<circle cx="${X}" cy="${y}" r="7" fill="#000" stroke="#0A84FF" stroke-width="2.2" style="cursor:pointer"/>`;
+  else{const isNew=anim=="add"&&k==S.picked.length-1||anim=="first";const changed=anim=="sort"&&S.nums&&S.nums[i]!==k+1;g+=`<g class="node" style="${isNew?"animation-delay:.3s":changed?"animation:hop .42s cubic-bezier(.3,1.7,.5,1) "+(.04*k).toFixed(2)+"s both":"animation:none"}"><circle cx="${X}" cy="${y}" r="12" fill="${G}" stroke="#000" stroke-width="3"/><text x="${X}" y="${y+4}" text-anchor="middle" font-size="11" font-weight="700" fill="#000" font-family="Segoe UI">${k+1}</text></g>`;}});
+ svg.innerHTML=g;S.nums={};S.picked.forEach((r,k)=>S.nums[r]=k+1);
+}
+const css2=document.createElement("style");css2.textContent="@keyframes barin{from{transform:scaleY(0)}to{transform:none}}";document.head.appendChild(css2);
+function card(enter){
+ return `<div class="card${S.v=="Z4"?" green":""}"${enter?"":" style=\"animation:none\""}><h4>${ic("stack",14)}Stapel · ${S.picked.length}</h4><div class="sub">Reihenfolge von oben nach unten · ziehen zum Sortieren</div>
+ <div class="tl" id="tl"><div class="line" id="line"></div><div class="fill" id="fill" style="height:0"></div>
+ ${S.picked.map((i,k)=>`<div class="ti" data-k="${k}" style="animation-delay:${k==S.picked.length-1?".15s":"0s"};${(k<S.picked.length-1||S.anim=="sort"||S.anim=="remove")?"animation:none":""}"><span class="dot" style="${(k<S.picked.length-1||S.anim=="sort"||S.anim=="remove")?"animation:none":""}">${k+1}</span><span class="tx">${ROWS[i].t}</span><span class="x" data-del="${k}">${ic("x",12)}</span></div>`).join("")}
+ <div class="ti ghost" style="animation:none;background:none"><span class="dot"></span>nächster Eintrag …</div></div>
+ <div class="btns"><div class="btn">Aufheben</div><div class="btn">${ic("stack",13)}Als Stapel</div></div><div class="btns" style="margin-top:6px"><div class="btn pri">${ic("enter",13)}Alle einfügen</div></div></div>`;
+}
+function drawFill(anim){
+ const tl=document.getElementById("tl");if(!tl)return;
+ const items=[...tl.querySelectorAll(".ti:not(.ghost)")],ghost=tl.querySelector(".ghost");
+ const line=document.getElementById("line"),fill=document.getElementById("fill");
+ line.style.height=(ghost.offsetTop+10)+"px";
+ const target=items.length?items[items.length-1].offsetTop+10:0;
+ const prev=items.length>1?items[items.length-2].offsetTop+10:0;
+ fill.style.transition="none";fill.style.height=(anim=="add"?prev:target)+"px";
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{fill.style.transition="";fill.style.height=target+"px";}));
+}
+function wire(){
+ document.querySelectorAll(".r").forEach(r=>r.onclick=()=>{const i=+r.dataset.r,k=S.picked.indexOf(i);const first=!S.picked.length;if(k>=0){S.picked.splice(k,1);render("remove");}else{S.picked.push(i);render(first?"first":"add");}});
+ document.getElementById("reset").onclick=()=>{S.picked=[];S.span=null;S.cardOn=false;render();};
+ document.querySelectorAll("[data-del]").forEach(x=>x.onclick=e=>{e.stopPropagation();S.picked.splice(+x.dataset.del,1);render("remove");});
+ document.querySelectorAll(".ti[data-k]").forEach(t=>t.onpointerdown=e=>{
+  if(e.button!==0||e.target.closest("[data-del]"))return;e.preventDefault();
+  const items=[...document.querySelectorAll(".ti[data-k]")],from=+t.dataset.k,step=48,y0=e.clientY;let to=from;
+  t.setPointerCapture(e.pointerId);t.style.animation="none";t.classList.add("lift");t.style.transform="scale(1.04)";
+  items.forEach(x=>{x.style.animation="none";if(x!==t)x.classList.add("shift");});
+  const nums=()=>{const order=items.map((_,n)=>n);order.splice(from,1);order.splice(to,0,from);
+   order.forEach((o,pos)=>{const d=items[o].querySelector(".dot"),n=String(pos+1);if(d.textContent!==n){d.textContent=n;d.style.animation="none";void d.offsetWidth;d.style.animation="bump .38s cubic-bezier(.3,1.7,.5,1)";}});};
+  t.onpointermove=ev=>{const dy=Math.max(-from*step-10,Math.min((items.length-1-from)*step+10,ev.clientY-y0));
+   t.style.transform=`translateY(${dy}px) scale(1.04) rotate(${Math.max(-1.5,Math.min(1.5,(ev.movementY||0)*.3))}deg)`;
+   const nt=Math.max(0,Math.min(items.length-1,Math.round(from+dy/step)));
+   if(nt!==to){to=nt;items.forEach((x,n)=>{if(x===t)return;let sh=0;if(from<to&&n>from&&n<=to)sh=-step;if(to<from&&n>=to&&n<from)sh=step;x.style.transform=sh?`translateY(${sh}px)`:"";});nums();}};
+  const drop=()=>{t.onpointermove=t.onpointerup=t.onpointercancel=null;t.classList.remove("lift");t.classList.add("settle");t.style.transform=`translateY(${(to-from)*step}px)`;
+   setTimeout(()=>{if(to!==from){const [m]=S.picked.splice(from,1);S.picked.splice(to,0,m);}render("sort");},360);};
+  t.onpointerup=drop;t.onpointercancel=drop;});
+}
+const css=document.createElement("style");css.textContent="@keyframes grow{to{stroke-dashoffset:0}}@keyframes draw{to{stroke-dashoffset:0}}";document.head.appendChild(css);
+document.querySelectorAll("button.v").forEach(b=>b.onclick=()=>{document.querySelectorAll("button.v").forEach(x=>x.classList.toggle("on",x==b));S.v=b.dataset.v;S.cardOn=false;S.span=null;render();});
+// plays it by itself: drag the first entry of the card down, then mark a row so green grows
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function glide(t,from,to,ms){const b=t.getBoundingClientRect(),x=b.left+80,y=b.top+20,t0=performance.now();
+ t.dispatchEvent(new PointerEvent("pointerdown",{bubbles:true,pointerId:1,pointerType:"mouse",button:0,clientX:x,clientY:y,isPrimary:true}));await wait(250);
+ await new Promise(done=>{const f=now=>{const k=Math.min(1,(now-t0-250)/ms),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;t.dispatchEvent(new PointerEvent("pointermove",{bubbles:true,pointerId:1,pointerType:"mouse",clientX:x,clientY:y+(to-from)*e,movementY:4,isPrimary:true}));k<1?requestAnimationFrame(f):done();};requestAnimationFrame(f);});
+ await wait(300);t.dispatchEvent(new PointerEvent("pointerup",{bubbles:true,pointerId:1,pointerType:"mouse",isPrimary:true}));}
+let busy=false;
+document.getElementById("demo").onclick=async()=>{if(busy)return;busy=true;
+ document.querySelectorAll("button.v").forEach(x=>x.classList.toggle("on",x.dataset.v=="Z4"));S.v="Z4";S.picked=[];S.span=null;S.cardOn=false;S.nums=null;render();
+ document.getElementById("st").scrollIntoView({behavior:"smooth",block:"center"});await wait(700);
+ for(const r of [2,0,4]){document.querySelector(`.r[data-r="${r}"]`).click();await wait(900);}
+ await glide(document.querySelector('.ti[data-k="0"]'),0,96,900);await wait(1100);
+ await glide(document.querySelector('.ti[data-k="2"]'),0,-96,900);await wait(1100);
+ document.querySelector('.r[data-r="1"]').click();await wait(1000);
+ document.querySelector('.r[data-r="3"]').click();await wait(800);busy=false;};
+// start with three picked so the idea is visible at once
+S.picked=[2,0,4];render();
+</script></body></html>
